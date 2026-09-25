@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -33,7 +35,7 @@ func run(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
 		fmt.Println(`Go X-Ray
 
-  serve [-addr 127.0.0.1:7070] [-static dist]
+  serve [-addr 127.0.0.1:7070] [-static dist] [-allow-origin https://your-site.vercel.app]
   labs
   lab <id> [-variant minimal|production|broken] [-mode trace|profile|race]
   <mode> [-dir path] [-entry .] [-timeout 120000] [-- go run .]
@@ -166,6 +168,7 @@ func serve(ctx context.Context, args []string) error {
 	set := flag.NewFlagSet("serve", flag.ContinueOnError)
 	addr := set.String("addr", "127.0.0.1:7070", "listen address")
 	static := set.String("static", "dist", "static web directory")
+	allowedOrigin := set.String("allow-origin", "", "pair local execution with this exact HTTPS website origin")
 	hosted := set.Bool("hosted", false, "isolated curated labs only")
 	image := set.String("image", "go-xray-sandbox:local", "sandbox Docker image")
 	if err := set.Parse(args); err != nil {
@@ -174,7 +177,21 @@ func serve(ctx context.Context, args []string) error {
 	if !*hosted && !strings.HasPrefix(*addr, "127.0.0.1:") && !strings.HasPrefix(*addr, "localhost:") {
 		return errors.New("local execution server must bind to loopback")
 	}
-	handler, err := server.Handler(server.Config{StaticDir: *static, Hosted: *hosted, Token: os.Getenv("XRAY_INVITE_TOKEN"), AllowedOrigin: os.Getenv("XRAY_ALLOWED_ORIGIN"), Image: *image})
+	if *hosted && *allowedOrigin != "" {
+		return errors.New("allow-origin is for a local runner, not hosted mode")
+	}
+	cfg := server.Config{StaticDir: *static, Hosted: *hosted, Image: *image}
+	if *hosted {
+		cfg.Token, cfg.AllowedOrigin = os.Getenv("XRAY_INVITE_TOKEN"), os.Getenv("XRAY_ALLOWED_ORIGIN")
+	} else if *allowedOrigin != "" {
+		cfg.AllowedOrigin = *allowedOrigin
+		var token [32]byte
+		if _, err := rand.Read(token[:]); err != nil {
+			return err
+		}
+		cfg.Token = hex.EncodeToString(token[:])
+	}
+	handler, err := server.Handler(cfg)
 	if err != nil {
 		return err
 	}
@@ -185,6 +202,11 @@ func serve(ctx context.Context, args []string) error {
 		defer cancel()
 		_ = srv.Shutdown(shutdown)
 	}()
+	if !cfg.Hosted && cfg.Token != "" {
+		fmt.Fprintln(os.Stderr, "Paired website:", cfg.AllowedOrigin)
+		fmt.Fprintln(os.Stderr, "Session token (paste into Runner settings):", cfg.Token)
+		fmt.Fprintln(os.Stderr, "Stopping this runner revokes the token. Only run code you trust.")
+	}
 	fmt.Fprintln(os.Stderr, "Go X-Ray listening on http://"+*addr+" (hosted="+strconv.FormatBool(*hosted)+")")
 	err = srv.ListenAndServe()
 	if errors.Is(err, http.ErrServerClosed) {
