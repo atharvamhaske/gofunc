@@ -13,6 +13,12 @@ make dev
 # Open http://127.0.0.1:7070
 ```
 
+For lower peak memory during Go compilation, use `make LOW_MEMORY=1 dev`
+(or `make LOW_MEMORY=1 build` / `make LOW_MEMORY=1 web`). This builds one package
+at a time with two Go scheduler processors. Cold builds take longer. The setting
+only affects building Go X-Ray and its WASM parser, not experiment execution.
+After building, `./bin/go-xray serve` starts the UI without rebuilding assets.
+
 For the terminal interface, run `make tui`. Press `r` to run, `m` to change tool,
 `v` to change variant, Tab to change focus, `e` to edit source, `s` to save a
 report, Escape to cancel, and `q` to quit.

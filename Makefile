@@ -1,9 +1,15 @@
+LOW_MEMORY ?= 0
+GO_BUILD = go build
+ifeq ($(LOW_MEMORY),1)
+GO_BUILD = GOMAXPROCS=2 go build -p=1
+endif
+
 .PHONY: test integration check build wasm web dev tui sandbox
 build:
-	go build -o bin/go-xray ./cmd/go-xray
+	$(GO_BUILD) -o bin/go-xray ./cmd/go-xray
 wasm:
 	mkdir -p web/public
-	GOOS=js GOARCH=wasm go build -o web/public/trace.wasm ./cmd/tracewasm
+	GOOS=js GOARCH=wasm $(GO_BUILD) -o web/public/trace.wasm ./cmd/tracewasm
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" web/public/wasm_exec.js
 web: wasm
 	bun run build
