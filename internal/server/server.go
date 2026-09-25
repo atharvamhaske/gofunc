@@ -49,6 +49,13 @@ func Handler(cfg Config) (http.Handler, error) {
 	if cfg.Hosted && (len(cfg.Token) < 24 || cfg.AllowedOrigin == "" || cfg.Image == "") {
 		return nil, errors.New("hosted mode requires a 24+ character token, exact allowed origin, and a sandbox image")
 	}
+	paired := !cfg.Hosted && (cfg.Token != "" || cfg.AllowedOrigin != "")
+	if paired {
+		u, err := url.Parse(cfg.AllowedOrigin)
+		if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" || strings.Contains(u.Host, "*") || len(cfg.Token) < 24 {
+			return nil, errors.New("local pairing requires an exact HTTPS origin without a path and a 24+ character token")
+		}
+	}
 	mux := http.NewServeMux()
 	slots := make(chan struct{}, 1)
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
@@ -139,7 +146,32 @@ func Handler(cfg Config) (http.Handler, error) {
 					writeError(w, 403, errors.New("local API requires a loopback host"))
 					return
 				}
-				if origin != "" {
+				if paired {
+					if origin != "" && origin != cfg.AllowedOrigin {
+						writeError(w, 403, errors.New("origin rejected"))
+						return
+					}
+					if origin == cfg.AllowedOrigin {
+						w.Header().Set("Access-Control-Allow-Origin", origin)
+						w.Header().Set("Vary", "Origin")
+						w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Xray-Local")
+						w.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+						w.Header().Set("Access-Control-Allow-Private-Network", "true")
+					}
+					if r.Method == http.MethodOptions {
+						if origin == "" {
+							writeError(w, 403, errors.New("preflight requires the paired origin"))
+							return
+						}
+						w.WriteHeader(http.StatusNoContent)
+						return
+					}
+					provided, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+					if !ok || subtle.ConstantTimeCompare([]byte(provided), []byte(cfg.Token)) != 1 {
+						writeError(w, 401, errors.New("local pairing token required"))
+						return
+					}
+				} else if origin != "" {
 					u, err := url.Parse(origin)
 					if err != nil || !loopback(u.Hostname()) {
 						writeError(w, 403, errors.New("origin rejected"))
