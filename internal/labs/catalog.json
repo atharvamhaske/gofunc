@@ -6,7 +6,7 @@
     "description": "Starting work does not join it. Observe creation, runnable time, execution, and completion.",
     "question": "Does main wait for goroutines automatically?",
     "answer": "No. Returning from main ends the process; explicitly join work you own.",
-    "diagram": "main \u2192 worker \u2192 done",
+    "diagram": "main → worker → done",
     "prerequisites": [
       "goroutines"
     ],
@@ -35,7 +35,7 @@
     "description": "A counter joins a known set of tasks; it does not propagate errors.",
     "question": "Where must Add happen?",
     "answer": "Before starting work that Wait must account for. Go also provides WaitGroup.Go in supported toolchains.",
-    "diagram": "main \u2192 tasks \u2192 Wait",
+    "diagram": "main → tasks → Wait",
     "prerequisites": [
       "goroutines"
     ],
@@ -64,7 +64,7 @@
     "description": "Mutual exclusion protects the whole read-modify-write operation.",
     "question": "Does a plausible final count mean the code is race-free?",
     "answer": "No. Exercise the program with the race detector; output alone does not establish synchronization.",
-    "diagram": "workers \u2192 mutex \u2192 counter",
+    "diagram": "workers → mutex → counter",
     "prerequisites": [
       "goroutines"
     ],
@@ -93,7 +93,7 @@
     "description": "Readers share a lock; a writer requires exclusive access. Benchmark with a representative workload.",
     "question": "Can a reader upgrade directly to a write lock?",
     "answer": "No. Release the read lock and re-check state after acquiring the write lock.",
-    "diagram": "readers \u21c4 shared | writer \u2192 exclusive",
+    "diagram": "readers ⇄ shared | writer → exclusive",
     "prerequisites": [
       "mutex"
     ],
@@ -122,7 +122,7 @@
     "description": "Typed atomic operations synchronize individual operations, not arbitrary multi-step invariants.",
     "question": "Can Load followed by Store replace Add?",
     "answer": "No. Each operation is atomic, but their composition can lose updates without triggering a data race.",
-    "diagram": "workers \u2192 atomic counter",
+    "diagram": "workers → atomic counter",
     "prerequisites": [
       "mutex"
     ],
@@ -151,7 +151,7 @@
     "description": "A send and receive rendezvous. Either side may arrive first.",
     "question": "What must happen before an unbuffered send completes?",
     "answer": "A matching receive must participate. Scheduling order is not fixed.",
-    "diagram": "sender \u21c4 receiver",
+    "diagram": "sender ⇄ receiver",
     "prerequisites": [
       "goroutines"
     ],
@@ -180,7 +180,7 @@
     "description": "Capacity permits queued values; a full buffer applies backpressure.",
     "question": "What happens when capacity is exhausted?",
     "answer": "A send blocks until a receiver frees space, unless cancellation or another select case proceeds.",
-    "diagram": "producer \u2192 buffer \u2192 consumer",
+    "diagram": "producer → buffer → consumer",
     "prerequisites": [
       "unbuffered"
     ],
@@ -209,7 +209,7 @@
     "description": "Directional types restrict operations. Ownership and closing responsibility remain an API convention.",
     "question": "Does <-chan establish a runtime owner?",
     "answer": "No. It restricts operations in that typed view; the producer-closes rule is a design convention.",
-    "diagram": "producer owns close \u2192 receive-only consumer",
+    "diagram": "producer owns close → receive-only consumer",
     "prerequisites": [
       "unbuffered"
     ],
@@ -238,7 +238,7 @@
     "description": "Close announces that no more values will be sent. Buffered values can still be received.",
     "question": "When does a closed channel return the zero value with false?",
     "answer": "After buffered values have been drained. Closing twice or sending after close panics.",
-    "diagram": "buffered value \u2192 close \u2192 drain \u2192 zero,false",
+    "diagram": "buffered value → close → drain → zero,false",
     "prerequisites": [
       "buffered"
     ],
@@ -267,7 +267,7 @@
     "description": "A nil channel disables its select case; direct sends and receives cannot complete.",
     "question": "Why set a closed input to nil in select?",
     "answer": "A closed channel remains ready; nil disables that case and avoids repeated zero-value receives.",
-    "diagram": "closed input \u2192 nil \u2192 select case disabled",
+    "diagram": "closed input → nil → select case disabled",
     "prerequisites": [
       "closing"
     ],
@@ -296,7 +296,7 @@
     "description": "Select chooses a ready communication case. Source order does not establish priority.",
     "question": "Does the first ready case in source order win?",
     "answer": "No. When several cases can proceed, selection is uniform pseudo-random among them.",
-    "diagram": "ready A / ready B \u2192 select",
+    "diagram": "ready A / ready B → select",
     "prerequisites": [
       "unbuffered"
     ],
@@ -325,7 +325,7 @@
     "description": "Bound worker count, pass jobs through a queue, and join workers before closing results.",
     "question": "Who closes results?",
     "answer": "A coordinator after every sender has exited. One worker cannot know the others are finished.",
-    "diagram": "jobs \u2192 workers \u2192 results",
+    "diagram": "jobs → workers → results",
     "prerequisites": [
       "waitgroup",
       "buffered"
@@ -355,7 +355,7 @@
     "description": "Multiple workers compete to receive from one stream. Distribution is not broadcast.",
     "question": "Does each worker receive every job?",
     "answer": "No. Each channel value is received once; broadcast requires explicit replication.",
-    "diagram": "one input \u2192 competing workers",
+    "diagram": "one input → competing workers",
     "prerequisites": [
       "worker-pool"
     ],
@@ -384,7 +384,7 @@
     "description": "Merge independent streams while preserving shutdown ownership.",
     "question": "Is global arrival order deterministic?",
     "answer": "No. Per-sender order can be preserved while interleaving changes across runs.",
-    "diagram": "stream A + stream B \u2192 merged output",
+    "diagram": "stream A + stream B → merged output",
     "prerequisites": [
       "waitgroup",
       "closing"
@@ -414,7 +414,7 @@
     "description": "Independent stages exchange values and propagate completion.",
     "question": "Why must every stage arrange termination?",
     "answer": "A downstream return can strand an upstream sender; completion and cancellation must propagate.",
-    "diagram": "generate \u2192 square \u2192 consume",
+    "diagram": "generate → square → consume",
     "prerequisites": [
       "closing",
       "select"
@@ -444,7 +444,7 @@
     "description": "A receive-only stream exposes values as the producer makes them available.",
     "question": "Is a channel generator free?",
     "answer": "No. Its goroutine and retained values require a termination contract.",
-    "diagram": "producer \u2192 lazy stream \u2192 consumer",
+    "diagram": "producer → lazy stream → consumer",
     "prerequisites": [
       "ownership"
     ],
@@ -473,7 +473,7 @@
     "description": "Cancellation is a signal. Owned goroutines must observe it and be joined.",
     "question": "Does cancel wait for the worker?",
     "answer": "No. A separate join is needed to know cleanup has completed.",
-    "diagram": "parent cancel \u2192 worker observes \u2192 join",
+    "diagram": "parent cancel → worker observes → join",
     "prerequisites": [
       "select"
     ],
@@ -502,7 +502,7 @@
     "description": "Closing a done channel broadcasts a signal to all receivers.",
     "question": "Why close instead of sending one signal?",
     "answer": "A single send wakes one receiver. Close makes every receive ready.",
-    "diagram": "close(done) \u2192 all waiters",
+    "diagram": "close(done) → all waiters",
     "prerequisites": [
       "closing"
     ],
@@ -531,7 +531,7 @@
     "description": "A context deadline is cooperative cancellation, not forced goroutine termination.",
     "question": "Does a deadline forcibly stop work?",
     "answer": "No. Operations must accept the context or explicitly select on its Done channel.",
-    "diagram": "deadline \u2192 cancellation signal \u2192 operation stops",
+    "diagram": "deadline → cancellation signal → operation stops",
     "prerequisites": [
       "cancellation"
     ],
@@ -560,7 +560,7 @@
     "description": "Acquire a permit before launching work to bound active tasks.",
     "question": "Where should acquisition happen?",
     "answer": "Before spawning if you also want to bound the number of waiting goroutines.",
-    "diagram": "permit \u2192 task \u2192 release",
+    "diagram": "permit → task → release",
     "prerequisites": [
       "buffered",
       "waitgroup"
@@ -590,7 +590,7 @@
     "description": "A ticker can pace a simple stream; rate and concurrency are different controls.",
     "question": "Does sleeping independently in every goroutine impose a global rate?",
     "answer": "No. They may wake together and create a burst. Pace admission centrally.",
-    "diagram": "ticker \u2192 admission \u2192 work",
+    "diagram": "ticker → admission → work",
     "prerequisites": [
       "timeout"
     ],
@@ -618,8 +618,8 @@
     "category": "Synchronization",
     "description": "Concurrent calls with the same key share one in-flight result; this is not a persistent cache.",
     "question": "Must callers share the Group?",
-    "answer": "Yes. Separate Group instances cannot suppress each other\u2019s work.",
-    "diagram": "same key \u2192 one in-flight call \u2192 shared result",
+    "answer": "Yes. Separate Group instances cannot suppress each other’s work.",
+    "diagram": "same key → one in-flight call → shared result",
     "prerequisites": [
       "waitgroup"
     ],
@@ -646,7 +646,7 @@
     "description": "Once publishes completion of one initialization to competing callers.",
     "question": "Can initialization recursively call the same Once?",
     "answer": "No. The inner call waits for completion of the outer call, which cannot finish.",
-    "diagram": "callers \u2192 Once \u2192 initialize",
+    "diagram": "callers → Once → initialize",
     "prerequisites": [
       "mutex"
     ],
@@ -675,7 +675,7 @@
     "description": "Wait releases the lock and reacquires it before returning. Re-check the predicate in a loop.",
     "question": "Why use a predicate loop?",
     "answer": "A wakeup does not establish that your predicate still holds after reacquiring the lock.",
-    "diagram": "predicate + lock \u2192 Wait \u2192 Broadcast \u2192 recheck",
+    "diagram": "predicate + lock → Wait → Broadcast → recheck",
     "prerequisites": [
       "mutex"
     ],
@@ -704,7 +704,7 @@
     "description": "Pool offers temporary object reuse; entries may disappear at any time.",
     "question": "Can Pool hold required application state?",
     "answer": "No. Use durable ownership or an explicit cache when retention is required.",
-    "diagram": "Get \u2192 reset \u2192 use \u2192 Put \u2194 GC",
+    "diagram": "Get → reset → use → Put ↔ GC",
     "prerequisites": [
       "mutex"
     ],
@@ -733,7 +733,7 @@
     "description": "Tie task lifetimes to a scope, propagate errors, cancel siblings, and join.",
     "question": "When is an errgroup context canceled?",
     "answer": "On the first non-nil task error or when Wait returns. Do not reuse it for subsequent independent work.",
-    "diagram": "scope \u2192 child tasks \u2192 error/cancel \u2192 join",
+    "diagram": "scope → child tasks → error/cancel → join",
     "prerequisites": [
       "cancellation",
       "waitgroup"
@@ -761,7 +761,7 @@
     "description": "Admission limits control resource pressure independently of workload size.",
     "question": "What does a zero errgroup limit do?",
     "answer": "It prevents new goroutines from being added. It does not mean unlimited.",
-    "diagram": "admission limit \u2192 active tasks",
+    "diagram": "admission limit → active tasks",
     "prerequisites": [
       "structured-concurrency",
       "semaphore"
@@ -789,7 +789,7 @@
     "description": "Slow consumers propagate waiting upstream once queue capacity is exhausted.",
     "question": "Does a larger buffer fix a permanently slower consumer?",
     "answer": "It absorbs a bounded burst; sustained imbalance eventually fills any finite queue.",
-    "diagram": "producer \u2192 filling buffer \u2192 slow consumer",
+    "diagram": "producer → filling buffer → slow consumer",
     "prerequisites": [
       "buffered"
     ],
@@ -818,7 +818,7 @@
     "description": "Separate production from consumption with a bounded queue and completion contract.",
     "question": "Who owns channel closure?",
     "answer": "The sending side or a coordinator that knows all senders have stopped.",
-    "diagram": "producer \u2192 queue \u2192 consumer",
+    "diagram": "producer → queue → consumer",
     "prerequisites": [
       "buffered",
       "closing"
@@ -848,7 +848,7 @@
     "description": "Observe running intervals across processors. A migration does not prove a work-steal operation.",
     "question": "Does seeing a goroutine on another P prove work stealing?",
     "answer": "No. The trace establishes execution placement; it does not expose every scheduler decision. The broken variant violates a parallelism expectation, not program correctness.",
-    "diagram": "runnable work \u2192 processors (observed placement)",
+    "diagram": "runnable work → processors (observed placement)",
     "prerequisites": [
       "goroutines"
     ],
@@ -877,7 +877,7 @@
     "description": "Stopping downstream must release upstream producers.",
     "question": "Why does buffering alone not guarantee cleanup?",
     "answer": "The number of abandoned values can exceed capacity. Cancellation and joining establish termination.",
-    "diagram": "early consumer exit \u2192 cancel upstream \u2192 join",
+    "diagram": "early consumer exit → cancel upstream → join",
     "prerequisites": [
       "pipeline",
       "cancellation"
@@ -907,7 +907,7 @@
     "description": "A task can outlive its intended scope while the process remains otherwise healthy.",
     "question": "Does a waiting goroutine prove a leak?",
     "answer": "No. A leak depends on intended lifetime and whether future work can release it; inspect code and repeated captures.",
-    "diagram": "abandoned receiver \u2192 blocked producer",
+    "diagram": "abandoned receiver → blocked producer",
     "prerequisites": [
       "pipeline-cancellation"
     ],
@@ -935,8 +935,8 @@
     "category": "Failure Modes",
     "description": "A rendezvous without a possible peer cannot make progress.",
     "question": "Does a timeout prove deadlock?",
-    "answer": "No. It proves the time budget expired. This example\u2019s source establishes the missing receiver; arbitrary code needs more evidence.",
-    "diagram": "sender \u2192 waiting for absent receiver",
+    "answer": "No. It proves the time budget expired. This example’s source establishes the missing receiver; arbitrary code needs more evidence.",
+    "diagram": "sender → waiting for absent receiver",
     "prerequisites": [
       "unbuffered"
     ],
@@ -965,7 +965,7 @@
     "description": "Concurrent unsynchronized access with at least one write is a data race.",
     "question": "Can tracing alone establish data-race freedom?",
     "answer": "No. Run the actual race detector on exercised workloads; absence of a report is not a proof.",
-    "diagram": "unsynchronized writers \u2192 shared memory",
+    "diagram": "unsynchronized writers → shared memory",
     "prerequisites": [
       "atomic"
     ],
@@ -994,7 +994,7 @@
     "description": "Release a forwarding stage when either input completes or cancellation arrives.",
     "question": "Must cancellation cover both receive and send?",
     "answer": "Yes. Either operation can block; observing cancellation on only one side can strand a forwarder.",
-    "diagram": "input or cancellation \u2192 forwarding output",
+    "diagram": "input or cancellation → forwarding output",
     "prerequisites": [
       "cancellation",
       "select"
@@ -1024,7 +1024,7 @@
     "description": "Replicate each value to both outputs while allowing either receiver to arrive first.",
     "question": "Why disable an output after sending?",
     "answer": "Otherwise the same output can receive both copies while the other misses the value.",
-    "diagram": "input \u2192 output A + output B",
+    "diagram": "input → output A + output B",
     "prerequisites": [
       "nil-channel",
       "select"
@@ -1051,10 +1051,10 @@
     "id": "bridge",
     "title": "Bridge",
     "category": "Advanced Channels",
-    "description": "Flatten a stream of streams while preserving each inner stream\u2019s order.",
+    "description": "Flatten a stream of streams while preserving each inner stream’s order.",
     "question": "What if an inner stream never closes?",
     "answer": "Sequential flattening waits there indefinitely unless receives are cancellation-aware.",
-    "diagram": "stream of streams \u2192 inner stream \u2192 values",
+    "diagram": "stream of streams → inner stream → values",
     "prerequisites": [
       "closing",
       "pipeline"
@@ -1084,7 +1084,7 @@
     "description": "Merge multiple independently arriving streams into one output.",
     "question": "How is multiplexing related to fan-in?",
     "answer": "Fan-in is one implementation of multiplexing; the names describe overlapping structures.",
-    "diagram": "multiple inputs \u2192 one output",
+    "diagram": "multiple inputs → one output",
     "prerequisites": [
       "fan-in"
     ],
@@ -1113,7 +1113,7 @@
     "description": "Route values by an explicit rule rather than nondeterministic worker competition.",
     "question": "How does routing differ from fan-out?",
     "answer": "Routing chooses a destination by policy. Competing receives let scheduling decide who receives a job.",
-    "diagram": "input \u2192 routing rule \u2192 selected output",
+    "diagram": "input → routing rule → selected output",
     "prerequisites": [
       "fan-out"
     ],
@@ -1142,7 +1142,7 @@
     "description": "A preliminary cancellation check biases control handling but does not create strict language-level priority.",
     "question": "Does placing cancellation first guarantee priority?",
     "answer": "No. A two-stage check reduces one race window but cannot make cancellation atomic with subsequent work.",
-    "diagram": "precheck cancellation \u2192 ordinary select",
+    "diagram": "precheck cancellation → ordinary select",
     "prerequisites": [
       "select",
       "cancellation"
@@ -1164,5 +1164,172 @@
       "https://pkg.go.dev/sync",
       "https://go.dev/blog/pipelines"
     ]
+  },
+  {
+    "id": "circuit-breaker",
+    "title": "Circuit Breaker",
+    "category": "Resilience",
+    "description": "Reject calls after repeated dependency failures and admit one recovery probe.",
+    "question": "Why must half-open admission be bounded, and what should happen to an old in-flight result?",
+    "answer": "An open breaker rejects calls. After cooldown this example admits one probe. A generation counter prevents results admitted before a state change from overwriting newer state. The broken variant bypasses rejection and calls the failing dependency again.",
+    "diagram": "closed → open → half-open → closed",
+    "prerequisites": [
+      "mutex",
+      "timeout"
+    ],
+    "productionNote": "Concurrent probe admission and stale-result protection are demonstrated. The clock and dependency are injected; this is an in-memory consecutive-failure policy, not a rolling-window or distributed breaker. Bound actual dependency calls with their own context deadlines.",
+    "experiments": [
+      "Count downstream calls before and after opening.",
+      "Inspect the realistic variant: the second probe must be rejected.",
+      "Change the failure threshold and recovery result."
+    ],
+    "exercise": "Run both working and broken variants. Why must half-open admission be bounded, and what should happen to an old in-flight result? Cite console output and source evidence; a race-free trace alone does not prove business correctness.",
+    "references": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype breaker struct {\n\tmu         sync.Mutex\n\tfailures   int\n\tuntil      time.Time\n\tprobe      bool\n\tgeneration int\n}\n\nfunc (b *breaker) call(now time.Time, operation func() error) error {\n\tb.mu.Lock()\n\tif !b.until.IsZero() {\n\t\tif now.Before(b.until) || b.probe {\n\t\t\tb.mu.Unlock()\n\t\t\treturn fmt.Errorf(\"circuit open\")\n\t\t}\n\t\tb.probe = true\n\t\tfmt.Println(\"half-open probe\")\n\t}\n\tgeneration := b.generation\n\tb.mu.Unlock()\n\terr := operation()\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tif generation != b.generation {\n\t\treturn err\n\t}\n\tif err == nil {\n\t\tb.failures = 0\n\t\tb.until = time.Time{}\n\t\tb.probe = false\n\t\tfmt.Println(\"closed\")\n\t\treturn nil\n\t}\n\tb.failures++\n\tif b.probe || b.failures >= 2 {\n\t\tb.until = now.Add(time.Duration(delayMS+1) * time.Millisecond)\n\t\tb.probe = false\n\t\tb.generation++\n\t\tfmt.Println(\"opened\")\n\t}\n\treturn err\n}\nfunc main() {\n\tb := new(breaker)\n\tnow := time.Now()\n\tfail := func() error { fmt.Println(\"downstream called\"); return fmt.Errorf(\"dependency unavailable\") }\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Println(\"result\", b.call(now, fail))\n\t}\n\tfmt.Println(\"recovery\", b.call(now.Add(time.Duration(delayMS+2)*time.Millisecond), func() error { return nil }))\n}\n",
+      "production": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype breaker struct {\n\tmu         sync.Mutex\n\tfailures   int\n\tuntil      time.Time\n\tprobe      bool\n\tgeneration int\n}\n\nfunc (b *breaker) call(now time.Time, operation func() error) error {\n\tb.mu.Lock()\n\tif !b.until.IsZero() {\n\t\tif now.Before(b.until) || b.probe {\n\t\t\tb.mu.Unlock()\n\t\t\treturn fmt.Errorf(\"circuit open\")\n\t\t}\n\t\tb.probe = true\n\t\tfmt.Println(\"half-open probe\")\n\t}\n\tgeneration := b.generation\n\tb.mu.Unlock()\n\terr := operation()\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tif generation != b.generation {\n\t\treturn err\n\t}\n\tif err == nil {\n\t\tb.failures = 0\n\t\tb.until = time.Time{}\n\t\tb.probe = false\n\t\tfmt.Println(\"closed\")\n\t\treturn nil\n\t}\n\tb.failures++\n\tif b.probe || b.failures >= 2 {\n\t\tb.until = now.Add(time.Duration(delayMS+1) * time.Millisecond)\n\t\tb.probe = false\n\t\tb.generation++\n\t\tfmt.Println(\"opened\")\n\t}\n\treturn err\n}\nfunc main() {\n\tb := new(breaker)\n\tnow := time.Now()\n\tfail := func() error { fmt.Println(\"downstream called\"); return fmt.Errorf(\"dependency unavailable\") }\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Println(\"result\", b.call(now, fail))\n\t}\n\n\tentered, release := make(chan struct{}), make(chan struct{})\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tfmt.Println(\"recovery\", b.call(now.Add(time.Duration(delayMS+2)*time.Millisecond), func() error { close(entered); <-release; return nil }))\n\t}()\n\t<-entered\n\tfmt.Println(\"parallel probe\", b.call(now.Add(time.Duration(delayMS+2)*time.Millisecond), func() error { panic(\"second probe admitted\") }))\n\tclose(release)\n\twg.Wait()\n\n}\n",
+      "broken": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype breaker struct {\n\tmu         sync.Mutex\n\tfailures   int\n\tuntil      time.Time\n\tprobe      bool\n\tgeneration int\n}\n\nfunc (b *breaker) call(now time.Time, operation func() error) error {\n\tb.mu.Lock()\n\tif !b.until.IsZero() {\n\t\tif false {\n\t\t\tb.mu.Unlock()\n\t\t\treturn fmt.Errorf(\"circuit open\")\n\t\t}\n\t\tb.probe = true\n\t\tfmt.Println(\"half-open probe\")\n\t}\n\tgeneration := b.generation\n\tb.mu.Unlock()\n\terr := operation()\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tif generation != b.generation {\n\t\treturn err\n\t}\n\tif err == nil {\n\t\tb.failures = 0\n\t\tb.until = time.Time{}\n\t\tb.probe = false\n\t\tfmt.Println(\"closed\")\n\t\treturn nil\n\t}\n\tb.failures++\n\tif b.probe || b.failures >= 2 {\n\t\tb.until = now.Add(time.Duration(delayMS+1) * time.Millisecond)\n\t\tb.probe = false\n\t\tb.generation++\n\t\tfmt.Println(\"opened\")\n\t}\n\treturn err\n}\nfunc main() {\n\tb := new(breaker)\n\tnow := time.Now()\n\tfail := func() error { fmt.Println(\"downstream called\"); return fmt.Errorf(\"dependency unavailable\") }\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Println(\"result\", b.call(now, fail))\n\t}\n\tfmt.Println(\"recovery\", b.call(now.Add(time.Duration(delayMS+2)*time.Millisecond), func() error { return nil }))\n}\n"
+    }
+  },
+  {
+    "id": "saga",
+    "title": "Saga Compensation",
+    "category": "Distributed Workflows",
+    "description": "Coordinate local steps and compensate completed work after a later failure.",
+    "question": "Why is compensation not the same as an ACID rollback?",
+    "answer": "Each step commits separately. Compensation is a new business operation that can fail and may not restore the original world. This orchestrated example compensates in reverse order and joins compensation failures. Durable execution needs persisted progress, idempotency, retry policies, and reconciliation. The broken variant leaves the reservation and charge behind.",
+    "diagram": "reserve → charge → ship fails → refund → release",
+    "prerequisites": [
+      "cancellation"
+    ],
+    "productionNote": "This is a single-process, in-memory simulation of service boundaries, not a durable distributed transaction. The realistic variant surfaces a refund failure and the resulting unresolved charge. A failed apply must define whether it partially committed.",
+    "experiments": [
+      "Compare remaining state after success and failed compensation.",
+      "Make shipping succeed, then make refund fail.",
+      "Design a persisted step record and an idempotent compensation key."
+    ],
+    "exercise": "Run both working and broken variants. Why is compensation not the same as an ACID rollback? Cite console output and source evidence; a race-free trace alone does not prove business correctness.",
+    "references": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype step struct {\n\tname  string\n\tapply func() error\n\tundo  func() error\n}\n\nfunc execute(steps []step) error {\n\tcompleted := []step{}\n\tfor _, s := range steps {\n\t\tfmt.Println(\"apply\", s.name)\n\t\tif err := s.apply(); err != nil {\n\t\t\tfor i := len(completed) - 1; i >= 0; i-- {\n\t\t\t\tfmt.Println(\"compensate\", completed[i].name)\n\t\t\t\tif undoErr := completed[i].undo(); undoErr != nil {\n\t\t\t\t\terr = errors.Join(err, undoErr)\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn err\n\t\t}\n\t\tcompleted = append(completed, s)\n\t}\n\treturn nil\n}\nfunc main() {\n\treserved, charged := false, false\n\tsteps := []step{\n\t\t{\"reserve\", func() error { reserved = true; return nil }, func() error { reserved = false; return nil }},\n\t\t{\"charge\", func() error { charged = true; return nil }, func() error { charged = false; return nil }},\n\t\t{\"ship\", func() error { return fmt.Errorf(\"shipping unavailable\") }, func() error { return nil }},\n\t}\n\tfmt.Println(\"saga result\", execute(steps))\n\tfmt.Println(\"remaining reservation\", reserved, \"remaining charge\", charged)\n}\n",
+      "production": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype step struct {\n\tname  string\n\tapply func() error\n\tundo  func() error\n}\n\nfunc execute(steps []step) error {\n\tcompleted := []step{}\n\tfor _, s := range steps {\n\t\tfmt.Println(\"apply\", s.name)\n\t\tif err := s.apply(); err != nil {\n\t\t\tfor i := len(completed) - 1; i >= 0; i-- {\n\t\t\t\tfmt.Println(\"compensate\", completed[i].name)\n\t\t\t\tif undoErr := completed[i].undo(); undoErr != nil {\n\t\t\t\t\terr = errors.Join(err, undoErr)\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn err\n\t\t}\n\t\tcompleted = append(completed, s)\n\t}\n\treturn nil\n}\nfunc main() {\n\treserved, charged := false, false\n\tsteps := []step{\n\t\t{\"reserve\", func() error { reserved = true; return nil }, func() error { reserved = false; return nil }},\n\t\t{\"charge\", func() error { charged = true; return nil }, func() error { return fmt.Errorf(\"refund unavailable: reconciliation required\") }},\n\t\t{\"ship\", func() error { return fmt.Errorf(\"shipping unavailable\") }, func() error { return nil }},\n\t}\n\tfmt.Println(\"saga result\", execute(steps))\n\tfmt.Println(\"remaining reservation\", reserved, \"remaining charge\", charged)\n}\n",
+      "broken": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype step struct {\n\tname  string\n\tapply func() error\n\tundo  func() error\n}\n\nfunc execute(steps []step) error {\n\tcompleted := []step{}\n\tfor _, s := range steps {\n\t\tfmt.Println(\"apply\", s.name)\n\t\tif err := s.apply(); err != nil {\n\t\t\tfor i := -1; i >= 0; i-- {\n\t\t\t\tfmt.Println(\"compensate\", completed[i].name)\n\t\t\t\tif undoErr := completed[i].undo(); undoErr != nil {\n\t\t\t\t\terr = errors.Join(err, undoErr)\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn err\n\t\t}\n\t\tcompleted = append(completed, s)\n\t}\n\treturn nil\n}\nfunc main() {\n\treserved, charged := false, false\n\tsteps := []step{\n\t\t{\"reserve\", func() error { reserved = true; return nil }, func() error { reserved = false; return nil }},\n\t\t{\"charge\", func() error { charged = true; return nil }, func() error { charged = false; return nil }},\n\t\t{\"ship\", func() error { return fmt.Errorf(\"shipping unavailable\") }, func() error { return nil }},\n\t}\n\tfmt.Println(\"saga result\", execute(steps))\n\tfmt.Println(\"remaining reservation\", reserved, \"remaining charge\", charged)\n}\n"
+    }
+  },
+  {
+    "id": "retry-backoff",
+    "title": "Retry With Backoff",
+    "category": "Resilience",
+    "description": "Bound retry attempts, add full jitter, and observe cancellation while waiting.",
+    "question": "When does retrying a request duplicate a side effect?",
+    "answer": "A lost response does not mean the server did nothing. Retry only appropriate transient failures and use an idempotency key for side effects. Full jitter spreads retry timing; a deadline bounds the total budget. The broken variant ignores cancellation and still invokes the operation.",
+    "diagram": "attempt → transient failure → jittered wait → retry",
+    "prerequisites": [
+      "timeout",
+      "cancellation"
+    ],
+    "productionNote": "The realistic variant uses a canceled context to prove no operation is admitted. This demo retries every supplied error; real callers must classify retryable errors and honor server retry hints.",
+    "experiments": [
+      "Compare the number of calls with an already canceled context.",
+      "Make the operation fail permanently and verify the attempt cap.",
+      "Compare repeated traces to see jitter change wait durations."
+    ],
+    "exercise": "Run both working and broken variants. When does retrying a request duplicate a side effect? Cite console output and source evidence; a race-free trace alone does not prove business correctness.",
+    "references": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry",
+      "https://pkg.go.dev/context"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"math/rand/v2\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc retry(ctx context.Context, limit int, operation func() error) error {\n\tvar last error\n\tfor attempt := 0; attempt < limit; attempt++ {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif last = operation(); last == nil {\n\t\t\treturn nil\n\t\t}\n\t\tif attempt+1 == limit {\n\t\t\tbreak\n\t\t}\n\t\tcapDelay := time.Duration(delayMS+1) * time.Millisecond * time.Duration(1<<min(attempt, 4))\n\t\twait := time.Duration(rand.Int64N(int64(capDelay) + 1))\n\t\ttimer := time.NewTimer(wait)\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\ttimer.Stop()\n\t\t\treturn ctx.Err()\n\t\tcase <-timer.C:\n\t\t}\n\t}\n\treturn last\n}\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tattempts := 0\n\terr := retry(ctx, 3, func() error {\n\t\tattempts++\n\t\tfmt.Println(\"attempt\", attempts)\n\t\tif attempts < 3 {\n\t\t\treturn fmt.Errorf(\"transient unavailable\")\n\t\t}\n\t\treturn nil\n\t})\n\tfmt.Println(\"result\", err, \"attempts\", attempts)\n}\n",
+      "production": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"math/rand/v2\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc retry(ctx context.Context, limit int, operation func() error) error {\n\tvar last error\n\tfor attempt := 0; attempt < limit; attempt++ {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif last = operation(); last == nil {\n\t\t\treturn nil\n\t\t}\n\t\tif attempt+1 == limit {\n\t\t\tbreak\n\t\t}\n\t\tcapDelay := time.Duration(delayMS+1) * time.Millisecond * time.Duration(1<<min(attempt, 4))\n\t\twait := time.Duration(rand.Int64N(int64(capDelay) + 1))\n\t\ttimer := time.NewTimer(wait)\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\ttimer.Stop()\n\t\t\treturn ctx.Err()\n\t\tcase <-timer.C:\n\t\t}\n\t}\n\treturn last\n}\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tcancel()\n\tattempts := 0\n\terr := retry(ctx, 3, func() error {\n\t\tattempts++\n\t\tfmt.Println(\"attempt\", attempts)\n\t\tif attempts < 3 {\n\t\t\treturn fmt.Errorf(\"transient unavailable\")\n\t\t}\n\t\treturn nil\n\t})\n\tfmt.Println(\"result\", err, \"attempts\", attempts)\n}\n",
+      "broken": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"math/rand/v2\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc retry(ctx context.Context, limit int, operation func() error) error {\n\tvar last error\n\tfor attempt := 0; attempt < limit; attempt++ {\n\n\t\tif last = operation(); last == nil {\n\t\t\treturn nil\n\t\t}\n\t\tif attempt+1 == limit {\n\t\t\tbreak\n\t\t}\n\t\tcapDelay := time.Duration(delayMS+1) * time.Millisecond * time.Duration(1<<min(attempt, 4))\n\t\twait := time.Duration(rand.Int64N(int64(capDelay) + 1))\n\t\ttimer := time.NewTimer(wait)\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\ttimer.Stop()\n\t\tcase <-timer.C:\n\t\t}\n\t}\n\treturn last\n}\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tcancel()\n\tattempts := 0\n\terr := retry(ctx, 3, func() error {\n\t\tattempts++\n\t\tfmt.Println(\"attempt\", attempts)\n\t\tif attempts < 3 {\n\t\t\treturn fmt.Errorf(\"transient unavailable\")\n\t\t}\n\t\treturn nil\n\t})\n\tfmt.Println(\"result\", err, \"attempts\", attempts)\n}\n"
+    }
+  },
+  {
+    "id": "bulkhead",
+    "title": "Bulkhead Isolation",
+    "category": "Resilience",
+    "description": "Separate admission capacity so a saturated dependency cannot consume every slot.",
+    "question": "How is a bulkhead different from a single global semaphore?",
+    "answer": "A global limit bounds total concurrency but permits one dependency to occupy all capacity. Separate pools reserve capacity for independent workloads. The broken variant shares the pool, so a healthy dependency is rejected while the slow dependency is saturated.",
+    "diagram": "slow requests → pool A | healthy requests → pool B",
+    "prerequisites": [
+      "semaphore",
+      "waitgroup"
+    ],
+    "productionNote": "The example deterministically saturates one pool before checking the other. The realistic variant also demonstrates rejection under healthy-pool saturation. Production sizing must consider shared CPU, memory, queues, and downstream limits.",
+    "experiments": [
+      "Change workers and count admissions.",
+      "Compare healthy admission in the broken variant.",
+      "Decide when overload should reject, queue with a bound, or degrade."
+    ],
+    "exercise": "Run both working and broken variants. How is a bulkhead different from a single global semaphore? Cite console output and source evidence; a race-free trace alone does not prove business correctness.",
+    "references": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc admit(pool chan struct{}, name string) bool {\n\tselect {\n\tcase pool <- struct{}{}:\n\t\tfmt.Println(name, \"admitted\")\n\t\treturn true\n\tdefault:\n\t\tfmt.Println(name, \"rejected\")\n\t\treturn false\n\t}\n}\nfunc main() {\n\tslowPool, healthyPool := make(chan struct{}, workers), make(chan struct{}, workers)\n\trelease := make(chan struct{})\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < workers; i++ {\n\t\tadmit(slowPool, \"slow\")\n\t\twg.Add(1)\n\t\tgo func() { defer wg.Done(); defer func() { <-slowPool }(); <-release }()\n\t}\n\tadmit(slowPool, \"extra slow\")\n\tif admit(healthyPool, \"healthy\") {\n\t\t<-healthyPool\n\t\tfmt.Println(\"healthy completed\")\n\t}\n\tclose(release)\n\twg.Wait()\n}\n",
+      "production": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc admit(pool chan struct{}, name string) bool {\n\tselect {\n\tcase pool <- struct{}{}:\n\t\tfmt.Println(name, \"admitted\")\n\t\treturn true\n\tdefault:\n\t\tfmt.Println(name, \"rejected\")\n\t\treturn false\n\t}\n}\nfunc main() {\n\tslowPool, healthyPool := make(chan struct{}, workers), make(chan struct{}, workers)\n\trelease := make(chan struct{})\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < workers; i++ {\n\t\tadmit(slowPool, \"slow\")\n\t\twg.Add(1)\n\t\tgo func() { defer wg.Done(); defer func() { <-slowPool }(); <-release }()\n\t}\n\tadmit(slowPool, \"extra slow\")\n\tif admit(healthyPool, \"healthy\") {\n\t\t<-healthyPool\n\t\tfmt.Println(\"healthy completed\")\n\t}\n\tfor i := 0; i < workers+1; i++ {\n\t\tadmit(healthyPool, \"healthy burst\")\n\t}\n\tclose(release)\n\twg.Wait()\n}\n",
+      "broken": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc admit(pool chan struct{}, name string) bool {\n\tselect {\n\tcase pool <- struct{}{}:\n\t\tfmt.Println(name, \"admitted\")\n\t\treturn true\n\tdefault:\n\t\tfmt.Println(name, \"rejected\")\n\t\treturn false\n\t}\n}\nfunc main() {\n\tslowPool, healthyPool := make(chan struct{}, workers), make(chan struct{}, workers)\n\thealthyPool = slowPool\n\trelease := make(chan struct{})\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < workers; i++ {\n\t\tadmit(slowPool, \"slow\")\n\t\twg.Add(1)\n\t\tgo func() { defer wg.Done(); defer func() { <-slowPool }(); <-release }()\n\t}\n\tadmit(slowPool, \"extra slow\")\n\tif admit(healthyPool, \"healthy\") {\n\t\t<-healthyPool\n\t\tfmt.Println(\"healthy completed\")\n\t}\n\tclose(release)\n\twg.Wait()\n}\n"
+    }
+  },
+  {
+    "id": "strategy",
+    "title": "Strategy Functions",
+    "category": "Go Design Patterns",
+    "description": "Inject interchangeable behavior using a function instead of a class hierarchy.",
+    "question": "Why is choosing a strategy at the call boundary useful for testing?",
+    "answer": "The caller selects behavior explicitly, so each algorithm and its wiring can be tested independently. A function suffices for stateless behavior; an interface is useful when behavior has multiple operations or owns state. The broken variant accepts the strategy but always calls total, producing a wrong largest result.",
+    "diagram": "caller → selected function → result",
+    "prerequisites": [],
+    "productionNote": "The realistic variant selects from a named registry and rejects unknown choices. Strategy is an application design pattern; it creates no goroutine or scheduling guarantee.",
+    "experiments": [
+      "Implement a minimum strategy.",
+      "Add a test with all-negative values.",
+      "Compare expected largest output 6 against the broken variant output 12."
+    ],
+    "exercise": "Run both working and broken variants. Why is choosing a strategy at the call boundary useful for testing? Cite console output and source evidence; a race-free trace alone does not prove business correctness.",
+    "references": [
+      "https://go.dev/doc/effective_go#functions",
+      "https://go.dev/ref/spec#Function_types"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"fmt\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype strategy func([]int) int\n\nfunc total(values []int) int {\n\tsum := 0\n\tfor _, v := range values {\n\t\tsum += v\n\t}\n\treturn sum\n}\nfunc largest(values []int) int {\n\tif len(values) == 0 {\n\t\treturn 0\n\t}\n\tresult := values[0]\n\tfor _, v := range values {\n\t\tif v > result {\n\t\t\tresult = v\n\t\t}\n\t}\n\treturn result\n}\nfunc summarize(values []int, choose strategy) int { return choose(values) }\nfunc main() {\n\tvalues := []int{2, 4, 6}\n\tfmt.Println(\"total\", summarize(values, total))\n\tfmt.Println(\"largest\", summarize(values, largest))\n}\n",
+      "production": "package main\n\nimport (\n\t\"fmt\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype strategy func([]int) int\n\nfunc total(values []int) int {\n\tsum := 0\n\tfor _, v := range values {\n\t\tsum += v\n\t}\n\treturn sum\n}\nfunc largest(values []int) int {\n\tif len(values) == 0 {\n\t\treturn 0\n\t}\n\tresult := values[0]\n\tfor _, v := range values {\n\t\tif v > result {\n\t\t\tresult = v\n\t\t}\n\t}\n\treturn result\n}\nfunc summarize(values []int, choose strategy) int { return choose(values) }\nfunc main() {\n\tregistry := map[string]strategy{\"total\": total, \"largest\": largest}\n\tfor _, name := range []string{\"total\", \"missing\"} {\n\t\tfn, ok := registry[name]\n\t\tif !ok {\n\t\t\tfmt.Println(\"unknown strategy\", name)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Println(name, fn([]int{2, 4, 6}))\n\t}\n\tvalues := []int{2, 4, 6}\n\tfmt.Println(\"total\", summarize(values, total))\n\tfmt.Println(\"largest\", summarize(values, largest))\n}\n",
+      "broken": "package main\n\nimport (\n\t\"fmt\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype strategy func([]int) int\n\nfunc total(values []int) int {\n\tsum := 0\n\tfor _, v := range values {\n\t\tsum += v\n\t}\n\treturn sum\n}\nfunc largest(values []int) int {\n\tif len(values) == 0 {\n\t\treturn 0\n\t}\n\tresult := values[0]\n\tfor _, v := range values {\n\t\tif v > result {\n\t\t\tresult = v\n\t\t}\n\t}\n\treturn result\n}\nfunc summarize(values []int, choose strategy) int { return total(values) }\nfunc main() {\n\tvalues := []int{2, 4, 6}\n\tfmt.Println(\"total\", summarize(values, total))\n\tfmt.Println(\"largest\", summarize(values, largest))\n}\n"
+    }
+  },
+  {
+    "id": "decorator",
+    "title": "Decorator Middleware",
+    "category": "Go Design Patterns",
+    "description": "Compose timing and deadline behavior around the same operation contract.",
+    "question": "What happens if middleware loses the error or fails to forward the derived context?",
+    "answer": "Wrappers must preserve the operation contract. This deadline is cooperative: work must observe the derived context. Wrapper order changes what is measured. The broken variant swallows the deadline error and tells the caller it succeeded.",
+    "diagram": "caller → timing → deadline → operation",
+    "prerequisites": [
+      "timeout",
+      "cancellation"
+    ],
+    "productionNote": "The realistic variant checks error identity with errors.Is. No wrapper can forcibly stop an operation that ignores cancellation. Timer measurement includes instrumentation and scheduling overhead.",
+    "experiments": [
+      "Reverse timing and deadline wrappers and explain the boundary.",
+      "Remove context observation from work and inspect the timeout limitation.",
+      "Repair swallowed errors without losing timing output."
+    ],
+    "exercise": "Run both working and broken variants. What happens if middleware loses the error or fails to forward the derived context? Cite console output and source evidence; a race-free trace alone does not prove business correctness.",
+    "references": [
+      "https://pkg.go.dev/context",
+      "https://go.dev/blog/error-handling-and-go"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype operation func(context.Context) error\n\nfunc measured(next operation) operation {\n\treturn func(ctx context.Context) error {\n\t\tstart := time.Now()\n\t\tdefer func() { fmt.Println(\"elapsed\", time.Since(start)) }()\n\t\treturn next(ctx)\n\t}\n}\nfunc bounded(next operation) operation {\n\treturn func(ctx context.Context) error {\n\t\tctx, cancel := context.WithTimeout(ctx, time.Duration(delayMS+1)*time.Millisecond)\n\t\tdefer cancel()\n\t\treturn next(ctx)\n\t}\n}\nfunc main() {\n\twork := func(ctx context.Context) error { <-ctx.Done(); return ctx.Err() }\n\terr := measured(bounded(work))(context.Background())\n\tfmt.Println(\"caller received\", err, \"deadline\", errors.Is(err, context.DeadlineExceeded))\n}\n",
+      "production": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype operation func(context.Context) error\n\nfunc measured(next operation) operation {\n\treturn func(ctx context.Context) error {\n\t\tstart := time.Now()\n\t\tdefer func() { fmt.Println(\"elapsed\", time.Since(start)) }()\n\t\treturn next(ctx)\n\t}\n}\nfunc bounded(next operation) operation {\n\treturn func(ctx context.Context) error {\n\t\tctx, cancel := context.WithTimeout(ctx, time.Duration(delayMS+1)*time.Millisecond)\n\t\tdefer cancel()\n\t\treturn next(ctx)\n\t}\n}\nfunc main() {\n\twork := func(ctx context.Context) error { <-ctx.Done(); return ctx.Err() }\n\terr := measured(bounded(work))(context.Background())\n\tif !errors.Is(err, context.DeadlineExceeded) {\n\t\tpanic(\"deadline contract lost\")\n\t}\n\tfmt.Println(\"deadline preserved\", err)\n}\n",
+      "broken": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype operation func(context.Context) error\n\nfunc measured(next operation) operation {\n\treturn func(ctx context.Context) error {\n\t\tstart := time.Now()\n\t\tdefer func() { fmt.Println(\"elapsed\", time.Since(start)) }()\n\t\t_ = next(ctx)\n\t\treturn nil\n\t}\n}\nfunc bounded(next operation) operation {\n\treturn func(ctx context.Context) error {\n\t\tctx, cancel := context.WithTimeout(ctx, time.Duration(delayMS+1)*time.Millisecond)\n\t\tdefer cancel()\n\t\treturn next(ctx)\n\t}\n}\nfunc main() {\n\twork := func(ctx context.Context) error { <-ctx.Done(); return ctx.Err() }\n\terr := measured(bounded(work))(context.Background())\n\tfmt.Println(\"caller received\", err, \"deadline\", errors.Is(err, context.DeadlineExceeded))\n}\n"
+    }
   }
 ]
