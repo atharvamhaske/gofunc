@@ -34,6 +34,6 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
   layout(root, 0, 1000, 0);
   const height = (blocks.reduce((max,b)=>Math.max(max,b.depth),0) + 1) * 24;
   return <div className="flamegraph"><h3 className="subheading">Sampled flamegraph</h3><p>Width represents positive sample weight, not chronological duration. Hover for the function and weight.</p><svg role="img" aria-label={`Flamegraph of ${profile.types[index]}`} viewBox={`0 0 1000 ${height}`}>
-    {blocks.map(({node,x,width,depth},i)=><g key={i}><title>{node.name}: {node.value.toLocaleString()} {profile.units[index]}</title><rect x={x} y={height-(depth+1)*24} width={Math.max(0,width-.5)} height={23} fill={`hsl(${28+depth*7%30} 70% ${76-depth%4*5}%)`}/>{width>65&&<svg x={x+3} y={height-(depth+1)*24} width={Math.max(0,width-6)} height={23}><text y={16} fontSize={11}>{node.name}</text></svg>}</g>)}
+    {blocks.map(({node,x,width,depth},i)=><g key={i}><title>{node.name}: {node.value.toLocaleString()} {profile.units[index]}</title><rect x={x} y={height-(depth+1)*24} width={Math.max(0,width-.5)} height={23} fill={`hsl(0 0% ${86-depth%4*7}%)`}/>{width>65&&<svg x={x+3} y={height-(depth+1)*24} width={Math.max(0,width-6)} height={23}><text y={16} fontSize={11}>{node.name}</text></svg>}</g>)}
   </svg></div>;
 }
