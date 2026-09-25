@@ -26,7 +26,7 @@ func runHosted(ctx context.Context, cfg Config, req RunRequest) (*experiment.Rep
 	if req.GOMAXPROCS < 0 || req.GOMAXPROCS > 8 || req.GOGC < 0 || req.GOGC > 10000 {
 		return nil, errors.New("runtime parameters out of range")
 	}
-	allowed := map[string]bool{"": true, "trace": true, "profile": true, "race": true, "run": true, "escape": true, "asm": true, "ssa": true, "gc": true, "scheduler": true}
+	allowed := map[string]bool{"": true, "trace": true, "profile": true, "race": true, "run": true, "escape": true, "asm": true, "ssa": true, "gc": true, "scheduler": true, "metrics": true, "pprof": true, "checkptr": true, "vet": true, "build": true, "tools": true}
 	if !allowed[req.Mode] {
 		return nil, errors.New("unknown mode")
 	}
