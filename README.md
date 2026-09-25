@@ -34,11 +34,11 @@ dependencies. Main-package instrumentation requires a package command such as
 
 ## Included
 
-- Forty concurrency labs, each with minimal, realistic, and broken variants,
+- Forty-six concurrency, resilience, and design-pattern labs, each with minimal, realistic, and broken variants,
   predictions, explanations, exercises, interview questions, and references.
 - Real execution traces, goroutine intervals, event stacks, source selection,
   playback, creation relationships, and observed G-M-P event context.
-- CPU, heap, allocation, block, mutex, and goroutine profile tables and stacks;
+- CPU, heap, allocation, block, mutex, thread-creation, and goroutine profile tables and stacks;
   memory statistics; GC and scheduler diagnostics.
 - Race detector, escape analysis, assembly, and downloadable compiler SSA.
 - Run comparison, local repository commands, browser-only trace/pprof parsing
@@ -46,6 +46,53 @@ dependencies. Main-package instrumentation requires a package command such as
   across imported process captures.
 - Invitation-token hosted lab API with a Docker isolation boundary. The website
   sends only curated lab IDs, variants, and validated parameters to this API.
+
+## Engineering Tools
+
+Open the browser's Tools tab, cycle modes with `m` in OpenTUI, or select a CLI
+mode. Tests and benchmarks require existing test functions in the selected
+repository package. Runtime metrics are completion snapshots, not a live feed.
+
+| Modes | Evidence |
+| --- | --- |
+| `trace`, `profile` / `pprof`, `metrics` | Runtime trace, seven pprof profile types, all available runtime metrics |
+| `test`, `bench`, `coverage`, `fuzz` | Test JSON, three benchmark samples, atomic coverage, bounded fuzzing |
+| `vet`, `packages`, `build`, `pgo` | Static diagnostics, dependencies, build commands, automatic PGO profile selection |
+| `toolexec` | Built-in forwarding wrapper; JSONL tool arguments, package, duration, and exit status |
+| `race`, `checkptr`, `asan`, `msan` | Detector output; sanitizer availability depends on the platform and C toolchain |
+| `tools`, `tool` | Installed tool inventory and explicit native `go tool` execution |
+
+```sh
+./bin/go-xray metrics -dir /path/to/repo -entry ./cmd/service
+./bin/go-xray bench -dir /path/to/repo -entry ./pkg
+./bin/go-xray coverage -dir /path/to/repo -entry ./pkg
+./bin/go-xray fuzz -dir /path/to/repo -entry ./pkg -function FuzzDecode
+./bin/go-xray toolexec -dir /path/to/repo -timeout 120000
+./bin/go-xray tools
+./bin/go-xray tool -dir /path/to/profiles -- pprof -top cpu.pprof
+./bin/go-xray tool -dir /path/to/repo -- cover -func coverage.out
+bun run tui --mode metrics
+```
+
+`tool` forwards explicit arguments to an installed Go tool, including native
+pprof, trace, objdump, nm, addr2line, cover, and compiler tools when available.
+This Mac's current Go installation lacks native `go tool pprof`; collection and
+Go X-Ray's profile tables/flamegraphs work independently. Missing tools fail with
+the actual Go error. Nothing silently installs or substitutes another tool.
+For a custom `-toolexec` executable, use the existing local `run` command with an
+explicit `go build -toolexec=...` argument; automatic auditing uses the built-in
+wrapper. Arbitrary commands remain local-only.
+
+Fuzzing is limited to two seconds plus bounded minimization. Failing corpus
+files are currently removed with the disposable copy; reproduce using `go test`
+in your own checkout to retain them. Native tool writes are also discarded
+unless explicitly collected by a preset. PGO uses an existing `default.pgo`;
+a build without that file does not demonstrate an optimization. Benchmarks are
+exploratory samples, not automated statistical comparisons.
+
+References: [Go command](https://pkg.go.dev/cmd/go),
+[runtime metrics](https://pkg.go.dev/runtime/metrics), and
+[Go diagnostics](https://go.dev/doc/diagnostics).
 
 ## Website And Hosted Labs
 
@@ -103,7 +150,7 @@ GitHub URL execution are outside this release.
 
 ```sh
 make check
-# All 120 variants compile; all 80 working variants execute:
+# All 138 variants compile; all 92 working variants execute:
 go test -tags=integration -v ./internal/labs
 # Requires the sandbox image and Docker:
 go test -tags=hosted ./internal/server
