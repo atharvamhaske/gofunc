@@ -37,7 +37,21 @@ function App(){
   const [catalog,setCatalog]=useState<Lab[]>([]),[query,setQuery]=useState(''),[lab,setLab]=useState<Lab>(),[variant,setVariant]=useState('minimal');
   const [source,setSource]=useState(starter),[mode,setMode]=useState<string>('trace'),[view,setView]=useState<View>('Timeline');
   const [report,setReport]=useState<Report>(),[previous,setPrevious]=useState<Report>(),[event,setEvent]=useState<Event>(),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const [local,setLocal]=useState(false),[settings,setSettings]=useState(false),[endpoint,setEndpoint]=useState(''),[token,setToken]=useState('');
+  const [sameOriginLocal,setLocal]=useState(false),[settings,setSettings]=useState(false),[endpoint,setEndpoint]=useState(''),[token,setToken]=useState('');
+  const [paired,setPaired]=useState<{url:string;token:string}>(),[runnerKind,setRunnerKind]=useState('local'),[connecting,setConnecting]=useState(false);
+  const local=sameOriginLocal||!!paired;
+  async function connectLocal(){
+    setConnecting(true);setError('');
+    try{
+      const url=new URL(endpoint||'http://127.0.0.1:7070');
+      if(url.protocol!=='http:'||!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw new Error('Use a loopback runner URL such as http://127.0.0.1:7070.');
+      if(token.length<24)throw new Error('Paste the session token printed by your local runner.');
+      const response=await fetch(url.origin+'/api/health',{headers:{Authorization:'Bearer '+token},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(5000)});
+      if(!response.ok)throw new Error('Runner rejected the connection. Check the token and paired website origin.');
+      const health=await response.json();if(health.ok!==true||health.hosted!==false)throw new Error('This endpoint is not a local Go X-Ray runner.');
+      setPaired({url:url.origin,token});setSettings(false);
+    }catch(e){setError(e instanceof TypeError?'Cannot reach the local runner. Check its address and allowed origin, and allow local network access if your browser asks. You can also use the localhost UI.':String(e))}finally{setConnecting(false)}
+  }
   const [params,setParams]=useState({jobs:8,workers:3,buffer:2,delayMS:8}),[procs,setProcs]=useState(2),[gogc,setGogc]=useState(100),[fn,setFn]=useState('main');
   const [prediction,setPrediction]=useState(''),[showAnswer,setShowAnswer]=useState(false),[repo,setRepo]=useState(''),[command,setCommand]=useState('["go", "test", "."]'),[entry,setEntry]=useState('.');
   const [filter,setFilter]=useState(''),[runtimeRows,setRuntimeRows]=useState(true),[progress,setProgress]=useState(100),[playing,setPlaying]=useState(false),[runs,setRuns]=useState<Report[]>([]);
@@ -55,7 +69,7 @@ function App(){
   async function run(overrides:Record<string,unknown>={}){
     if(busy)return;
     if(!local&&!hostedModes.has(String(overrides.mode??mode))){setError('This tool requires local execution.');return}
-    if(!local&&!endpoint){setSettings(true);setError('To execute, start the local server or configure your invited lab runner. Imported artifacts stay in this browser.');return}
+    if(!local&&(runnerKind==='local'||!endpoint)){setSettings(true);setError('To execute, start the local server or configure your invited lab runner. Imported artifacts stay in this browser.');return}
     if(!local&&!lab){setError('The hosted runner only executes curated labs. Select a pattern first.');return}
     setBusy(true);setError('');controller.current=new AbortController();
     try{
@@ -63,8 +77,8 @@ function App(){
       if(local){if(view==='Repository'||(view==='Tools'&&repo)){request={...request,dir:repo,command:view==='Tools'&&mode!=='tool'&&mode!=='run'?undefined:JSON.parse(command),entry}}else{request={...request,source}}}
       else {delete request.function;request={...request,lab:lab!.id,variant,params}};
       request={...request,...overrides};
-      const base=local?'':endpoint.endsWith('/')?endpoint.slice(0,-1):endpoint;
-      const response=await fetch(base+'/api/run',{method:'POST',headers:{'Content-Type':'application/json',...(local?{'X-Xray-Local':'1'}:{Authorization:'Bearer '+token})},body:JSON.stringify(request),signal:controller.current.signal});
+      const base=paired?.url??(local?'':endpoint.endsWith('/')?endpoint.slice(0,-1):endpoint);
+      const response=await fetch(base+'/api/run',{method:'POST',headers:{'Content-Type':'application/json',...(local?{'X-Xray-Local':'1',...(paired?{Authorization:'Bearer '+paired.token}:{})}:{Authorization:'Bearer '+token})},body:JSON.stringify(request),signal:controller.current.signal});
       const data=await response.json();if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);
       accept(importJSON(data));
     }catch(e){setError(e instanceof DOMException&&e.name==='AbortError'?'Experiment canceled.':String(e))}finally{setBusy(false);controller.current=null}
@@ -104,7 +118,7 @@ function App(){
       <div className="section-label">CONCURRENCY PATTERNS <span>{catalog.length}</span></div>
       <div className="search-box"><Search size={14}/><input aria-label="Search patterns" placeholder="Find a pattern…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
       <div className="catalog-scroll">{categories.map(category=><div key={category}><div className="category-label">{category}</div>{catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase())).map(l=><button key={l.id} className={`pattern-link ${lab?.id===l.id?'selected':''}`} onClick={()=>choose(l)}><span className="pattern-dot"/>{l.title}{lab?.id===l.id&&<ChevronRight size={12}/>}</button>)}</div>)}</div>
-      <div className="sidebar-bottom"><span className={`status-dot ${local?'online':''}`}/><div>{local?'Local runtime connected':'Browser workspace'}<small>{local?'Your code runs on your machine':'Artifacts stay on this device'}</small></div><button title="Runner settings" className="icon-button" onClick={()=>setSettings(true)}><Settings2 size={16}/></button></div>
+      <div className="sidebar-bottom"><span className={`status-dot ${local?'online':''}`}/><div>{local?'Local runtime connected':'Browser workspace'}<small>{paired?'Paired with your machine':local?'Your code runs on your machine':'Artifacts stay on this device'}</small></div><button title="Runner settings" className="icon-button" onClick={()=>setSettings(true)}><Settings2 size={16}/></button></div>
     </aside>
     <main className="main-shell">
       <header className="topbar"><div className="breadcrumb"><FlaskConical size={15}/><span>Laboratory</span><ChevronRight size={13}/><strong>{view==='Challenges'?'Challenges':lab?.title??'Scratch experiment'}</strong></div><div className="top-actions"><span className="privacy-pill"><span/> Evidence from real Go</span><button className="button small" disabled={!report} onClick={()=>report&&saveFile('experiment.xray.json',JSON.stringify(report,null,2))}><Download size={14}/>Export</button></div></header>
@@ -142,7 +156,7 @@ function App(){
       <footer className="page-footer"><span><Check size={12}/>Real toolchain. Explicit evidence. No simulated scheduler.</span><span>WRITE <ArrowRight size={10}/> PREDICT <ArrowRight size={10}/> RUN <ArrowRight size={10}/> UNDERSTAND</span></footer>
     </main>
     <input ref={file} hidden type="file" accept=".json,.trace,.out,.pprof,.prof" onChange={e=>{const f=e.target.files?.[0];if(f)void loadFile(f)}}/>
-    {settings&&<div className="modal-backdrop" onClick={()=>setSettings(false)}><section className="modal" role="dialog" aria-modal="true" aria-label="Runner settings" onClick={e=>e.stopPropagation()}><button className="icon-button close" onClick={()=>setSettings(false)}><X size={18}/></button><span className="eyebrow">EXECUTION CONNECTION</span><h2>Choose where code runs.</h2><p>Artifact imports are analyzed in this browser. Hosted runs send only a curated lab ID and its parameters.</p><div className="callout"><strong>Local installation</strong><code>make dev</code><span>Open http://127.0.0.1:7070 for full editing and repository execution.</span></div><div className="form-stack"><label>Invited runner URL<input value={endpoint} placeholder="https://your-runner.example" onChange={e=>setEndpoint(e.target.value)}/></label><label>Invitation token<input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/></label></div><p className="muted">Credentials stay in this page’s memory and are cleared when you close it.</p><button className="button primary" onClick={()=>setSettings(false)}>Save for this session<Check size={15}/></button></section></div>}
+    {settings&&<div className="modal-backdrop" onClick={()=>setSettings(false)}><section className="modal" role="dialog" aria-modal="true" aria-label="Runner settings" onClick={e=>e.stopPropagation()}><button aria-label="Close runner settings" className="icon-button close" onClick={()=>setSettings(false)}><X size={18}/></button><span className="eyebrow">EXECUTION CONNECTION</span><h2>Choose where code runs.</h2><div className="variant-group"><button className={runnerKind==='local'?'current':''} onClick={()=>setRunnerKind('local')}>My computer</button><button className={runnerKind==='hosted'?'current':''} onClick={()=>setRunnerKind('hosted')}>Invited runner</button></div>{runnerKind==='local'?<><p>Your browser sends code directly to your local runner. Vercel serves the website and does not execute your programs.</p><div className="callout"><strong>Start the local runner</strong><code>{window.location.protocol==='https:'?'./bin/go-xray serve -allow-origin '+window.location.origin:'./bin/go-xray serve'}</code><span>{sameOriginLocal?'This page is already connected to its local server.':'Paste the session token printed in your terminal. Stopping the runner revokes it.'}</span></div></>:<p>Invited hosted runners accept only curated labs and their parameters.</p>}{(!sameOriginLocal||runnerKind==='hosted')&&<div className="form-stack"><label>{runnerKind==='local'?'Local runner URL':'Invited runner URL'}<input value={endpoint} placeholder={runnerKind==='local'?'http://127.0.0.1:7070':'https://your-runner.example'} onChange={e=>setEndpoint(e.target.value)}/></label><label>{runnerKind==='local'?'Session token':'Invitation token'}<input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/></label></div>}<p>Credentials stay in this page’s memory. Connect only a website you trust: the paired site can execute code with your local user permissions.</p>{error&&<p role="alert" className="notice error">{error}</p>}<div className="button-row">{runnerKind==='local'&&!sameOriginLocal?<button className="button primary" disabled={connecting||busy} onClick={()=>void connectLocal()}>{connecting?'Connecting…':'Connect local runner'}</button>:<button className="button primary" onClick={()=>{if(runnerKind==='hosted')setPaired(undefined);setSettings(false)}}>Done<Check size={15}/></button>}{paired&&<button className="button" disabled={busy} onClick={()=>{setPaired(undefined);setToken('');setEndpoint('');setError('')}}>Disconnect</button>}</div></section></div>}
   </div>;
 }
 
