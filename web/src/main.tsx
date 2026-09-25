@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import CodeMirror from '@uiw/react-codemirror';
 import { go } from '@codemirror/lang-go';
 import { EditorView } from '@codemirror/view';
-import { Activity, ArrowRight, ArrowUpRight, BookOpen, Boxes, Braces, Check, ChevronDown, ChevronRight, CircleHelp, Command, Download, FileCode2, FlaskConical, GitBranch, Layers, Loader2, Play, Plus, Search, Settings2, Square, Terminal, Upload, X } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, BookOpen, Boxes, Braces, Check, Copy, ChevronDown, ChevronRight, CircleHelp, Command, Download, FileCode2, FlaskConical, GitBranch, Layers, Loader2, Play, Plus, Search, Settings2, Square, Terminal, Upload, X } from 'lucide-react';
 import { importJSON, modes, ns, saveFile, stateColor, waitingTime } from './model';
 import type { Event, Lab, Profile, Report, Trace } from './model';
 import './style.css';
@@ -30,7 +30,7 @@ func main() {
 `;
 const views = ['Timeline','G-M-P','Memory & GC','Profiles','Compiler','Learn','Compare','Interview','Repository','Distributed','Tools'] as const;
 type View = typeof views[number];
-const editorTheme = EditorView.theme({ '&':{fontSize:'12px',backgroundColor:'#fff'},'.cm-scroller':{fontFamily:'var(--font-mono)',lineHeight:'1.85'},'.cm-gutters':{backgroundColor:'#fff',color:'#737373',border:'none'},'.cm-activeLine':{backgroundColor:'#f5f5f5'},'.cm-activeLineGutter':{backgroundColor:'#f5f5f5'},'.cm-content':{padding:'14px 0'} });
+const editorTheme = EditorView.theme({ '&':{fontSize:'13px',backgroundColor:'#fff'},'.cm-scroller':{fontFamily:'var(--font-mono)',lineHeight:'1.7'},'.cm-gutters':{backgroundColor:'#fff',color:'#737373',border:'none'},'.cm-activeLine':{backgroundColor:'#f5f5f5'},'.cm-activeLineGutter':{backgroundColor:'#f5f5f5'},'.cm-content':{padding:'14px 0'} });
 
 function App(){
   const [catalog,setCatalog]=useState<Lab[]>([]),[query,setQuery]=useState(''),[lab,setLab]=useState<Lab>(),[variant,setVariant]=useState('minimal');
@@ -40,6 +40,10 @@ function App(){
   const [params,setParams]=useState({jobs:8,workers:3,buffer:2,delayMS:8}),[procs,setProcs]=useState(2),[gogc,setGogc]=useState(100),[fn,setFn]=useState('main');
   const [prediction,setPrediction]=useState(''),[showAnswer,setShowAnswer]=useState(false),[repo,setRepo]=useState(''),[command,setCommand]=useState('["go", "test", "."]'),[entry,setEntry]=useState('.');
   const [filter,setFilter]=useState(''),[runtimeRows,setRuntimeRows]=useState(true),[progress,setProgress]=useState(100),[playing,setPlaying]=useState(false),[runs,setRuns]=useState<Report[]>([]);
+  const [copyState,setCopyState]=useState<'idle'|'copied'|'failed'>('idle');
+  useEffect(()=>{setCopyState('idle')},[source]);
+  useEffect(()=>{if(copyState==='idle')return;const timer=setTimeout(()=>setCopyState('idle'),2500);return()=>clearTimeout(timer)},[copyState]);
+  async function copyCode(){try{await navigator.clipboard.writeText(source);setCopyState('copied')}catch{setCopyState('failed')}}
   const [distributed,setDistributed]=useState<{name:string;report:Report}[]>([]);
   const controller=useRef<AbortController | null>(null),file=useRef<HTMLInputElement>(null),editor=useRef<EditorView | null>(null),importTarget=useRef('main');
   useEffect(()=>{void fetch('/labs.json').then(r=>{if(!r.ok)throw new Error('Catalog unavailable');return r.json()}).then(setCatalog).catch(e=>setError(String(e)));void fetch('/api/health').then(r=>r.json()).then(r=>setLocal(r.ok&&!r.hosted)).catch(()=>{});return()=>controller.current?.abort()},[]);
@@ -91,7 +95,7 @@ function App(){
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="#"><span className="brand-icon"><Activity size={19}/></span>Go X-Ray<span className="version">LAB</span></a>
+      <a className="brand" href="#"><span className="wordmark">go<span aria-hidden="true">/</span>xray</span><span className="brand-caption">Runtime laboratory</span></a>
       <select className="mobile-catalog" aria-label="Choose a lab" value={lab?.id??""} onChange={e=>{const item=catalog.find(l=>l.id===e.target.value);if(item)choose(item);else{clearCapture();setLab(undefined);setSource(starter)}}}><option value="">Scratch experiment</option>{catalog.map(l=><option key={l.id} value={l.id}>{l.title}</option>)}</select><div className="workspace-label">YOUR WORKSPACE</div>
       <button className={`nav-item ${!lab?'active':''}`} onClick={()=>{clearCapture();setLab(undefined);setSource(starter);setView('Timeline')}}><FlaskConical size={16}/>Scratch experiment<ChevronRight size={14}/></button>
       <button className="nav-item" onClick={()=>{importTarget.current='main';file.current?.click()}}><Upload size={16}/>Import artifact<span className="key-hint">↥</span></button>
@@ -110,7 +114,7 @@ function App(){
       {report?.source&&report.source!==source&&<div className="notice">Source has changed since this capture. Run again to update the evidence.</div>}
       {busy&&<div className="notice"><Loader2 className="spin" size={15}/>Collecting evidence from the real toolchain…</div>}
       <section className="workbench">
-        <div className="source-pane"><div className="panel-heading"><span><Braces size={14}/>SOURCE</span><span className="muted">{local?'EDITABLE · GO':'LOCAL EDITOR · GO'}</span></div><CodeMirror value={source} height="100%" extensions={[go(),editorTheme]} onCreateEditor={v=>{editor.current=v}} onChange={setSource} readOnly={!local&&!!lab} basicSetup={{foldGutter:false,highlightActiveLine:true}}/>
+        <div className="source-pane"><div className="panel-heading"><span><Braces size={14}/>SOURCE</span><div className="source-actions"><span className="muted">GO</span><button className="button small copy-button" onClick={()=>void copyCode()} aria-label="Copy code"><span aria-hidden="true">{copyState==='copied'?<Check size={14}/>:<Copy size={14}/>}</span><span role="status" aria-live="polite">{copyState==='copied'?'Copied':copyState==='failed'?'Copy failed':'Copy code'}</span></button></div></div><CodeMirror value={source} height="100%" extensions={[go(),editorTheme]} onCreateEditor={v=>{editor.current=v}} onChange={setSource} readOnly={!local&&!!lab} basicSetup={{foldGutter:false,highlightActiveLine:true}}/>
           {lab&&<div className="parameters">{Object.entries(params).map(([key,value])=><label key={key}>{key}<input aria-label={key} type="number" min={key==='workers'||key==='jobs'?1:0} max={key==='delayMS'?100:64} value={value} onChange={e=>changeParam(key as keyof typeof params,+e.target.value)}/></label>)}</div>}
           <div className="prediction"><span><CircleHelp size={14}/>Before you run</span><textarea aria-label="Prediction" placeholder={lab?.question??'Which goroutine do you expect to block first?'} value={prediction} onChange={e=>setPrediction(e.target.value)}/></div>
         </div>
