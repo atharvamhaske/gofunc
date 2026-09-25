@@ -31,7 +31,36 @@ func main() {
 }
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
-		fmt.Println("Go X-Ray\n\n  serve [-addr 127.0.0.1:7070] [-static dist]\n  labs\n  lab <id> [-variant minimal|production|broken] [-mode trace|profile|race]\n  trace|run|profile|race|escape|asm|ssa|scheduler|gc [-dir path] [-entry .] [-- go run .]\n  inspect <trace or pprof file>\n  request  (JSON request on stdin)\n\nInteractive terminal: bun run tui\nAll experiment commands emit a JSON report. Local execution trusts the supplied code.")
+		fmt.Println(`Go X-Ray
+
+  serve [-addr 127.0.0.1:7070] [-static dist]
+  labs
+  lab <id> [-variant minimal|production|broken] [-mode trace|profile|race]
+  <mode> [-dir path] [-entry .] [-timeout 120000] [-- go run .]
+  tool [-dir path] -- <tool-name> [arguments]
+  inspect <trace or pprof file>
+  request  (JSON request on stdin)
+
+Runtime: trace, profile (alias pprof), metrics, scheduler, gc, race, checkptr
+Tests: test, bench, coverage, fuzz -function FuzzName
+Build: build, vet, packages, escape, asm, ssa -function main, pgo, toolexec
+Platform-dependent sanitizers: asan, msan
+Inventory: tools
+Explicit command: run
+
+Examples:
+  go-xray bench -dir /path/to/repo -entry ./pkg
+  go-xray toolexec -dir /path/to/repo -timeout 120000
+  go-xray tool -dir /path/to/profiles -- pprof -top cpu.pprof
+  go-xray tool -dir /path/to/repo -- objdump ./app
+
+Tool mode runs the selected installed Go tool; missing tools fail explicitly.
+Toolexec uses the built-in audit wrapper and exports its invocation log.
+Bench uses existing benchmarks, three samples, and 100ms per benchmark.
+Coverage exports coverage.out. Metrics exports runtime/metrics as metrics.json.
+Fuzz runs one existing target for two seconds; use -entry for its package.
+Interactive terminal: bun run tui
+All experiment commands emit a JSON report. Local execution trusts supplied code.`)
 		return nil
 	}
 	switch args[0] {
@@ -94,7 +123,7 @@ func run(ctx context.Context, args []string) error {
 	set.StringVar(&req.Entry, "entry", ".", "main package path")
 	set.StringVar(&req.Mode, "mode", req.Mode, "tooling mode")
 	set.StringVar(&req.Variant, "variant", "minimal", "lab variant")
-	set.StringVar(&req.Function, "function", "main", "SSA function")
+	set.StringVar(&req.Function, "function", "", "SSA function or fuzz target")
 	set.IntVar(&req.TimeoutMS, "timeout", 15000, "total timeout in ms")
 	set.IntVar(&req.GOMAXPROCS, "gomaxprocs", 0, "GOMAXPROCS (0 inherits)")
 	set.IntVar(&req.GOGC, "gogc", 0, "GOGC (0 inherits)")
@@ -106,6 +135,9 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	req.Command = set.Args()
+	if req.Mode == "tool" && len(req.Command) > 0 && req.Command[0] != "go" {
+		req.Command = append([]string{"go", "tool"}, req.Command...)
+	}
 	if req.Lab != "" {
 		req.Entry = ""
 		req.Params = map[string]int{}
