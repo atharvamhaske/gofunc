@@ -4,21 +4,21 @@ import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react'
 import { mkdir } from 'node:fs/promises';
 import type { Event, Lab, Report } from '../web/src/model';
 
-const modes=['trace','profile','race','escape','asm','ssa','scheduler','gc','run'];
+import { modes } from '../web/src/model';
 const variants=['minimal','production','broken'];
 const colors={bg:'#101b19',panel:'#142421',border:'#28433b',text:'#d7e6da',muted:'#819c88',green:'#81c49b'};
 const syntax=SyntaxStyle.fromStyles({keyword:{fg:'#9bcaaa'},string:{fg:'#c4c58a'},comment:{fg:'#668375'},function:{fg:'#a0bfd0'},number:{fg:'#d1b698'},default:{fg:colors.text}});
 
-export function TerminalApp({catalog,execute,initial,repository}:{catalog:Lab[];execute:(request:object,signal:AbortSignal)=>Promise<Report>;initial?:Report;repository?:{dir:string;command:string[];entry:string}}){
+export function TerminalApp({catalog,execute,initial,repository,initialMode='trace',functionName}:{catalog:Lab[];execute:(request:object,signal:AbortSignal)=>Promise<Report>;initial?:Report;initialMode?:string;functionName?:string;repository?:{dir:string;command:string[];entry:string}}){
   const renderer=useRenderer();
   const {width,height}=useTerminalDimensions();
-  const [selected,setSelected]=useState(Math.max(0,catalog.findIndex(l=>l.id==='worker-pool'))),[version,setVersion]=useState(0),[tool,setTool]=useState(0),[focus,setFocus]=useState(0),[editing,setEditing]=useState(false);
+  const [selected,setSelected]=useState(Math.max(0,catalog.findIndex(l=>l.id==='worker-pool'))),[version,setVersion]=useState(0),[tool,setTool]=useState(Math.max(0,modes.findIndex(m=>m===initialMode))),[focus,setFocus]=useState(0),[editing,setEditing]=useState(false);
   const [source,setSource]=useState(catalog[selected]?.variants.minimal??''),[report,setReport]=useState(initial),[previous,setPrevious]=useState<Report>(),[busy,setBusy]=useState(false),[message,setMessage]=useState('Ready. r runs real Go; e edits source; Tab changes focus.'),[event,setEvent]=useState<Event>(),[answer,setAnswer]=useState(false);
   const textarea=useRef<TextareaRenderable | null>(null),controller=useRef<AbortController | null>(null);
   const lab=catalog[selected];
   useEffect(()=>()=>controller.current?.abort(),[]);
   function choose(index:number){setSelected(index);setSource(catalog[index].variants[variants[version]]);setAnswer(false)}
-  async function run(){if(busy)return;setBusy(true);setMessage('Collecting real toolchain evidence…');controller.current=new AbortController();try{const request={mode:modes[tool],gomaxprocs:2,gogc:100,timeoutMs:15000,...(repository??{source:textarea.current?.plainText??source})};const result=await execute(request,controller.current.signal);setPrevious(report);setReport(result);setEvent(undefined);setMessage(result.error??'Capture complete. Tab to events, arrows to inspect, s to export.')}catch(e){setMessage(String(e))}finally{setBusy(false);controller.current=null}}
+  async function run(){if(busy)return;setBusy(true);setMessage('Collecting real toolchain evidence…');controller.current=new AbortController();try{const request={mode:modes[tool],gomaxprocs:2,gogc:100,timeoutMs:120000,function:functionName,...(repository??{source:textarea.current?.plainText??source})};const result=await execute(request,controller.current.signal);setPrevious(report);setReport(result);setEvent(undefined);setMessage(result.error??'Capture complete. Tab to events, arrows to inspect, s to export.')}catch(e){setMessage(String(e))}finally{setBusy(false);controller.current=null}}
   useKeyboard(key=>{
     if(key.ctrl&&key.name==='c'){controller.current?.abort();renderer.destroy();return}
     if(key.name==='escape'){if(editing){setSource(textarea.current?.plainText??source);setEditing(false);setFocus(0)}else controller.current?.abort();return}
@@ -45,7 +45,7 @@ export function TerminalApp({catalog,execute,initial,repository}:{catalog:Lab[];
       {(width>=110||(!editing&&focus!==1))&&<box flexGrow={1} flexDirection="column" minWidth={20} minHeight={0}>
         <box height={4} flexShrink={0} border borderColor={colors.border} flexDirection="column" paddingLeft={1}><text fg={colors.text}>{elapsed} · {report?.trace?.goroutines.length??0} goroutines · {report?.trace?.events.length??0} events</text><text fg={colors.muted}>{previous?`Previous: ${previous.durationMs.toFixed(1)} ms. Instrumented timings are not benchmarks.`:'Real evidence; missing causality stays unknown.'}</text></box>
         <box border borderColor={focus===2?colors.green:colors.border} title=" Events · arrows to inspect " flexGrow={1}><select focused={focus===2&&!editing} flexGrow={1} options={events.map(e=>({name:`${(e.time/1e6).toFixed(2)}ms  G${e.g}  ${e.to??e.kind}`,description:e.reason??e.category??'',value:e.id}))} onChange={(_index,option)=>setEvent(option?report?.trace?.events[option.value]:undefined)} showDescription={false} backgroundColor={colors.bg} focusedBackgroundColor={colors.bg} textColor={colors.muted} selectedTextColor={colors.green} selectedBackgroundColor={colors.panel}/></box>
-        <box height={height>=32?8:4} flexShrink={0} border borderColor={colors.border} title=" Evidence " paddingLeft={1}><scrollbox><text fg={colors.text}>{event?`${event.explanation}\n\nP${event.p} / M${event.m} · ${event.evidence}\n${event.stack.map(f=>`${f.function} (${f.file}:${f.line})`).join('\n')}`:report?.warnings.join('\n')||lab.description}</text></scrollbox></box>
+        <box height={height>=32?8:4} flexShrink={0} border borderColor={colors.border} title=" Evidence " paddingLeft={1}><scrollbox><text fg={colors.text}>{event?`${event.explanation}\n\nP${event.p} / M${event.m} · ${event.evidence}\n${event.stack.map(f=>`${f.function} (${f.file}:${f.line})`).join('\n')}`:report?[...report.warnings,'Artifacts: '+Object.keys(report.artifacts??{}).join(', '),'Press s to save the full report, including metrics and invocation logs.'].join('\n'):lab.description}</text></scrollbox></box>
         <box height={height>=32?6:4} flexShrink={0} border borderColor={colors.border} title=" Output " paddingLeft={1}><scrollbox><text fg={report?.error?'#e4a58f':colors.muted}>{report?.output||'Program output appears here.'}</text></scrollbox></box>
       </box>}
     </box>
