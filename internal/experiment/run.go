@@ -47,8 +47,6 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	if len(req.Source) > 256<<10 {
 		return nil, errors.New("source exceeds 256 KiB")
 	}
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
 	if req.Mode == "" {
 		req.Mode = "trace"
 	}
@@ -68,6 +66,14 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	}
 	if req.Source != "" && req.Dir != "" {
 		return nil, errors.New("provide source or directory, not both")
+	}
+	if req.Mode == "tools" {
+		dir, err := os.MkdirTemp("", "xray-tool-inventory-*")
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = os.RemoveAll(dir) }()
+		req.Dir, req.Source = dir, ""
 	}
 	if req.Source != "" {
 		dir, err := os.MkdirTemp("", "xray-source-*")
