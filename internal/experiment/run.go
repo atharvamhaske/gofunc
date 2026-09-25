@@ -143,9 +143,10 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 			if req.Mode == "metrics" {
 				opts.Artifacts = append(opts.Artifacts, "metrics.json")
 			}
-			if req.Mode == "trace" {
+			switch req.Mode {
+			case "trace":
 				opts.Artifacts = append(opts.Artifacts, "execution.trace")
-			} else if req.Mode == "profile" {
+			case "profile":
 				for _, name := range []string{"cpu", "heap", "allocs", "goroutine", "mutex", "block", "threadcreate"} {
 					opts.Artifacts = append(opts.Artifacts, name+".pprof")
 				}
@@ -189,7 +190,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 			return nil, errors.New("fuzz mode requires a fuzz target in function")
 		}
 		args = []string{goBin, "test", "-run=^$", "-fuzz=" + req.Function, "-fuzztime=2s", "-fuzzminimizetime=1s", "-parallel=2", req.Entry}
-		report.Warnings = append(report.Warnings, "Requires exactly one existing fuzz target. Runs for two seconds with two workers; failing corpus files remain in the disposable copy and are not exported yet. Save the reported input before rerunning.")
+		report.Warnings = append(report.Warnings, "Requires exactly one existing fuzz target. Runs for two seconds with two workers; failing corpus files remain in the disposable copy and are not exported yet. Failure output may reference a temporary corpus path that is removed during cleanup; reproduce locally with go test to retain the corpus.")
 	case "asan", "msan":
 		if len(args) < 2 || filepath.Base(args[0]) != "go" || (args[1] != "run" && args[1] != "test") {
 			return nil, errors.New("sanitizers require go run or go test")
