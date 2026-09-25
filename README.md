@@ -5,6 +5,9 @@ OpenTUI TypeScript terminal interface, and a stock-Go collection engine.
 
 ## Run Locally
 
+See the [operations runbook](docs/RUNBOOK.md) for both deployment modes, memory
+settings, port checks, smoke tests, troubleshooting, and rollback.
+
 Requires Go 1.26.5, Bun 1.3+, and macOS or Linux.
 
 ```sh
