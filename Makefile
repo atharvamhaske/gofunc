@@ -4,7 +4,7 @@ ifeq ($(LOW_MEMORY),1)
 GO_BUILD = GOMAXPROCS=2 go build -p=1
 endif
 
-.PHONY: test integration check build wasm web dev tui sandbox
+.PHONY: test integration check build wasm web dev tui sandbox vercel
 build:
 	$(GO_BUILD) -o bin/go-xray ./cmd/go-xray
 wasm:
@@ -28,3 +28,6 @@ check: test integration
 	bun run check:tui
 	bun test tui/app.test.tsx web/src/model.test.ts
 	bun run build
+
+vercel: web
+	bun run scripts/package-vercel.ts

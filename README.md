@@ -165,3 +165,40 @@ go test -tags=hosted ./internal/server
 Race-enabled Go tests, vet, lint, compiler/trace integration tests, all catalog
 variants, TypeScript builds, OpenTUI rendering, and isolated hosted execution have
 passed locally. See [research](RESEARCH.md) for source references.
+
+## Vercel Website With Local Execution
+
+Build static assets locally, including the WASM parser, then deploy the prebuilt
+output. Go and Docker are not required on Vercel for this setup.
+
+```sh
+bunx vercel login
+bunx vercel link
+make LOW_MEMORY=1 vercel
+bunx vercel deploy --prebuilt --prod
+```
+
+Use the final production origin, without a trailing slash, to start your runner:
+
+```sh
+./bin/go-xray serve -allow-origin https://YOUR-PROJECT.vercel.app
+```
+
+Open that website, choose Runner settings → My computer, use
+`http://127.0.0.1:7070`, and paste the session token printed in your terminal.
+Click Connect local runner. Editor code, repository commands, and reports travel
+directly between the page and localhost. No execution backend runs on Vercel.
+Stop any existing runner on port 7070 before starting the paired runner, or
+choose another port with `-addr 127.0.0.1:7071` and enter that URL in settings.
+
+Pair only an origin you control and trust: its JavaScript receives permission to
+run code with your user permissions. The token stays in page memory; restarting
+the runner generates a new token. Disconnect clears the page connection but does
+not revoke copies of a token; stop the runner to revoke it. Only the exact paired
+origin is accepted; preview URLs require their own pairing. Do not expose the
+runner through a public tunnel or put its token in Vercel environment variables.
+
+Your browser may ask for local network access. Allow it for your trusted site.
+If browser policy blocks HTTPS-to-loopback requests, use the local UI instead:
+stop the paired runner, run `./bin/go-xray serve`, and open
+`http://127.0.0.1:7070`. Browser permissions cannot be bypassed by CORS headers.

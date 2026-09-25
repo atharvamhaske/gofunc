@@ -9,3 +9,5 @@ web/public/wasm_exec.js
 
 /client.trace
 /server.trace
+
+.vercel/
