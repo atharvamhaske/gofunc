@@ -101,13 +101,15 @@ scheduler, not the application-pattern category.
 ## Delivery And Open Decisions
 
 The user requested the whole feature scope in one implementation effort with
-build-test-fix validation, and also requires stopping before moving to another
-module. Implement one module at a time and report the next proposed module.
+build-test-fix validation, subsequently authorizing the browser UI, CLI, OpenTUI interface, and remaining
+modules together.
 
 Unresolved: hosted monthly budget (the answer did not supply a number), execution
 provider, exact supported Go versions, trace-size/performance limits, and the
 unnamed highlighting library. Measure performance on the user's Mac first.
 Do not incur hosted costs or claim unrestricted input support from these gaps.
 
-Current implementation: only the local execution/artifact runner and its tests.
-All other feature families above remain required and unimplemented.
+Current implementation and explicit remaining gaps are recorded in README.md.
+The full acceptance criteria above remain the target; this build does not yet
+satisfy service orchestration or all analytical
+views. Vercel deployment remains unverified.
