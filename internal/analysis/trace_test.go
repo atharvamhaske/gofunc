@@ -1,0 +1,53 @@
+package analysis
+
+import (
+	"bytes"
+	"context"
+	"runtime/trace"
+	"testing"
+)
+
+func TestParseRealTrace(t *testing.T) {
+	var data bytes.Buffer
+	if err := trace.Start(&data); err != nil {
+		t.Fatal(err)
+	}
+	ctx, task := trace.NewTask(context.Background(), "test-task")
+	trace.Log(ctx, "request", "abc")
+	done := make(chan struct{})
+	go func() { close(done) }()
+	<-done
+	task.End()
+	trace.Stop()
+	r, err := ParseTrace(data.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Incomplete || len(r.Events) == 0 || len(r.Goroutines) == 0 {
+		t.Fatalf("bad trace: %+v", r)
+	}
+	annotation := false
+	for _, e := range r.Events {
+		if e.Category == "request" && e.Message == "abc" {
+			annotation = true
+			if e.Evidence != "application annotation" {
+				t.Fatal("annotation mislabeled")
+			}
+		}
+	}
+	if !annotation {
+		t.Fatal("annotation missing")
+	}
+	for _, g := range r.Goroutines {
+		for _, s := range g.Segments {
+			if s.End < s.Start {
+				t.Fatal("negative interval")
+			}
+		}
+	}
+}
+func TestRejectMalformedTrace(t *testing.T) {
+	if _, err := ParseTrace([]byte("not a trace")); err == nil {
+		t.Fatal("invalid trace accepted")
+	}
+}

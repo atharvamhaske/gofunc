@@ -28,8 +28,9 @@ type Options struct {
 	MaxOutputBytes   int
 	MaxCopyBytes     int64
 	MaxCopyEntries   int
-	MaxArtifactBytes int64    // Combined size of all requested artifacts.
-	Artifacts        []string // Relative regular-file paths, created by the command.
+	MaxArtifactBytes int64                               // Combined size of all requested artifacts.
+	Artifacts        []string                            // Relative regular-file paths, created by the command.
+	Prepare          func(context.Context, string) error // Runs only against the disposable copy.
 }
 
 type Result struct {
@@ -93,6 +94,11 @@ func Run(ctx context.Context, opts Options) (result Result, err error) {
 	for _, path := range opts.Artifacts {
 		if _, err := os.Lstat(filepath.Join(work, path)); !errors.Is(err, fs.ErrNotExist) {
 			return result, fmt.Errorf("artifact path must not already exist: %s", path)
+		}
+	}
+	if opts.Prepare != nil {
+		if err := opts.Prepare(ctx, work); err != nil {
+			return result, fmt.Errorf("prepare workspace: %w", err)
 		}
 	}
 	output := &boundedOutput{limit: opts.MaxOutputBytes}
