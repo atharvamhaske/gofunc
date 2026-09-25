@@ -12,3 +12,5 @@
 .mobile-catalog{display:none}@media(max-width:600px){.mobile-catalog{display:block;width:100%;margin-top:12px}.sidebar .nav-item{display:flex}.sidebar .nav-item:first-of-type{display:none}}
 
 .flamegraph{margin:20px 0;overflow:auto}.flamegraph p{font-size:11px;color:#69776b}.flamegraph svg{width:100%;min-width:450px}.flamegraph svg svg{min-width:0}.flamegraph text{fill:#46341e;font-family:monospace}
+
+.tool-evidence-scroll{max-height:360px;overflow:auto;font-size:11px}.tool-evidence-scroll details{padding:8px 0;border-bottom:1px solid #e4eadd}.tool-evidence-scroll pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px}.tool-evidence-scroll summary{cursor:pointer}

@@ -6,7 +6,7 @@ export type Trace = { duration: number; events: Event[]; goroutines: Goroutine[]
 export type Profile = { types: string[]; units: string[]; total: number[]; functions: { name: string; file: string; flat: number[]; cumulative: number[] }[]; samples: { stack: string[]; values: number[] }[] };
 export type Report = { schema: number; mode: string; source?: string; command: string[]; output: string; exitCode: number; durationMs: number; error?: string; warnings: string[]; trace?: Trace; profiles?: Record<string, Profile>; stats?: Record<string, string | number>; artifacts?: Record<string, string> };
 export type Lab = { id: string; title: string; category: string; description: string; variants: Record<string,string>; question: string; answer: string; diagram: string; prerequisites: string[]; productionNote: string; experiments: string[]; exercise: string; references: string[] };
-export const modes = ['trace','profile','race','escape','asm','ssa','scheduler','gc','run'] as const;
+export const modes = ['trace','profile','race','escape','asm','ssa','scheduler','gc','run','metrics','pprof','test','bench','coverage','fuzz','vet','packages','build','toolexec','checkptr','pgo','asan','msan','tools','tool'] as const;
 export const ns = (n: number) => n >= 1e9 ? `${(n / 1e9).toFixed(2)} s` : n >= 1e6 ? `${(n / 1e6).toFixed(2)} ms` : `${(n / 1e3).toFixed(1)} µs`;
 export const stateColor = (state: string) => ({ Running: '#329777', Runnable: '#d3a642', Waiting: '#a5b6c7', Syscall: '#a893c9', NotExist: '#e5e7eb', Undetermined: '#d7dcdf' }[state] ?? '#d7dcdf');
 export function waitingTime(trace?: Trace): number { return trace?.goroutines.reduce((total,g) => total + g.segments.filter(s=>s.state==='Waiting').reduce((sum,s)=>sum+s.end-s.start,0),0) ?? 0; }
