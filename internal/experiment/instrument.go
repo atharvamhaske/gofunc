@@ -87,6 +87,7 @@ import (
  "os"
  "runtime"
  "runtime/pprof"
+ "runtime/metrics"
  "runtime/trace"
  "time"
 )
@@ -104,10 +105,27 @@ func xrayStart() func() {
   elapsed:=time.Since(start)
   if mode=="trace"{trace.Stop()};if mode=="profile"{pprof.StopCPUProfile()}
   if file!=nil{if err:=file.Close();err!=nil{fmt.Fprintln(os.Stderr,err)}}
-  if mode=="profile"{for _,name:=range []string{"heap","allocs","goroutine","mutex","block"}{
+  if mode=="profile"{for _,name:=range []string{"heap","allocs","goroutine","mutex","block","threadcreate"}{
    f,err:=os.Create(name+".pprof");if err!=nil{panic(err)}
    if err:=pprof.Lookup(name).WriteTo(f,0);err!=nil{panic(err)};if err:=f.Close();err!=nil{panic(err)}
   }}
+  if mode=="metrics" {
+   descriptions:=metrics.All();samples:=make([]metrics.Sample,len(descriptions))
+   for i,d:=range descriptions{samples[i].Name=d.Name};metrics.Read(samples)
+   rows:=make([]map[string]any,0,len(samples))
+   for i,s:=range samples{
+    row:=map[string]any{"name":s.Name,"description":descriptions[i].Description,"cumulative":descriptions[i].Cumulative}
+    switch s.Value.Kind(){
+    case metrics.KindUint64:row["kind"]="uint64";row["value"]=s.Value.Uint64()
+    case metrics.KindFloat64:row["kind"]="float64";row["value"]=s.Value.Float64()
+    case metrics.KindFloat64Histogram:
+     h:=s.Value.Float64Histogram();bounds:=make([]string,len(h.Buckets));for j,b:=range h.Buckets{bounds[j]=fmt.Sprint(b)}
+     row["kind"]="histogram";row["buckets"]=bounds;row["counts"]=h.Counts
+    default:row["kind"]="unavailable"
+    };rows=append(rows,row)
+   }
+   f,err:=os.Create("metrics.json");if err!=nil{panic(err)};if err:=json.NewEncoder(f).Encode(rows);err!=nil{panic(err)};if err:=f.Close();err!=nil{panic(err)}
+  }
   var after runtime.MemStats;runtime.ReadMemStats(&after)
   stats:=map[string]any{"elapsedNs":elapsed.Nanoseconds(),"allocBytes":after.TotalAlloc-before.TotalAlloc,"allocObjects":after.Mallocs-before.Mallocs,"gcCycles":after.NumGC-before.NumGC,"gcPauseNs":after.PauseTotalNs-before.PauseTotalNs,"heapBytes":after.HeapAlloc,"goroutinesAtEnd":runtime.NumGoroutine(),"goVersion":runtime.Version(),"gomaxprocs":runtime.GOMAXPROCS(0)}
   f,err:=os.Create("stats.json");if err!=nil{panic(err)};if err:=json.NewEncoder(f).Encode(stats);err!=nil{panic(err)};if err:=f.Close();err!=nil{panic(err)}

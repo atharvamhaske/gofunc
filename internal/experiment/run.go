@@ -47,6 +47,8 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	if len(req.Source) > 256<<10 {
 		return nil, errors.New("source exceeds 256 KiB")
 	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	if req.Mode == "" {
 		req.Mode = "trace"
 	}
@@ -59,6 +61,8 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	if req.TimeoutMS < 100 || req.TimeoutMS > 120000 {
 		return nil, errors.New("timeout must be 100..120000 ms")
 	}
+	ctx, deadlineCancel := context.WithTimeout(ctx, time.Duration(req.TimeoutMS)*time.Millisecond)
+	defer deadlineCancel()
 	if req.GOMAXPROCS < 0 || req.GOMAXPROCS > 128 || req.GOGC < 0 || req.GOGC > 10000 {
 		return nil, errors.New("invalid runtime parameters")
 	}
@@ -107,7 +111,16 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	opts := runner.Options{Dir: req.Dir, Env: env, Timeout: time.Duration(req.TimeoutMS) * time.Millisecond, MaxOutputBytes: 2 << 20, MaxCopyBytes: 256 << 20, MaxCopyEntries: 50000, MaxArtifactBytes: analysis.MaxArtifactBytes}
 	report := &Report{Schema: 1, Mode: req.Mode, Source: req.Source, Warnings: []string{}, Profiles: map[string]*analysis.Profile{}}
 	switch req.Mode {
-	case "trace", "profile":
+	case "trace", "profile", "pprof", "metrics":
+		if req.Mode == "pprof" {
+			req.Mode = "profile"
+			report.Mode = "profile"
+			env = append(env, "XRAY_CAPTURE=profile")
+			opts.Env = env
+		}
+		if req.Mode == "metrics" && isTest {
+			return nil, errors.New("metrics mode requires an instrumentable main package; test metrics must be collected by the tests")
+		}
 		if isTest {
 			flags := []string{"-count=1"}
 			if req.Mode == "trace" {
@@ -121,10 +134,13 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 		} else {
 			opts.Prepare = func(_ context.Context, dir string) error { return instrument(dir, req.Entry) }
 			opts.Artifacts = []string{"stats.json"}
+			if req.Mode == "metrics" {
+				opts.Artifacts = append(opts.Artifacts, "metrics.json")
+			}
 			if req.Mode == "trace" {
 				opts.Artifacts = append(opts.Artifacts, "execution.trace")
-			} else {
-				for _, name := range []string{"cpu", "heap", "allocs", "goroutine", "mutex", "block"} {
+			} else if req.Mode == "profile" {
+				for _, name := range []string{"cpu", "heap", "allocs", "goroutine", "mutex", "block", "threadcreate"} {
 					opts.Artifacts = append(opts.Artifacts, name+".pprof")
 				}
 			}
@@ -157,6 +173,72 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	case "gc":
 		env = append(env, "GODEBUG=gctrace=1")
 		opts.Env = env
+	case "tool":
+		if len(req.Command) < 3 || filepath.Base(req.Command[0]) != "go" || req.Command[1] != "tool" {
+			return nil, errors.New("tool mode requires an explicit command: go tool <name> [arguments]")
+		}
+		report.Warnings = append(report.Warnings, "Runs a tool from the installed Go distribution. Missing tools fail explicitly. File changes occur in the disposable copy; only declared artifacts are exported. Interactive HTTP tool servers are bounded by the experiment timeout.")
+	case "fuzz":
+		if req.Function == "" {
+			return nil, errors.New("fuzz mode requires a fuzz target in function")
+		}
+		args = []string{goBin, "test", "-run=^$", "-fuzz=" + req.Function, "-fuzztime=2s", "-fuzzminimizetime=1s", "-parallel=2", req.Entry}
+		report.Warnings = append(report.Warnings, "Requires exactly one existing fuzz target. Runs for two seconds with two workers; failing corpus files remain in the disposable copy and are not exported yet. Save the reported input before rerunning.")
+	case "asan", "msan":
+		if len(args) < 2 || filepath.Base(args[0]) != "go" || (args[1] != "run" && args[1] != "test") {
+			return nil, errors.New("sanitizers require go run or go test")
+		}
+		args = append(append([]string{}, args[:2]...), append([]string{"-" + req.Mode}, args[2:]...)...)
+		report.Warnings = append(report.Warnings, "Sanitizer support depends on GOOS, GOARCH, cgo and the installed C compiler. Unsupported configurations fail with the actual toolchain diagnostic.")
+	case "pgo":
+		args = []string{goBin, "build", "-x", "-pgo=auto", req.Entry}
+		report.Warnings = append(report.Warnings, "Uses default.pgo in the main package when present. Without a representative profile, this is an ordinary build. Compare existing benchmarks before claiming an improvement.")
+	case "test":
+		args = []string{goBin, "test", "-json", "-count=1", req.Entry}
+	case "bench":
+		args = []string{goBin, "test", "-run=^$", "-bench=.", "-benchmem", "-benchtime=100ms", "-count=3", req.Entry}
+		report.Warnings = append(report.Warnings, "Only existing benchmarks run. Three 100 ms samples are exploratory measurements, not a significance test. The execution timeout bounds the whole command.")
+	case "coverage":
+		args = []string{goBin, "test", "-count=1", "-covermode=atomic", "-coverprofile=coverage.out", req.Entry}
+		opts.Artifacts = []string{"coverage.out"}
+	case "vet":
+		args = []string{goBin, "vet", req.Entry}
+	case "packages":
+		args = []string{goBin, "list", "-deps", "-json", req.Entry}
+	case "build":
+		args = []string{goBin, "build", "-x", req.Entry}
+	case "tools":
+		args = []string{goBin, "tool"}
+		report.Warnings = append(report.Warnings, "Lists tools available in the selected Go installation. Tool availability varies by installation. This is not a list of all runtime library APIs.")
+	case "checkptr":
+		if len(args) < 2 || filepath.Base(args[0]) != "go" || (args[1] != "run" && args[1] != "test") {
+			return nil, errors.New("checkptr requires go run or go test")
+		}
+		args = append(append([]string{}, args[:2]...), append([]string{"-gcflags=all=-d=checkptr=2"}, args[2:]...)...)
+		report.Warnings = append(report.Warnings, "Pointer instrumentation checks exercised unsafe operations. A clean run is not proof of memory safety.")
+	case "toolexec":
+		collector, buildErr := toolWrapper(ctx, goBin, env)
+		if buildErr != nil {
+			return nil, buildErr
+		}
+		args = []string{goBin, "build", "-toolexec=", req.Entry}
+		opts.Prepare = func(_ context.Context, dir string) error {
+			collectorDir := filepath.Join(dir, ".xray-tools")
+			if err := os.Mkdir(collectorDir, 0700); err != nil {
+				return err
+			}
+			executable := filepath.Join(collectorDir, "tool-wrapper")
+			if strings.ContainsAny(executable, "\"\n\r") {
+				return errors.New("unsupported quote or newline in collector path")
+			}
+			args[2] = "-toolexec=\"" + executable + "\""
+			if err := os.WriteFile(executable, collector, 0700); err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(collectorDir, "toolexec.jsonl"), nil, 0600)
+		}
+		opts.Artifacts = []string{".xray-tools/toolexec.jsonl"}
+		report.Warnings = append(report.Warnings, "The built-in -toolexec wrapper records tool arguments, import paths, elapsed times, and exit codes. It forwards tool stdout/stderr unchanged, including version probes. Cached work may not invoke a compiler. Wrapper time is part of build overhead; records are completion ordered.")
 	case "run":
 	default:
 		return nil, fmt.Errorf("unknown mode %q", req.Mode)
