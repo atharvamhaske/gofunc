@@ -167,4 +167,5 @@ html[data-motion-input="keyboard"] .faq-panel,html[data-motion-input="keyboard"]
 .setup-codeblock [data-slot=code-block-viewport]{max-height:240px;overscroll-behavior:contain}
 .setup-codeblock [data-slot=code-block-copy]{min-width:36px;min-height:36px}
 
-.hero-content h1 .hero-highlight{color:var(--landing-accent)}
+.hero-content h1 .hero-highlight{color:inherit}
+@media(hover:hover) and (pointer:fine){.hero-content h1 .hero-highlight:hover{background:var(--landing-accent)}}
