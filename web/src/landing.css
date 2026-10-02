@@ -23,7 +23,8 @@
 .landing-page .terminal-heading,.landing-page .terminal-heading button,.landing-page .landing-terminal pre code,.landing-page .landing-terminal>p,.landing-page .landing-footer{font-size:12px!important}
 
 .landing-actions .landing-button{min-height:48px;padding:12px 18px;gap:12px;border-radius:8px;font-size:14px;letter-spacing:-.15px;box-shadow:0 1px 2px #00000008}
-.landing-actions .primary{background:var(--landing-accent);border-color:var(--landing-accent);box-shadow:inset 0 1px 0 #ffffff20,0 1px 2px #00000016}
+.landing-actions .primary{background:var(--landing-accent);border-color:color-mix(in srgb,var(--landing-accent) 82%,#000);border-radius:12px;box-shadow:inset 0 2px 1px #ffffff40,inset 0 -3px 1px #00000018,0 0 0 4px #23232308,0 2px 3px #17213a20,0 5px 10px #17213a12}
+.landing-actions .primary:active{box-shadow:inset 0 1px 3px #00000024,inset 0 -1px 0 #ffffff20,0 0 0 4px #23232308,0 1px 2px #17213a12}
 .landing-actions .secondary{border-color:transparent;background:#f3f3f3;color:#484848;box-shadow:none}
 .landing-actions .primary svg{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
 .landing-actions .landing-button:focus-visible{outline:2px solid #232323;outline-offset:4px;transform:none;transition:none}
