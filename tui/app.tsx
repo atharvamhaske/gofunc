@@ -30,12 +30,12 @@ export function TerminalApp({catalog,execute,initial,repository,initialMode='tra
     if(key.name==='m')setTool(n=>(n+1)%modes.length);
     if(key.name==='v'){const next=(version+1)%variants.length;setVersion(next);setSource(lab.variants[variants[next]])}
     if(key.name==='a')setAnswer(a=>!a);
-    if(key.name==='s'&&report)void mkdir('.xray',{recursive:true}).then(()=>Bun.write('.xray/latest.json',JSON.stringify(report,null,2))).then(()=>setMessage('Saved .xray/latest.json')).catch(e=>setMessage(String(e)));
+    if(key.name==='s'&&report)void mkdir('.gofunc',{recursive:true}).then(()=>Bun.write('.gofunc/latest.json',JSON.stringify(report,null,2))).then(()=>setMessage('Saved .gofunc/latest.json')).catch(e=>setMessage(String(e)));
   });
   const events=report?.trace?.events.filter(e=>e.to||e.category==='request')??[];
   const elapsed=report?`${report.durationMs.toFixed(1)} ms`: 'not run';
   return <box width="100%" height="100%" flexDirection="column" backgroundColor={colors.bg} padding={1}>
-    <box height={3} border borderColor={colors.border} paddingLeft={1} flexDirection="row" justifyContent="space-between"><text fg={colors.green}><strong>GO X-RAY</strong>  /  RUNTIME LABORATORY</text><text fg={colors.muted}>{busy?'RUNNING':'LOCAL'} · {modes[tool]} · {variants[version]}</text></box>
+    <box height={3} border borderColor={colors.border} paddingLeft={1} flexDirection="row" justifyContent="space-between"><text fg={colors.green}><strong>gofunc</strong>  /  RUNTIME LABORATORY</text><text fg={colors.muted}>{busy?'RUNNING':'LOCAL'} · {modes[tool]} · {variants[version]}</text></box>
     <box flexDirection="row" flexGrow={1} minHeight={0} gap={1} marginTop={1}>
       <box width={width<110?23:28} flexShrink={0} border borderColor={focus===0?colors.green:colors.border} title=" Patterns " flexDirection="column"><select focused={focus===0&&!editing} flexGrow={1} options={catalog.map(l=>({name:l.title,description:l.category,value:l.id}))} selectedIndex={selected} onChange={index=>choose(index)} showDescription={false} backgroundColor={colors.bg} focusedBackgroundColor={colors.bg} textColor={colors.muted} selectedTextColor={colors.green} selectedBackgroundColor={colors.panel}/></box>
       {(width>=110||focus===1||editing)&&<box flexDirection="column" width={width>=110?Math.floor((width-30)*.48):undefined} flexGrow={width<110?1:0} flexShrink={0} minHeight={0} border borderColor={focus===1?colors.green:colors.border} title={repository?' Repository command ':editing?' Edit · Escape to finish ':' Source · e to edit '}>

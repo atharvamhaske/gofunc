@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"go-xray/internal/experiment"
-	"go-xray/internal/labs"
+	"gofunc/internal/experiment"
+	"gofunc/internal/labs"
 )
 
 type RunRequest struct {
@@ -154,7 +154,7 @@ func Handler(cfg Config) (http.Handler, error) {
 					if origin == cfg.AllowedOrigin {
 						w.Header().Set("Access-Control-Allow-Origin", origin)
 						w.Header().Set("Vary", "Origin")
-						w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Xray-Local")
+						w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Gofunc-Local")
 						w.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
 						w.Header().Set("Access-Control-Allow-Private-Network", "true")
 					}
@@ -178,7 +178,7 @@ func Handler(cfg Config) (http.Handler, error) {
 						return
 					}
 				}
-				if r.Method == http.MethodPost && r.Header.Get("X-Xray-Local") != "1" {
+				if r.Method == http.MethodPost && r.Header.Get("X-Gofunc-Local") != "1" {
 					writeError(w, 403, errors.New("local request header required"))
 					return
 				}

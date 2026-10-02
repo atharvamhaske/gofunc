@@ -3,12 +3,12 @@
 package server
 
 import (
-	"go-xray/internal/experiment"
+	"gofunc/internal/experiment"
 	"testing"
 )
 
 func TestIsolatedLab(t *testing.T) {
-	r, err := runHosted(t.Context(), Config{Image: "go-xray-sandbox:local"}, RunRequest{Request: experiment.Request{Mode: "trace", GOMAXPROCS: 2}, Lab: "worker-pool", Variant: "minimal"})
+	r, err := runHosted(t.Context(), Config{Image: "gofunc-sandbox:local"}, RunRequest{Request: experiment.Request{Mode: "trace", GOMAXPROCS: 2}, Lab: "worker-pool", Variant: "minimal"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,7 +23,7 @@ func TestIsolatedLab(t *testing.T) {
 func TestIsolatedEngineeringTools(t *testing.T) {
 	for _, mode := range []string{"metrics", "profile"} {
 		t.Run(mode, func(t *testing.T) {
-			r, err := runHosted(t.Context(), Config{Image: "go-xray-sandbox:local"}, RunRequest{Request: experiment.Request{Mode: mode, GOMAXPROCS: 2}, Lab: "worker-pool", Variant: "minimal"})
+			r, err := runHosted(t.Context(), Config{Image: "gofunc-sandbox:local"}, RunRequest{Request: experiment.Request{Mode: mode, GOMAXPROCS: 2}, Lab: "worker-pool", Variant: "minimal"})
 			if err != nil {
 				t.Fatal(err)
 			}

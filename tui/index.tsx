@@ -5,7 +5,7 @@ import { TerminalApp } from './app';
 import { importJSON, modes } from '../web/src/model';
 import type { Lab, Report } from '../web/src/model';
 
-const binary=process.env.XRAY_BIN??resolve(import.meta.dir,'../bin/go-xray');
+const binary=process.env.GOFUNC_BIN??resolve(import.meta.dir,'../bin/gofunc');
 if(!await Bun.file(binary).exists())throw new Error('Build the engine first: make build');
 const catalog=await Bun.file(resolve(import.meta.dir,'../internal/labs/catalog.json')).json() as Lab[];
 const args=process.argv.slice(2);

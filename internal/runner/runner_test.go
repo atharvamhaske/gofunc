@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"go-xray/internal/runner"
+	"gofunc/internal/runner"
 )
 
 func options(t *testing.T, script string) runner.Options {

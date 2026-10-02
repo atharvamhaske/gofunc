@@ -1,4 +1,4 @@
-# Go X-Ray
+# gofunc
 
 A Go runtime laboratory with a white React/Tailwind browser interface, an
 OpenTUI TypeScript terminal interface, and a stock-Go collection engine.
@@ -19,8 +19,8 @@ make dev
 For lower peak memory during Go compilation, use `make LOW_MEMORY=1 dev`
 (or `make LOW_MEMORY=1 build` / `make LOW_MEMORY=1 web`). This builds one package
 at a time with two Go scheduler processors. Cold builds take longer. The setting
-only affects building Go X-Ray and its WASM parser, not experiment execution.
-After building, `./bin/go-xray serve` starts the UI without rebuilding assets.
+only affects building gofunc and its WASM parser, not experiment execution.
+After building, `./bin/gofunc serve` starts the UI without rebuilding assets.
 
 For the terminal interface, run `make tui`. Press `r` to run, `m` to change tool,
 `v` to change variant, Tab to change focus, `e` to edit source, `s` to save a
@@ -28,12 +28,12 @@ report, Escape to cancel, and `q` to quit.
 
 ```sh
 make build
-./bin/go-xray labs
-./bin/go-xray lab worker-pool > worker-pool.xray.json
-./bin/go-xray trace -dir /absolute/path/to/repo -- go test .
-./bin/go-xray trace -dir /absolute/path/to/repo -entry ./cmd/service -- go run ./cmd/service
-./bin/go-xray race -dir /absolute/path/to/repo -- go test ./...
-./bin/go-xray inspect capture.trace > normalized.json
+./bin/gofunc labs
+./bin/gofunc lab worker-pool > worker-pool.gofunc.json
+./bin/gofunc trace -dir /absolute/path/to/repo -- go test .
+./bin/gofunc trace -dir /absolute/path/to/repo -entry ./cmd/service -- go run ./cmd/service
+./bin/gofunc race -dir /absolute/path/to/repo -- go test ./...
+./bin/gofunc inspect capture.trace > normalized.json
 bun run tui --dir /absolute/path/to/repo --command '["go","test","."]'
 ```
 
@@ -72,21 +72,21 @@ repository package. Runtime metrics are completion snapshots, not a live feed.
 | `tools`, `tool` | Installed tool inventory and explicit native `go tool` execution |
 
 ```sh
-./bin/go-xray metrics -dir /path/to/repo -entry ./cmd/service
-./bin/go-xray bench -dir /path/to/repo -entry ./pkg
-./bin/go-xray coverage -dir /path/to/repo -entry ./pkg
-./bin/go-xray fuzz -dir /path/to/repo -entry ./pkg -function FuzzDecode
-./bin/go-xray toolexec -dir /path/to/repo -timeout 120000
-./bin/go-xray tools
-./bin/go-xray tool -dir /path/to/profiles -- pprof -top cpu.pprof
-./bin/go-xray tool -dir /path/to/repo -- cover -func coverage.out
+./bin/gofunc metrics -dir /path/to/repo -entry ./cmd/service
+./bin/gofunc bench -dir /path/to/repo -entry ./pkg
+./bin/gofunc coverage -dir /path/to/repo -entry ./pkg
+./bin/gofunc fuzz -dir /path/to/repo -entry ./pkg -function FuzzDecode
+./bin/gofunc toolexec -dir /path/to/repo -timeout 120000
+./bin/gofunc tools
+./bin/gofunc tool -dir /path/to/profiles -- pprof -top cpu.pprof
+./bin/gofunc tool -dir /path/to/repo -- cover -func coverage.out
 bun run tui --mode metrics
 ```
 
 `tool` forwards explicit arguments to an installed Go tool, including native
 pprof, trace, objdump, nm, addr2line, cover, and compiler tools when available.
 This Mac's current Go installation lacks native `go tool pprof`; collection and
-Go X-Ray's profile tables/flamegraphs work independently. Missing tools fail with
+gofunc's profile tables/flamegraphs work independently. Missing tools fail with
 the actual Go error. Nothing silently installs or substitutes another tool.
 For a custom `-toolexec` executable, use the existing local `run` command with an
 explicit `go build -toolexec=...` argument; automatic auditing uses the built-in
@@ -111,11 +111,11 @@ not been performed or verified on Vercel. The website can inspect imported
 artifacts without an execution server. Imported files are not uploaded.
 
 For hosted execution, build `make sandbox`, then run the engine on a separate
-Docker host with `XRAY_INVITE_TOKEN` (at least 24 characters) and `XRAY_ALLOWED_ORIGIN`
+Docker host with `GOFUNC_INVITE_TOKEN` (at least 24 characters) and `GOFUNC_ALLOWED_ORIGIN`
 (the exact website origin) in its environment:
 
 ```sh
-./bin/go-xray serve -hosted -addr 127.0.0.1:7070 -image go-xray-sandbox:local
+./bin/gofunc serve -hosted -addr 127.0.0.1:7070 -image gofunc-sandbox:local
 ```
 
 Put the hosted API behind HTTPS and enter its URL and invitation token in the
@@ -184,7 +184,7 @@ bunx vercel deploy --prebuilt --prod
 Use the final production origin, without a trailing slash, to start your runner:
 
 ```sh
-./bin/go-xray serve -allow-origin https://YOUR-PROJECT.vercel.app
+./bin/gofunc serve -allow-origin https://YOUR-PROJECT.vercel.app
 ```
 
 Open that website, choose Runner settings → My computer, use
@@ -203,5 +203,5 @@ runner through a public tunnel or put its token in Vercel environment variables.
 
 Your browser may ask for local network access. Allow it for your trusted site.
 If browser policy blocks HTTPS-to-loopback requests, use the local UI instead:
-stop the paired runner, run `./bin/go-xray serve`, and open
+stop the paired runner, run `./bin/gofunc serve`, and open
 `http://127.0.0.1:7070`. Browser permissions cannot be bypassed by CORS headers.

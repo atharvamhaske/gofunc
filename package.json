@@ -1,5 +1,5 @@
 {
-  "name": "go-xray",
+  "name": "gofunc",
   "private": true,
   "type": "module",
   "scripts": {

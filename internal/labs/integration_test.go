@@ -3,7 +3,7 @@
 package labs
 
 import (
-	"go-xray/internal/experiment"
+	"gofunc/internal/experiment"
 	"strings"
 	"testing"
 )

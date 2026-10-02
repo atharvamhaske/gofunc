@@ -36,7 +36,7 @@ function artifactText(report:Report|undefined,name:string):string {
 }
 export function ToolEvidence({report}:{report?:Report}) {
  const metrics=artifactText(report,'metrics.json');
- const invocations=artifactText(report,'.xray-tools/toolexec.jsonl');
+ const invocations=artifactText(report,'.gofunc-tools/toolexec.jsonl');
  const coverage=artifactText(report,'coverage.out');
  let rows:Record<string,unknown>[]=[];
  try{if(metrics){const value=JSON.parse(metrics);if(Array.isArray(value))rows=value.filter(r=>r&&typeof r==='object')}}catch{/* Raw artifact remains downloadable. */}

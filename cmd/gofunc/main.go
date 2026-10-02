@@ -17,10 +17,10 @@ import (
 	"syscall"
 	"time"
 
-	"go-xray/internal/analysis"
-	"go-xray/internal/experiment"
-	"go-xray/internal/labs"
-	"go-xray/internal/server"
+	"gofunc/internal/analysis"
+	"gofunc/internal/experiment"
+	"gofunc/internal/labs"
+	"gofunc/internal/server"
 )
 
 func main() {
@@ -33,7 +33,7 @@ func main() {
 }
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
-		fmt.Println(`Go X-Ray
+		fmt.Println(`gofunc
 
   serve [-addr 127.0.0.1:7070] [-static dist] [-allow-origin https://your-site.vercel.app]
   labs
@@ -51,10 +51,10 @@ Inventory: tools
 Explicit command: run
 
 Examples:
-  go-xray bench -dir /path/to/repo -entry ./pkg
-  go-xray toolexec -dir /path/to/repo -timeout 120000
-  go-xray tool -dir /path/to/profiles -- pprof -top cpu.pprof
-  go-xray tool -dir /path/to/repo -- objdump ./app
+  gofunc bench -dir /path/to/repo -entry ./pkg
+  gofunc toolexec -dir /path/to/repo -timeout 120000
+  gofunc tool -dir /path/to/profiles -- pprof -top cpu.pprof
+  gofunc tool -dir /path/to/repo -- objdump ./app
 
 Tool mode runs the selected installed Go tool; missing tools fail explicitly.
 Toolexec uses the built-in audit wrapper and exports its invocation log.
@@ -170,7 +170,7 @@ func serve(ctx context.Context, args []string) error {
 	static := set.String("static", "dist", "static web directory")
 	allowedOrigin := set.String("allow-origin", "", "pair local execution with this exact HTTPS website origin")
 	hosted := set.Bool("hosted", false, "isolated curated labs only")
-	image := set.String("image", "go-xray-sandbox:local", "sandbox Docker image")
+	image := set.String("image", "gofunc-sandbox:local", "sandbox Docker image")
 	if err := set.Parse(args); err != nil {
 		return err
 	}
@@ -182,7 +182,7 @@ func serve(ctx context.Context, args []string) error {
 	}
 	cfg := server.Config{StaticDir: *static, Hosted: *hosted, Image: *image}
 	if *hosted {
-		cfg.Token, cfg.AllowedOrigin = os.Getenv("XRAY_INVITE_TOKEN"), os.Getenv("XRAY_ALLOWED_ORIGIN")
+		cfg.Token, cfg.AllowedOrigin = os.Getenv("GOFUNC_INVITE_TOKEN"), os.Getenv("GOFUNC_ALLOWED_ORIGIN")
 	} else if *allowedOrigin != "" {
 		cfg.AllowedOrigin = *allowedOrigin
 		var token [32]byte
@@ -207,7 +207,7 @@ func serve(ctx context.Context, args []string) error {
 		fmt.Fprintln(os.Stderr, "Session token (paste into Runner settings):", cfg.Token)
 		fmt.Fprintln(os.Stderr, "Stopping this runner revokes the token. Only run code you trust.")
 	}
-	fmt.Fprintln(os.Stderr, "Go X-Ray listening on http://"+*addr+" (hosted="+strconv.FormatBool(*hosted)+")")
+	fmt.Fprintln(os.Stderr, "gofunc listening on http://"+*addr+" (hosted="+strconv.FormatBool(*hosted)+")")
 	err = srv.ListenAndServe()
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil

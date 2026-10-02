@@ -6,7 +6,7 @@ endif
 
 .PHONY: test integration check build wasm web dev tui sandbox vercel
 build:
-	$(GO_BUILD) -o bin/go-xray ./cmd/go-xray
+	$(GO_BUILD) -o bin/gofunc ./cmd/gofunc
 wasm:
 	mkdir -p web/public
 	GOOS=js GOARCH=wasm $(GO_BUILD) -o web/public/trace.wasm ./cmd/tracewasm
@@ -14,11 +14,11 @@ wasm:
 web: wasm
 	bun run build
 dev: build web
-	./bin/go-xray serve
+	./bin/gofunc serve
 tui: build
 	bun run tui
 sandbox:
-	docker build -f Dockerfile.sandbox -t go-xray-sandbox:local .
+	docker build -f Dockerfile.sandbox -t gofunc-sandbox:local .
 test:
 	go test -race ./...
 integration:

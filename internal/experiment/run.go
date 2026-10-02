@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"go-xray/internal/analysis"
-	"go-xray/internal/runner"
+	"gofunc/internal/analysis"
+	"gofunc/internal/runner"
 )
 
 type Request struct {
@@ -68,7 +68,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 		return nil, errors.New("provide source or directory, not both")
 	}
 	if req.Mode == "tools" {
-		dir, err := os.MkdirTemp("", "xray-tool-inventory-*")
+		dir, err := os.MkdirTemp("", "gofunc-tool-inventory-*")
 		if err != nil {
 			return nil, err
 		}
@@ -76,7 +76,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 		req.Dir, req.Source = dir, ""
 	}
 	if req.Source != "" {
-		dir, err := os.MkdirTemp("", "xray-source-*")
+		dir, err := os.MkdirTemp("", "gofunc-source-*")
 		if err != nil {
 			return nil, err
 		}
@@ -104,7 +104,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 	if args[0] == "go" {
 		args[0] = goBin
 	}
-	env := append(os.Environ(), "GOWORK=off", "GOTOOLCHAIN=local", "XRAY_CAPTURE="+req.Mode)
+	env := append(os.Environ(), "GOWORK=off", "GOTOOLCHAIN=local", "GOFUNC_CAPTURE="+req.Mode)
 	if req.Source != "" {
 		env = append(env, "GOFLAGS=-mod=mod")
 	}
@@ -121,7 +121,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 		if req.Mode == "pprof" {
 			req.Mode = "profile"
 			report.Mode = "profile"
-			env = append(env, "XRAY_CAPTURE=profile")
+			env = append(env, "GOFUNC_CAPTURE=profile")
 			opts.Env = env
 		}
 		if req.Mode == "metrics" && isTest {
@@ -230,7 +230,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 		}
 		args = []string{goBin, "build", "-toolexec=", req.Entry}
 		opts.Prepare = func(_ context.Context, dir string) error {
-			collectorDir := filepath.Join(dir, ".xray-tools")
+			collectorDir := filepath.Join(dir, ".gofunc-tools")
 			if err := os.Mkdir(collectorDir, 0700); err != nil {
 				return err
 			}
@@ -244,7 +244,7 @@ func Run(ctx context.Context, req Request) (*Report, error) {
 			}
 			return os.WriteFile(filepath.Join(collectorDir, "toolexec.jsonl"), nil, 0600)
 		}
-		opts.Artifacts = []string{".xray-tools/toolexec.jsonl"}
+		opts.Artifacts = []string{".gofunc-tools/toolexec.jsonl"}
 		report.Warnings = append(report.Warnings, "The built-in -toolexec wrapper records tool arguments, import paths, elapsed times, and exit codes. It forwards tool stdout/stderr unchanged, including version probes. Cached work may not invoke a compiler. Wrapper time is part of build overhead; records are completion ordered.")
 	case "run":
 	default:

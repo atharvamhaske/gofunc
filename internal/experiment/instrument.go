@@ -52,8 +52,8 @@ func instrument(dir, entry string) error {
 			if !ok {
 				continue
 			}
-			if fn.Name.Name == "xrayStart" {
-				return errors.New("reserved xrayStart name already exists")
+			if fn.Name.Name == "gofuncStart" {
+				return errors.New("reserved gofuncStart name already exists")
 			}
 			if fn.Name.Name == "main" && fn.Recv == nil && fn.Body != nil {
 				if target != "" {
@@ -67,12 +67,12 @@ func instrument(dir, entry string) error {
 		return errors.New("no main function in entry package; use go test or choose -entry")
 	}
 	patched := append([]byte{}, source[:offset]...)
-	patched = append(patched, []byte(" defer xrayStart()(); ")...)
+	patched = append(patched, []byte(" defer gofuncStart()(); ")...)
 	patched = append(patched, source[offset:]...)
 	if err := os.WriteFile(target, patched, 0600); err != nil {
 		return err
 	}
-	helper, err := os.OpenFile(filepath.Join(dir, "zz_xray_capture.go"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	helper, err := os.OpenFile(filepath.Join(dir, "zz_gofunc_capture.go"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return err
 	}
@@ -91,8 +91,8 @@ import (
  "runtime/trace"
  "time"
 )
-func xrayStart() func() {
- mode:=os.Getenv("XRAY_CAPTURE");start:=time.Now()
+func gofuncStart() func() {
+ mode:=os.Getenv("GOFUNC_CAPTURE");start:=time.Now()
  var before runtime.MemStats;runtime.ReadMemStats(&before)
  var file *os.File
  if mode=="trace" || mode=="profile" {

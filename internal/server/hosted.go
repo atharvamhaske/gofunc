@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"time"
 
-	"go-xray/internal/experiment"
-	"go-xray/internal/labs"
-	"go-xray/internal/runner"
+	"gofunc/internal/experiment"
+	"gofunc/internal/labs"
+	"gofunc/internal/runner"
 )
 
 func runHosted(ctx context.Context, cfg Config, req RunRequest) (*experiment.Report, error) {
@@ -44,7 +44,7 @@ func runHosted(ctx context.Context, cfg Config, req RunRequest) (*experiment.Rep
 	if _, err := rand.Read(random[:]); err != nil {
 		return nil, err
 	}
-	name := "xray-" + hex.EncodeToString(random[:])
+	name := "gofunc-" + hex.EncodeToString(random[:])
 	defer func() {
 		cleanup, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
@@ -54,7 +54,7 @@ func runHosted(ctx context.Context, cfg Config, req RunRequest) (*experiment.Rep
 	for key, value := range req.Params {
 		args = append(args, "-"+key, strconv.Itoa(value))
 	}
-	dir, err := os.MkdirTemp("", "xray-host-*")
+	dir, err := os.MkdirTemp("", "gofunc-host-*")
 	if err != nil {
 		return nil, err
 	}

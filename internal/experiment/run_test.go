@@ -25,7 +25,7 @@ func TestInstrumentPreservesLines(t *testing.T) {
 	if strings.Count(string(got), "\n") != strings.Count(source, "\n") {
 		t.Fatal("instrumentation changed line numbers")
 	}
-	if !strings.Contains(string(got), "defer xrayStart()()") {
+	if !strings.Contains(string(got), "defer gofuncStart()()") {
 		t.Fatal("missing collector")
 	}
 }

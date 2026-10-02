@@ -96,7 +96,7 @@ func FuzzTwice(f *testing.F){f.Add(2);f.Fuzz(func(t *testing.T,v int){if twice(v
 					t.Fatal("metrics absent")
 				}
 			case "toolexec":
-				lines := strings.Split(strings.TrimSpace(string(r.Artifacts[".xray-tools/toolexec.jsonl"])), "\n")
+				lines := strings.Split(strings.TrimSpace(string(r.Artifacts[".gofunc-tools/toolexec.jsonl"])), "\n")
 				found := false
 				for _, line := range lines {
 					var row map[string]any

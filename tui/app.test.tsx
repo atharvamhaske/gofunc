@@ -9,7 +9,7 @@ test('OpenTUI renders catalog and changes tooling modes',async()=>{
   const setup=await testRender(<TerminalApp catalog={catalog} execute={async()=>{throw new Error('not invoked')}}/>,{width:120,height:35});
   try{
     await setup.renderOnce();
-    await setup.waitForFrame(frame=>frame.includes('GO X-RAY'));
+    await setup.waitForFrame(frame=>frame.includes('gofunc'));
     expect(setup.captureCharFrame()).toContain('Worker Pool');
     await act(async()=>{setup.mockInput.pressKey('m')});
     await setup.renderOnce();

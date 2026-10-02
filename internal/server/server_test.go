@@ -24,7 +24,7 @@ func TestLocalBoundary(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			req := httptest.NewRequest("POST", "http://"+test.host+"/api/run", strings.NewReader(test.body))
 			req.Header.Set("Origin", test.origin)
-			req.Header.Set("X-Xray-Local", test.header)
+			req.Header.Set("X-Gofunc-Local", test.header)
 			req.Header.Set("Content-Type", "application/json")
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, req)

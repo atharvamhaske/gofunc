@@ -1,4 +1,4 @@
-# Go X-Ray Specification
+# gofunc Specification
 
 Status: implementation authorized after the design interview. This is the full
 product scope, not a claim that the first module implements it.

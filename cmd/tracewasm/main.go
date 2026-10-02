@@ -4,7 +4,7 @@ package main
 
 import (
 	"encoding/json"
-	"go-xray/internal/analysis"
+	"gofunc/internal/analysis"
 	"syscall/js"
 )
 
@@ -34,6 +34,6 @@ func main() {
 		}
 		return string(encoded)
 	})
-	js.Global().Set("xrayParse", parse)
+	js.Global().Set("gofuncParse", parse)
 	select {}
 }

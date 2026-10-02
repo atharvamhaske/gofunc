@@ -7,12 +7,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"go-xray/internal/runner"
+	"gofunc/internal/runner"
 )
 
 // toolWrapper builds the collector using the same bounded, disposable runner.
 func toolWrapper(ctx context.Context, goBin string, env []string) ([]byte, error) {
-	dir, err := os.MkdirTemp("", "xray-wrapper-*")
+	dir, err := os.MkdirTemp("", "gofunc-wrapper-*")
 	if err != nil {
 		return nil, err
 	}

@@ -1,10 +1,10 @@
-# Go X-Ray Operations Runbook
+# gofunc Operations Runbook
 
 ## Choose An Operating Mode
 
 | Mode | Website | Execution | Required processes |
 | --- | --- | --- | --- |
-| Fully local | `http://127.0.0.1:7070` | Your computer | One `go-xray serve` process |
+| Fully local | `http://127.0.0.1:7070` | Your computer | One `gofunc serve` process |
 | Vercel + local runner | Your production HTTPS origin | Your computer | Vercel static site and one paired local runner |
 
 Neither mode needs Docker. Run commands from the repository root. Requires Go
@@ -16,7 +16,7 @@ the website's JavaScript communicates directly with localhost.
 
 | Control | Scope | When it takes effect |
 | --- | --- | --- |
-| `make LOW_MEMORY=1 …` | Build Go X-Ray and its WASM parser with two Go processors and one package at a time | Next build; slower cold compilation |
+| `make LOW_MEMORY=1 …` | Build gofunc and its WASM parser with two Go processors and one package at a time | Next build; slower cold compilation |
 | `make LOW_MEMORY=0 …` | Normal Go build parallelism | Next build; no reserved RAM allocation |
 | UI P / CLI `-gomaxprocs` | Experiment Go scheduler; may also affect Go build subprocesses | Next experiment |
 | UI GOGC / CLI `-gogc` | Experiment GC target | Next experiment |
@@ -56,13 +56,13 @@ RAM bounds or measured capacity promises. Run only one of these commands at once
 
 ```sh
 # Normal: remove a previously exported soft budget for this invocation.
-env -u GOMEMLIMIT ./bin/go-xray serve
+env -u GOMEMLIMIT ./bin/gofunc serve
 
 # Lower-memory experiment compilation and a per-Go-process soft budget.
-GOFLAGS="${GOFLAGS:+$GOFLAGS }-p=1" GOMEMLIMIT=256MiB ./bin/go-xray serve
+GOFLAGS="${GOFLAGS:+$GOFLAGS }-p=1" GOMEMLIMIT=256MiB ./bin/gofunc serve
 
 # More headroom if the smaller budget causes GC pressure.
-GOMEMLIMIT=512MiB ./bin/go-xray serve
+GOMEMLIMIT=512MiB ./bin/gofunc serve
 ```
 
 For paired mode, append `-allow-origin https://YOUR-PROJECT.vercel.app` to the
@@ -75,9 +75,9 @@ other exported settings such as GOFLAGS; inspect them if behavior is unexpected.
 In the UI, set P and GOGC, then Run experiment. For a reproducible CLI comparison:
 
 ```sh
-mkdir -p .xray
-./bin/go-xray lab worker-pool -mode trace -gomaxprocs 2 -gogc 20 > .xray/worker-gc20.json
-./bin/go-xray lab worker-pool -mode trace -gomaxprocs 2 -gogc 100 > .xray/worker-gc100.json
+mkdir -p .gofunc
+./bin/gofunc lab worker-pool -mode trace -gomaxprocs 2 -gogc 20 > .gofunc/worker-gc20.json
+./bin/gofunc lab worker-pool -mode trace -gomaxprocs 2 -gogc 100 > .gofunc/worker-gc100.json
 ```
 
 Import both reports and use Compare. The tiny worker-pool example may allocate
@@ -92,7 +92,7 @@ GC; keep GOGC fixed when comparing P. A CLI invocation is independent of the ser
 ```sh
 bun install --frozen-lockfile
 make LOW_MEMORY=1 build web
-./bin/go-xray serve -addr 127.0.0.1:7070
+./bin/gofunc serve -addr 127.0.0.1:7070
 ```
 
 Leave that terminal open. Open `http://127.0.0.1:7070`. The sidebar should show
@@ -109,11 +109,11 @@ Health should return `{"hosted":false,"ok":true}` (key order is irrelevant).
 This checks API availability, not the compiler or trace parser. For execution:
 
 ```sh
-mkdir -p .xray
-./bin/go-xray lab worker-pool -mode trace > .xray/smoke.json
+mkdir -p .gofunc
+./bin/gofunc lab worker-pool -mode trace > .gofunc/smoke.json
 ```
 
-Expect CLI exit status 0. Import `.xray/smoke.json` into the UI, then check Timeline
+Expect CLI exit status 0. Import `.gofunc/smoke.json` into the UI, then check Timeline
 and output. Also run the Scratch experiment in the UI to test the HTTP run path.
 The readiness gate is: healthy API, connected UI, successful execution, visible
 trace. A partial trace warning is not a successful complete capture.
@@ -146,16 +146,16 @@ make LOW_MEMORY=1 vercel
 bunx vercel deploy --prebuilt --prod
 ```
 
-Select your account and `go-xray` project during linking. Record the production
+Select your account and `gofunc` project during linking. Record the production
 origin printed by Vercel. `make vercel` creates static Build Output API artifacts;
-it does not deploy the runner. Never upload session tokens or `.xray` captures.
+it does not deploy the runner. Never upload session tokens or `.gofunc` captures.
 
 ### Start And Pair
 
 Stop any existing process you own on port 7070, then:
 
 ```sh
-./bin/go-xray serve -addr 127.0.0.1:7070 -allow-origin https://YOUR-PROJECT.vercel.app
+./bin/gofunc serve -addr 127.0.0.1:7070 -allow-origin https://YOUR-PROJECT.vercel.app
 ```
 
 Replace the placeholder with the exact production origin, without a trailing
@@ -178,11 +178,11 @@ without placing it in shell history or curl's process arguments (bash/zsh):
 
 ```sh
 printf 'Session token: '
-read -r -s XRAY_SESSION_TOKEN
+read -r -s GOFUNC_SESSION_TOKEN
 printf '\n'
-printf 'header = "Authorization: Bearer %s"\n' "$XRAY_SESSION_TOKEN" |
+printf 'header = "Authorization: Bearer %s"\n' "$GOFUNC_SESSION_TOKEN" |
   curl --config - --fail --silent --show-error http://127.0.0.1:7070/api/health
-unset XRAY_SESSION_TOKEN
+unset GOFUNC_SESSION_TOKEN
 ```
 
 A successful curl check does not prove browser CORS/permission compatibility.
@@ -200,7 +200,7 @@ when the local runner is off.
 
 | Port | Purpose | Change |
 | --- | --- | --- |
-| 7070 | Go X-Ray local server; default | `serve -addr 127.0.0.1:7071` |
+| 7070 | gofunc local server; default | `serve -addr 127.0.0.1:7071` |
 | 7071 | Example alternate port | Enter the same port in the browser runner URL |
 | 443 | Vercel HTTPS website | Managed by Vercel |
 

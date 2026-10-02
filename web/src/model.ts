@@ -11,7 +11,7 @@ export const ns = (n: number) => n >= 1e9 ? `${(n / 1e9).toFixed(2)} s` : n >= 1
 export const stateColor = (state: string) => ({ Running: '#262626', Runnable: '#737373', Waiting: '#d4d4d4', Syscall: '#a3a3a3', NotExist: '#ededed', Undetermined: '#e5e5e5' }[state] ?? '#e5e5e5');
 export function waitingTime(trace?: Trace): number { return trace?.goroutines.reduce((total,g) => total + g.segments.filter(s=>s.state==='Waiting').reduce((sum,s)=>sum+s.end-s.start,0),0) ?? 0; }
 export function importJSON(value: unknown): Report {
-  if (!value || typeof value !== 'object') throw new Error('Expected a Go X-Ray report');
+  if (!value || typeof value !== 'object') throw new Error('Expected a gofunc report');
   const obj = value as Record<string,unknown>;
   const trace = (obj.schema === 1 ? obj.trace : obj.events ? obj : undefined) as Trace | undefined;
   if (trace) {
@@ -35,7 +35,7 @@ export function importJSON(value: unknown): Report {
     if (obj.artifacts !== undefined && (!obj.artifacts || typeof obj.artifacts !== 'object' || Object.values(obj.artifacts).some(v=>typeof v!=='string'))) throw new Error('Invalid artifacts');
     return obj as Report;
   }
-  if (!trace) throw new Error('Import a version 1 Go X-Ray report or a normalized trace');
+  if (!trace) throw new Error('Import a version 1 gofunc report or a normalized trace');
   return { schema:1,mode:'trace',command:[],output:'Imported locally. No artifact was uploaded.',exitCode:0,durationMs:trace.duration/1e6,warnings:[],trace };
 }
 export function saveFile(name: string, data: BlobPart, type='application/json') { const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); }

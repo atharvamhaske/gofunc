@@ -72,7 +72,7 @@ func Run(ctx context.Context, opts Options) (result Result, err error) {
 	if err != nil {
 		return result, fmt.Errorf("resolve repository: %w", err)
 	}
-	work, err := os.MkdirTemp("", "go-xray-*")
+	work, err := os.MkdirTemp("", "gofunc-*")
 	if err != nil {
 		return result, fmt.Errorf("create workspace: %w", err)
 	}

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 declare const Go: new () => { importObject: WebAssembly.Imports; run(instance: WebAssembly.Instance): Promise<void> };
-declare const xrayParse: (kind: string, data: Uint8Array) => string;
+declare const gofuncParse: (kind: string, data: Uint8Array) => string;
 
 self.onmessage = async (event: MessageEvent<{kind:string;data:ArrayBuffer}>) => {
   try {
@@ -11,7 +11,7 @@ self.onmessage = async (event: MessageEvent<{kind:string;data:ArrayBuffer}>) => 
     if (!response.ok) throw new Error('Browser parser is missing. Run make wasm before building the website.');
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
     void go.run(instance);
-    const result = JSON.parse(xrayParse(event.data.kind, new Uint8Array(event.data.data)));
+    const result = JSON.parse(gofuncParse(event.data.kind, new Uint8Array(event.data.data)));
     if (result.error) throw new Error(result.error);
     self.postMessage({ result });
   } catch (error) { self.postMessage({ error: String(error) }); }

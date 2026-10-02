@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"go-xray/internal/runner"
+	"gofunc/internal/runner"
 )
 
 func TestRunCapturesRealGoTrace(t *testing.T) {
