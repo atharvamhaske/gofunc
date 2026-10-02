@@ -160,3 +160,9 @@ html[data-motion-input="keyboard"] .faq-panel,html[data-motion-input="keyboard"]
 .landing-nav nav>a:focus-visible{outline:2px solid var(--landing-accent);outline-offset:4px}
 @media(max-width:760px){.landing-nav nav{gap:8px}.landing-nav .primary{padding:9px 10px;font-size:12px;min-height:44px}}
 @media(max-width:360px){.landing-nav nav{gap:4px}.landing-nav .primary{padding-inline:8px}.landing-nav .primary svg{display:none}}
+
+.landing-terminal .setup-codeblock{border:0;border-radius:0;background:#fafafa;min-width:0}
+.setup-codeblock [data-slot=code-block-header]{background:#fff}
+.landing-terminal .setup-codeblock pre{padding:0;margin:0;overflow:visible;font-family:var(--font-mono);font-size:13px;line-height:24px}
+.setup-codeblock [data-slot=code-block-viewport]{max-height:240px;overscroll-behavior:contain}
+.setup-codeblock [data-slot=code-block-copy]{min-width:36px;min-height:36px}
