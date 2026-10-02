@@ -8,9 +8,6 @@ export function LandingFooter() {
   const footer = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const frameIndex = useRef(0);
-  const wordmark = useRef<HTMLDivElement>(null);
-  const mascot = useRef<HTMLDivElement>(null);
-  const travelTime = useRef(0);
   const [frames, setFrames] = useState<ParsedFrame[]>([]);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -58,65 +55,10 @@ export function LandingFooter() {
     draw();
     return () => clearTimeout(timer);
   }, [frames, running]);
-  useEffect(() => {
-    const track = wordmark.current;
-    const runner = mascot.current;
-    if (!track || !runner) return;
-    let animation: Animation | undefined;
-    let disposed = false;
-    function measure() {
-      if (disposed) return;
-      if (animation) travelTime.current = Number(animation.currentTime ?? 0);
-      animation?.cancel();
-      const context = document.createElement('canvas').getContext('2d');
-      if (!context) return;
-      const bounds = track!.getBoundingClientRect();
-      const style = getComputedStyle(track!);
-      context.font = `${style.fontSize} ${style.fontFamily}`;
-      const metrics = context.measureText('Mg');
-      const letters = Array.from(track!.querySelectorAll<HTMLElement>('[data-letter]'));
-      const surfaces = letters.filter(letter => letter.textContent !== '.').map(letter => {
-        const box = letter.getBoundingClientRect();
-        const glyph = context.measureText(letter.textContent ?? '');
-        const baseline = (box.height - metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2 + metrics.fontBoundingBoxAscent;
-        return { x: box.left - bounds.left + box.width / 2, y: box.top - bounds.top + baseline - glyph.actualBoundingBoxAscent, width: box.width };
-      });
-      const width = runner!.offsetWidth;
-      const height = runner!.offsetHeight;
-      const keyframes: Keyframe[] = [];
-      function pose(x: number, y: number, scale = 1, opacity = 1) {
-        keyframes.push({ transform: `translate3d(${x - width / 2}px,${y - height}px,0) scale(${2 - scale},${scale})`, opacity });
-      }
-      surfaces.forEach((surface, index) => {
-        pose(surface.x, surface.y, 1, index === 0 ? 0 : 1);
-        pose(surface.x + surface.width * .18, surface.y);
-        const next = surfaces[index + 1];
-        if (!next) { pose(surface.x + surface.width * .25, surface.y, 1, 0); return; }
-        const start = surface.x + surface.width * .18;
-        const end = next.x - next.width * .18;
-        const lift = Math.max(height * .4, Math.abs(next.y - surface.y) * .6);
-        for (let step = 1; step <= 8; step++) {
-          const progress = step / 8;
-          pose(start + (end - start) * progress, surface.y + (next.y - surface.y) * progress - 4 * lift * progress * (1 - progress), step === 8 ? .9 : 1);
-        }
-      });
-      animation = runner!.animate(keyframes, { duration: 12000, iterations: Infinity });
-      animation.currentTime = reduced ? 12000 / (keyframes.length - 1) : travelTime.current;
-      if (!running) animation.pause();
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    void document.fonts.ready.then(measure);
-    return () => {
-      disposed = true;
-      observer.disconnect();
-      if (animation) travelTime.current = Number(animation.currentTime ?? 0);
-      animation?.cancel();
-    };
-  }, [running, reduced]);
   return <footer id="footer" ref={footer} className="landing-footer" data-running={running}>
     <div className="footer-top"><div><p className="footer-invitation">Stay curious.<br/>See what runs underneath.</p><p className="footer-description">A small laboratory for big Go questions.</p></div><nav aria-label="Footer navigation"><div><span>Explore</span><Link to="/lab">Laboratory</Link><Link to="/lab/challenges">Challenges</Link><Link to="/lab/tools">Runtime tools</Link></div><div><span>Build</span><Link to="/#local">Run locally</Link><a href={`${repository}/blob/main/docs/RUNBOOK.md`}>Runbook <ArrowUpRight size={13}/></a><a href={repository}>GitHub <ArrowUpRight size={13}/></a></div></nav></div>
-    <div ref={wordmark} className="footer-wordmark" aria-label="gofunc.xyz"><span aria-hidden="true">{Array.from('gofunc.xyz').map((letter, index) => <span data-letter key={index} className={index >= 6 ? 'footer-domain' : undefined}>{letter}</span>)}</span><div ref={mascot} className="footer-mascot" aria-hidden="true"><canvas ref={canvas} width="12" height="14"/></div></div>
+    <div className="footer-track" aria-hidden="true"><div className="footer-runner"><canvas ref={canvas} width="12" height="14"/></div></div>
+    <div className="footer-wordmark">gofunc<span>.xyz</span></div>
     <div className="footer-bottom"><div className="footer-maker"><span>Made by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a></span><span className="footer-note">© {new Date().getFullYear()} Atharva Mhaske</span></div><a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a><button className="footer-motion" type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play footer gopher' : 'Pause footer gopher'}>{paused || reduced ? <Play size={14}/> : <Pause size={14}/>} {failed ? 'Animation unavailable' : reduced ? 'Still mode' : paused ? 'Play gopher' : 'Pause gopher'}</button></div>
   </footer>;
 }
