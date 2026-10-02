@@ -42,10 +42,3 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
 .landing-frame::before{right:100%}.landing-frame::after{left:100%}
 .landing-nav nav>a{font-family:Geist Pixel,var(--font-mono);font-size:13px;font-weight:400;letter-spacing:-.2px}
 @media(max-width:600px){.landing-page{padding-inline:18px}.landing-nav{gap:12px}.landing-nav .landing-brand>.landing-wordmark{font-size:21px}.landing-nav nav>.landing-button{font-size:12px}}
-
-.landing-frame[data-border="pipes"]::before,.landing-frame[data-border="pipes"]::after{background-image:url('/landing/channel-pipes.svg')}
-.landing-frame[data-border="ticks"]::before,.landing-frame[data-border="ticks"]::after{background-image:url('/landing/select-ticks.svg')}
-.border-preview{margin:16px 24px 0;padding:8px 14px 12px;border:1px solid #e5e5e5;border-radius:6px;display:flex;flex-wrap:wrap;gap:12px 24px;font-size:13px}
-.border-preview legend{padding:0 6px;color:#737373;font:11px var(--font-mono)}
-.border-preview label{display:flex;align-items:center;gap:7px;min-height:28px;cursor:pointer}
-.border-preview input{accent-color:#232323;margin:0}

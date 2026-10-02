@@ -6,16 +6,13 @@ import './landing.css';
 const repository = 'https://github.com/atharvamhaske/gofunc';
 const commands = `git clone ${repository}.git\ncd gofunc\nbun install --frozen-lockfile\nmake LOW_MEMORY=1 dev`;
 export function Landing() {
-  const preview = new URLSearchParams(location.search).get('border-preview');
-  const [border, setBorder] = useState(preview === 'ticks' ? 'ticks' : preview === 'pipes' ? 'pipes' : 'waves');
   const [copy, setCopy] = useState('Copy commands');
   async function copyCommands() {
     try { await navigator.clipboard.writeText(commands); setCopy('Copied'); }
     catch { setCopy('Select and copy the commands below'); }
   }
-  return <div className="landing-page"><div className="landing-frame" data-border={border}>
+  return <div className="landing-page"><div className="landing-frame">
     <header className="landing-nav"><a className="landing-brand" href="#" aria-label="gofunc.xyz home"><img src="/landing/stovepipe-hat.svg" width="28" height="28" alt=""/><span className="landing-wordmark">gofunc<span className="landing-domain">.xyz</span></span></a><nav aria-label="Main navigation"><a href="#inside">What’s inside</a><a href={repository}>GitHub <ArrowUpRight size={14}/></a><a className="landing-button" href="#lab">Open lab <ArrowUpRight size={15}/></a></nav></header>
-    {preview !== null && <fieldset className="border-preview"><legend>Border preview</legend>{[['waves', 'Goroutine waves'], ['pipes', 'Channel pipes'], ['ticks', 'Select ticks']].map(([value, label]) => <label key={value}><input type="radio" name="border-preview" value={value} checked={border === value} onChange={() => setBorder(value)}/>{label}</label>)}</fieldset>}
     <main>
       <HeroDitheringRoot title="Go concurrency." subtitle="Made visible." description="Follow the goroutines. Find the bottleneck. Understand what your code is really doing, with a hands-on laboratory for the Go runtime.">
         <HeroDitheringContainer><HeroDitheringContent><p className="landing-kicker">A little curiosity. A lot of goroutines.</p><HeroDitheringHeading/><HeroDitheringDescription/><HeroDitheringActions/><HeroDitheringBadges/></HeroDitheringContent><HeroDitheringVisual><GopherDither/></HeroDitheringVisual></HeroDitheringContainer>
