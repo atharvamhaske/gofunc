@@ -8,6 +8,13 @@ const Workspace = lazy(() => import('./workspace'));
 function NavigationScroll() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
+    const pointer = () => { document.documentElement.dataset.motionInput = 'pointer'; };
+    const keyboard = () => { document.documentElement.dataset.motionInput = 'keyboard'; };
+    document.addEventListener('pointerdown', pointer, true);
+    document.addEventListener('keydown', keyboard, true);
+    return () => { document.removeEventListener('pointerdown', pointer, true); document.removeEventListener('keydown', keyboard, true); };
+  }, []);
+  useEffect(() => {
     const section = landingSections[pathname] ?? hash.slice(1);
     if (section) document.getElementById(section)?.scrollIntoView();
     else window.scrollTo(0, 0);
