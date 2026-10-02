@@ -56,8 +56,8 @@ export function LandingFooter() {
     return () => clearTimeout(timer);
   }, [frames, running]);
   return <footer id="footer" ref={footer} className="landing-footer" data-running={running}>
+    <div className="footer-mascot" aria-hidden="true"><canvas ref={canvas} width="12" height="14"/></div>
     <div className="footer-top"><div><p className="footer-invitation">Stay curious.<br/>See what runs underneath.</p><p className="footer-description">A small laboratory for big Go questions.</p></div><nav aria-label="Footer navigation"><div><span>Explore</span><Link to="/lab">Laboratory</Link><Link to="/lab/challenges">Challenges</Link><Link to="/lab/tools">Runtime tools</Link></div><div><span>Build</span><Link to="/#local">Run locally</Link><a href={`${repository}/blob/main/docs/RUNBOOK.md`}>Runbook <ArrowUpRight size={13}/></a><a href={repository}>GitHub <ArrowUpRight size={13}/></a></div></nav></div>
-    <div className="footer-track" aria-hidden="true"><div className="footer-runner"><canvas ref={canvas} width="12" height="14"/></div></div>
     <div className="footer-wordmark">gofunc<span>.xyz</span></div>
     <div className="footer-bottom"><div className="footer-maker"><span>Made by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a></span><span className="footer-note">© {new Date().getFullYear()} Atharva Mhaske</span></div><a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a><button className="footer-motion" type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play footer gopher' : 'Pause footer gopher'}>{paused || reduced ? <Play size={14}/> : <Pause size={14}/>} {failed ? 'Animation unavailable' : reduced ? 'Still mode' : paused ? 'Play gopher' : 'Pause gopher'}</button></div>
   </footer>;
