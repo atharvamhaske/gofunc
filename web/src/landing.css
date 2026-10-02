@@ -1,6 +1,6 @@
 @font-face{font-family:Geist Pixel;src:url('/fonts/GeistPixel-Circle.woff2') format('woff2');font-weight:400;font-display:swap}
 .landing-page{background:#fafafa;color:#232323;font-size:16px;line-height:1.65;min-height:100vh;padding:0 32px}
-.landing-frame{max-width:960px;margin:0 auto;background:white;border-inline:1px solid #e5e5e5}
+.landing-frame{position:relative;max-width:960px;margin:0 auto;background:white;border-inline:1px solid #e5e5e5}
 .landing-nav{height:92px;padding:0 44px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ededed;gap:20px}
 .landing-brand{font-weight:600;font-size:19px;letter-spacing:-.6px;display:flex;align-items:center;gap:10px;white-space:nowrap}.landing-brand>span{font-family:var(--font-mono);font-size:23px;font-weight:400;letter-spacing:-3px;margin-right:3px}
 .landing-nav nav{display:flex;align-items:center;gap:27px;font-size:14px}.landing-nav nav>a,.landing-text-link,.landing-footer>a{display:inline-flex;align-items:center;gap:6px}
@@ -33,7 +33,12 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
 @media(hover:hover) and (pointer:fine){.landing-actions .primary:hover{background:#353535}.landing-actions .primary:hover svg{transform:translateX(3px)}.landing-actions .secondary:hover{background:#f7f7f7;border-color:#c9c9c9}.footer-maker a:hover{text-decoration:underline}}
 @media(prefers-reduced-motion:reduce){.landing-actions .landing-button,.landing-actions .primary svg{transition:none;transform:none!important}}
 
-.landing-nav .landing-brand{gap:8px;color:#111;background:#fff;font-weight:400;letter-spacing:-1px;line-height:1;white-space:nowrap}
-.landing-nav .landing-brand>img{display:block;width:28px;height:28px;flex:0 0 28px;object-fit:contain}
-.landing-nav .landing-brand>.landing-wordmark{font-family:"Bodoni MT",Didot,"Times New Roman",serif;font-size:26px;font-weight:400;letter-spacing:-1px;margin:0}
+.landing-nav .landing-brand{gap:3px;color:#111;background:#fff;font-weight:400;letter-spacing:-1px;line-height:1;white-space:nowrap}
+.landing-nav .landing-brand>img{display:block;width:18px;height:28px;flex:0 0 18px;object-fit:contain}
+.landing-nav .landing-brand>.landing-wordmark{font-family:Geist Pixel,var(--font-mono);font-size:23px;font-weight:400;letter-spacing:-.8px;margin:0}
 .landing-domain{color:#737373}
+
+.landing-frame::before,.landing-frame::after{content:"";position:absolute;inset-block:0;width:12px;background:#fff url('/landing/goroutine-wave.svg') repeat-y center top;border-inline:1px solid #e5e5e5;pointer-events:none}
+.landing-frame::before{right:100%}.landing-frame::after{left:100%}
+.landing-nav nav>a{font-family:Geist Pixel,var(--font-mono);font-size:13px;font-weight:400;letter-spacing:-.2px}
+@media(max-width:600px){.landing-page{padding-inline:18px}.landing-nav{gap:12px}.landing-nav .landing-brand>.landing-wordmark{font-size:21px}.landing-nav nav>.landing-button{font-size:12px}}
