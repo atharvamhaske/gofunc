@@ -1,9 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { parseGIF, decompressFrames } from 'gifuct-js';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export function GopherDither() {
+  const [sound, setSound] = useState(false);
+  const [soundError, setSoundError] = useState('');
+  const audio = useRef<AudioContext | null>(null);
+  const lastChirp = useRef(0);
+  const highlighted = useRef(false);
+  const repaint = useRef(() => {});
+  useEffect(() => () => { void audio.current?.close(); audio.current = null; }, []);
+  async function chirp(enabled = sound) {
+    if (!enabled || document.hidden || Date.now() - lastChirp.current < 600) return;
+    lastChirp.current = Date.now();
+    try {
+      const context = audio.current ?? new AudioContext();
+      audio.current = context;
+      await context.resume();
+      if (context.state !== 'running') return;
+      const start = context.currentTime;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(620, start);
+      oscillator.frequency.exponentialRampToValueAtTime(1100, start + .08);
+      oscillator.frequency.exponentialRampToValueAtTime(740, start + .19);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(.045, start + .015);
+      gain.gain.exponentialRampToValueAtTime(.001, start + .22);
+      oscillator.connect(gain); gain.connect(context.destination);
+      oscillator.start(start); oscillator.stop(start + .24);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); if (context.state !== 'closed') void context.suspend(); };
+      setSoundError('');
+    } catch { setSound(false); setSoundError('Audio unavailable in this browser.'); }
+  }
+  function highlight(active: boolean) { highlighted.current = active; repaint.current(); }
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -58,26 +90,33 @@ export function GopherDither() {
           const pixels = patchContext.createImageData(patch.width, patch.height);
           pixels.data.set(frame.patch); patchContext.putImageData(pixels, 0, 0);
           ctx.drawImage(patch, frame.dims.left, frame.dims.top);
+          paint();
+          index = (index + 1) % frames.length;
+          if (playing.current && visible && !document.hidden) timer = setTimeout(draw, Math.max(100, frame.delay * 3));
+        }
+        function paint() {
           const output = ctx.getImageData(0, 0, composite.width, composite.height);
           for (let y = 0; y < output.height; y++) for (let x = 0; x < output.width; x++) {
             const offset = (y * output.width + x) * 4;
             const alpha = output.data[offset + 3] / 255;
             const luminance = (output.data[offset] * .2126 + output.data[offset + 1] * .7152 + output.data[offset + 2] * .0722) * alpha + 255 * (1 - alpha);
             const ink = luminance / 255 < (bayer[(y % 4) * 4 + x % 4] + .5) / 16;
-            output.data[offset] = output.data[offset + 1] = output.data[offset + 2] = ink ? 35 : 250;
+            const blue = highlighted.current && luminance > 65;
+            output.data[offset] = ink ? (blue ? 0 : 35) : 250;
+            output.data[offset + 1] = ink ? (blue ? 145 : 35) : 250;
+            output.data[offset + 2] = ink ? (blue ? 190 : 35) : 250;
             output.data[offset + 3] = 255;
           }
           context!.putImageData(output, 0, 0);
-          index = (index + 1) % frames.length;
-          if (playing.current && visible && !document.hidden) timer = setTimeout(draw, Math.max(100, frame.delay * 3));
         }
+        repaint.current = paint;
         resume = () => { if (playing.current && visible && !document.hidden) draw(); };
         updatePlayback.current = () => { stop(); resume(); };
         draw();
       } catch (error) { if (!abort.signal.aborted) setFailed(true); }
     }
     void load();
-    return () => { abort.abort(); stop(); updatePlayback.current = () => {}; observer.disconnect(); document.removeEventListener('visibilitychange', visibility); };
+    return () => { abort.abort(); stop(); repaint.current = () => {}; updatePlayback.current = () => {}; observer.disconnect(); document.removeEventListener('visibilitychange', visibility); };
   }, []);
-  return <><div className="gopher-stage">{failed ? <p>Gopher illustration unavailable.</p> : <canvas ref={canvas} aria-label="Dancing Go gopher, rendered in monochrome dithering" role="img"/>}</div><div className="gopher-caption"><span>Goroutines have moves.</span><button type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play gopher animation' : 'Pause gopher animation'}>{paused || reduced ? <Play size={14}/> : <Pause size={14}/>} {reduced ? 'Still mode' : paused ? 'Play' : 'Pause'}</button></div></>;
+  return <><button type="button" className="gopher-stage" aria-label="Say hello to the gopher" disabled={failed} onPointerEnter={event => { if (event.pointerType === 'mouse') { highlight(true); void chirp(); } }} onPointerLeave={() => highlight(false)} onFocus={() => highlight(true)} onBlur={() => highlight(false)} onClick={() => { highlight(true); void chirp(); }}>{failed ? <span>Gopher illustration unavailable.</span> : <canvas ref={canvas} aria-label="Dancing Go gopher in dithering, blue on hover" role="img"/>}</button><div className="gopher-caption"><span>Goroutines have moves.</span><div className="gopher-controls"><button type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play gopher animation' : 'Pause gopher animation'}>{paused || reduced ? <Play size={14}/> : <Pause size={14}/>} {reduced ? 'Still mode' : paused ? 'Play' : 'Pause'}</button><button type="button" aria-pressed={sound} aria-label={sound ? 'Mute gopher sound' : 'Enable gopher sound'} onClick={() => { setSound(!sound); if (!sound) void chirp(true); else void audio.current?.suspend(); }}>{sound ? <Volume2 size={14}/> : <VolumeX size={14}/>} Sound {sound ? 'on' : 'off'}</button></div></div>{soundError && <p className="gopher-audio-error" role="status">{soundError}</p>}</>;
 }

@@ -2,7 +2,7 @@
 
 // Adapted from Cult UI's HeroDithering. License: /landing/CULT-LICENSE.txt.
 import { createContext, useContext, type ReactNode } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Terminal } from 'lucide-react';
 
 type HeroProps = { title: string; subtitle: string; description: string; children: ReactNode };
 const HeroContext = createContext<Omit<HeroProps, 'children'> | null>(null);
@@ -28,7 +28,7 @@ export function HeroDitheringDescription() {
   return <p className="hero-description" data-slot="hero-dithering-description">{useHero().description}</p>;
 }
 export function HeroDitheringActions() {
-  return <div className="landing-actions" data-slot="hero-dithering-actions"><a className="landing-button primary" href="#lab">Open laboratory <ArrowUpRight size={17}/></a><a className="landing-button" href="#local">Run locally <span aria-hidden="true">↓</span></a></div>;
+  return <div className="landing-actions" data-slot="hero-dithering-actions"><a className="landing-button primary" href="#lab"><span>Open laboratory</span><ArrowRight size={17} aria-hidden="true"/></a><a className="landing-button secondary" href="#local"><Terminal size={16} aria-hidden="true"/><span>Run locally</span></a></div>;
 }
 export function HeroDitheringBadges() {
   return <div className="hero-badges" data-slot="hero-dithering-badges"><span>Go runtime</span><span>Local execution</span><span>Open source</span></div>;
