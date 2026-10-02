@@ -41,7 +41,7 @@ const editorTheme = EditorView.theme({ '&':{fontSize:'13px',backgroundColor:'#ff
 
 export default function App(){
   const [expandedCategories,setExpandedCategories]=useState<string[]>([]);
-  const [catalog,setCatalog]=useState<Lab[]>([]),[query,setQuery]=useState(''),[lab,setLab]=useState<Lab>(),[variant,setVariant]=useState('minimal');
+  const [catalog,setCatalog]=useState<Lab[]>([]),[lab,setLab]=useState<Lab>(),[variant,setVariant]=useState('minimal');
   const [source,setSource]=useState(starter),[mode,setMode]=useState<string>('trace');
   const { view: slug = '' } = useParams();
   const navigate = useNavigate();
@@ -128,10 +128,9 @@ export default function App(){
       <button className="nav-item" onClick={()=>{importTarget.current='main';file.current?.click()}}><Upload size={16}/>Import artifact<span className="key-hint">↥</span></button>
       <Link className={`nav-item challenge-nav ${view==='Challenges'?'active':''}`} to={viewURL('Challenges')}><BookOpen size={16}/>Challenges</Link><div className="sidebar-divider"/>
       <div className="section-label">CONCURRENCY PATTERNS <span>{catalog.length}</span></div>
-      <div className="search-box"><Search size={14}/><input aria-label="Search patterns" placeholder="Find a pattern…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
       <div className="catalog-scroll">{categories.map((category,index)=>{
-        const items=catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase()));
-        const expanded=expandedCategories.includes(category)||query.trim().length>0;
+        const items=catalog.filter(l=>l.category===category);
+        const expanded=expandedCategories.includes(category);
         if(!items.length)return null;
         return <div className="pattern-category" key={category}>
           <button className={`category-toggle${expanded?' expanded':''}`} aria-expanded={expanded} aria-controls={`pattern-category-${index}`} onClick={()=>setExpandedCategories(current=>current.includes(category)?current.filter(value=>value!==category):[...current,category])}>
