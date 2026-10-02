@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { createContext, useContext, type ReactNode } from 'react';
 import { ArrowRight, Terminal } from 'lucide-react';
 
-type HeroProps = { title: string; subtitle: string; description: string; children: ReactNode };
+type HeroProps = { title: ReactNode; subtitle: ReactNode; description: string; children: ReactNode };
 const HeroContext = createContext<Omit<HeroProps, 'children'> | null>(null);
 function useHero() {
   const value = useContext(HeroContext);
