@@ -1,5 +1,5 @@
 import { Accordion } from '@base-ui/react/accordion';
-import { Plus } from 'lucide-react';
+import { IconPlusOutline18 as Plus } from 'nucleo-ui-essential-outline-18';
 
 const questions = [
   {'question': 'Does my code run in the browser?', 'answer': 'Go programs run through the local Go runner. The browser can parse imported trace artifacts with WebAssembly. It does not compile and execute your Go programs.'},

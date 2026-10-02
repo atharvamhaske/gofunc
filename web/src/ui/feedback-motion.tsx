@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { IconCheckOutline18 as Check, IconFiles2Outline18 as Copy } from 'nucleo-ui-essential-outline-18';
 
 const easing = 'cubic-bezier(.23,1,.32,1)';
 export function animateFeedback(element: HTMLElement, frames: Keyframe[], duration: number) {

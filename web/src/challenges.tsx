@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { IconMagnifierOutline18 as Search } from 'nucleo-ui-essential-outline-18';
 import challenges from './challenges.json';
 
 export function Challenges({repo,setRepo,local,onPrepare}:{repo:string;setRepo:(value:string)=>void;local:boolean;onPrepare:(path:string,trace:boolean)=>void}){

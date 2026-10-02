@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, VolumeX } from 'lucide-react';
+import { IconVolumeUpOutline18 as Volume2 } from 'nucleo-ui-essential-outline-18';
 import { parseGIF, decompressFrames } from 'gifuct-js';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
