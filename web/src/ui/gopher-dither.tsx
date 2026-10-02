@@ -52,6 +52,7 @@ export function GopherDither() {
   useEffect(() => {
     const target = canvas.current;
     if (!target) return;
+    const accent = getComputedStyle(target).getPropertyValue('--landing-accent-rgb').split(',').map(Number);
     const context = target.getContext('2d');
     if (!context) { setFailed(true); return; }
     const abort = new AbortController();
@@ -102,9 +103,9 @@ export function GopherDither() {
             const luminance = (output.data[offset] * .2126 + output.data[offset + 1] * .7152 + output.data[offset + 2] * .0722) * alpha + 255 * (1 - alpha);
             const ink = luminance / 255 < (bayer[(y % 4) * 4 + x % 4] + .5) / 16;
             const blue = highlighted.current && luminance > 65;
-            output.data[offset] = ink ? (blue ? 0 : 35) : 250;
-            output.data[offset + 1] = ink ? (blue ? 145 : 35) : 250;
-            output.data[offset + 2] = ink ? (blue ? 190 : 35) : 250;
+            output.data[offset] = ink ? (blue ? accent[0] : 35) : 250;
+            output.data[offset + 1] = ink ? (blue ? accent[1] : 35) : 250;
+            output.data[offset + 2] = ink ? (blue ? accent[2] : 35) : 250;
             output.data[offset + 3] = 255;
           }
           context!.putImageData(output, 0, 0);
