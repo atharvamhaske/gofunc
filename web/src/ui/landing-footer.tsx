@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Play } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { PauseIcon } from '@hugeicons/core-free-icons';
 import { decompressFrames, parseGIF, type ParsedFrame } from 'gifuct-js';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
@@ -117,6 +119,6 @@ export function LandingFooter() {
   return <footer id="footer" ref={footer} className="landing-footer" data-running={running}>
     <div className="footer-top"><div><p className="footer-invitation">Stay curious.<br/>See what runs underneath.</p><p className="footer-description">A small laboratory for big Go questions.</p></div><nav aria-label="Footer navigation"><div><span>Explore</span><Link to="/lab">Laboratory</Link><Link to="/lab/challenges">Challenges</Link><Link to="/lab/tools">Runtime tools</Link></div><div><span>Build</span><Link to="/local">Run locally</Link><a href={`${repository}/blob/main/docs/RUNBOOK.md`}>Runbook <ArrowUpRight size={13}/></a><a href={repository}>GitHub <ArrowUpRight size={13}/></a></div></nav></div>
     <div ref={wordmark} className="footer-wordmark" aria-label="gofunc.xyz"><span aria-hidden="true">{Array.from('gofunc.xyz').map((letter, index) => <span data-letter key={index} className={index >= 6 ? 'footer-domain' : undefined}>{letter}</span>)}</span><div ref={mascot} className="footer-mascot" aria-hidden="true"><canvas ref={canvas} width="12" height="14"/></div></div>
-    <div className="footer-bottom"><div className="footer-maker"><span>Made by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a></span><span className="footer-note">© {new Date().getFullYear()} Atharva Mhaske</span></div><a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a><button className="footer-motion" type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play footer gopher' : 'Pause footer gopher'}>{paused || reduced ? <Play size={14}/> : <Pause size={14}/>} <span className="gopher-control-label">{failed ? 'Animation unavailable' : reduced ? 'Still mode' : paused ? 'Play gopher' : 'Pause gopher'}</span></button></div>
+    <div className="footer-bottom"><div className="footer-maker"><span>Made by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a></span><span className="footer-note">© {new Date().getFullYear()} Atharva Mhaske</span></div><a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a><button className="footer-motion" type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play footer gopher' : 'Pause footer gopher'}>{paused || reduced ? <Play size={14}/> : <HugeiconsIcon icon={PauseIcon} size={14} strokeWidth={1.5} aria-hidden="true"/>} <span className="gopher-control-label">{failed ? 'Animation unavailable' : reduced ? 'Still mode' : paused ? 'Play gopher' : 'Pause gopher'}</span></button></div>
   </footer>;
 }
