@@ -55,21 +55,23 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
   .landing-nav{height:72px;padding-inline:20px}
   .landing-nav nav>a:first-child,.landing-nav nav>a:nth-child(2){display:none}
   .landing-hero{padding:24px 20px 36px}
-  .hero-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"visual" "content";gap:20px}
+  .hero-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"visual" "content";gap:16px}
   .hero-visual{width:176px;max-width:100%;padding:0;justify-self:center}
   .gopher-stage{max-width:112px;margin-inline:auto}
   .gopher-caption{margin-top:4px}
   .gopher-caption>span{display:none}
-  .gopher-controls{gap:12px;justify-content:center;width:100%}
-  .gopher-controls button{min-height:44px;padding:8px 4px}
+  .gopher-controls{gap:4px;justify-content:center;width:100%}
+  .gopher-controls button{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:8px}
+  .gopher-control-label{display:none}
+  .gopher-controls button svg{width:15px;height:15px}
   .hero-content{width:100%;max-width:440px;justify-self:center}
   .hero-badges{display:none}
   .hero-content>.landing-kicker{display:block;margin-bottom:12px}
-  .hero-content h1{font-size:clamp(38px,10.8vw,62px);line-height:1.08;letter-spacing:-1.5px;margin-bottom:18px;white-space:normal}
-  .hero-description{font-size:16px;line-height:1.65;margin-bottom:24px}
+  .hero-content h1{font-size:clamp(34px,10.8vw,60px);line-height:1.08;letter-spacing:-1.5px;margin-bottom:18px;white-space:normal}
+  .hero-description{font-size:15px;line-height:1.7;margin-bottom:22px;max-width:36ch}
   .landing-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-  .landing-actions .landing-button{width:100%;min-height:48px;padding:13px 16px;font-size:14px;gap:10px}
-  .landing-actions .secondary{background:transparent;box-shadow:none}
+  .landing-actions .landing-button{width:100%;min-height:44px;padding:10px 14px;font-size:13px;gap:8px}
+  .landing-actions .secondary{background:transparent;box-shadow:none;border-color:transparent;color:#666}
   .landing-section{padding:36px 20px}
   .landing-features{grid-template-columns:minmax(0,1fr);gap:20px}
   .landing-features article{padding-top:20px}
@@ -132,3 +134,23 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
 @media(max-width:760px){.faq-trigger{min-height:68px;font-size:16px;gap:16px;padding-block:18px}.landing-faq .faq-panel p{padding-right:20px;font-size:15px}.landing-faq h2{font-size:28px;line-height:1.2}}
 @media(prefers-reduced-motion:reduce){.faq-panel{transform:none!important;transition:opacity 100ms ease!important}.faq-trigger svg{transition:none}}
 html[data-motion-input="keyboard"] .faq-panel,html[data-motion-input="keyboard"] .faq-trigger svg{transition:none!important}
+
+@media(max-width:760px){
+  .landing-section{padding-block:40px}
+  .landing-section h2{font-size:27px;line-height:1.18;letter-spacing:-.8px;margin-bottom:16px}
+  .landing-section .landing-kicker{font-size:10px;margin-bottom:12px}
+  .section-heading>p:last-child{font-size:15px;line-height:1.7}
+  .landing-features{gap:24px;margin-top:28px}
+  .landing-features h3{font-size:18px;line-height:1.35;margin:12px 0 8px}
+  .landing-features p,.local-section>div>p:not(.landing-kicker){font-size:14px;line-height:1.75}
+  .landing-features a,.landing-text-link{font-size:13px}
+  .landing-faq h2{font-size:27px}
+  .faq-trigger{font-size:15px;min-height:64px;padding-block:16px}
+  .landing-faq .faq-panel p{font-size:14px;line-height:1.75}
+  .footer-invitation{font-size:22px;line-height:1.3}
+  .footer-motion{min-width:44px;width:44px;height:44px;padding:0;gap:0;flex-shrink:0}
+  .footer-bottom{align-items:center;justify-content:space-between}
+  .footer-bottom>a{font-size:11px}
+}
+@media(min-width:480px) and (max-width:760px){.landing-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(hover:hover) and (pointer:fine){.gopher-controls button:hover{background:#23232306}}
