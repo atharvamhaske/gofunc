@@ -1,11 +1,20 @@
 {
-  "buildCommand": "make web",
+  "buildCommand": "bun run scripts/build-vercel.ts",
   "outputDirectory": "dist",
   "installCommand": "bun install --frozen-lockfile",
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "no-referrer" }
-    ]}
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
   ]
 }
