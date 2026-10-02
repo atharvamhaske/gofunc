@@ -138,3 +138,12 @@ input::placeholder,textarea::placeholder{color:#737373;opacity:1}
 .pattern-list .pattern-link.selected{color:#171717;background:transparent;font-weight:600}
 @media(hover:hover) and (pointer:fine){.pattern-list .pattern-link:hover{color:#404040;background:transparent}}
 .pattern-list .pattern-link:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+
+.pattern-category{margin:4px 0}
+.category-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#2563eb;font-family:'Geist Variable',var(--font-sans);font-size:15px;font-weight:650;line-height:1.4;text-align:left}
+.category-count{color:#858585;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+.category-toggle.expanded{background:#f7f7f7;border-color:#ededed;box-shadow:0 1px 2px #17171705,0 3px 8px #17171706}
+.category-toggle:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.pattern-category .pattern-list{margin:4px 8px 10px}
+.pattern-category .pattern-link{font-family:'Geist Variable',var(--font-sans);font-size:13px;min-height:36px;padding-top:7px;padding-bottom:7px}
+@media(hover:hover) and (pointer:fine){.category-toggle:hover{background:#f7f7f7}}

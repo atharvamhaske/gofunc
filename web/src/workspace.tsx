@@ -1,3 +1,4 @@
+import '@fontsource-variable/geist';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { CopyFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
@@ -39,6 +40,7 @@ const viewURL = (view: View) => `/lab${viewPaths[view] ? '/'+viewPaths[view] : '
 const editorTheme = EditorView.theme({ '&':{fontSize:'13px',backgroundColor:'#fff'},'.cm-scroller':{fontFamily:'var(--font-mono)',lineHeight:'1.7'},'.cm-gutters':{backgroundColor:'#fff',color:'#737373',border:'none'},'.cm-activeLine':{backgroundColor:'#f5f5f5'},'.cm-activeLineGutter':{backgroundColor:'#f5f5f5'},'.cm-content':{padding:'14px 0'} });
 
 export default function App(){
+  const [expandedCategories,setExpandedCategories]=useState<string[]>([]);
   const [catalog,setCatalog]=useState<Lab[]>([]),[query,setQuery]=useState(''),[lab,setLab]=useState<Lab>(),[variant,setVariant]=useState('minimal');
   const [source,setSource]=useState(starter),[mode,setMode]=useState<string>('trace');
   const { view: slug = '' } = useParams();
@@ -127,7 +129,17 @@ export default function App(){
       <Link className={`nav-item challenge-nav ${view==='Challenges'?'active':''}`} to={viewURL('Challenges')}><BookOpen size={16}/>Challenges</Link><div className="sidebar-divider"/>
       <div className="section-label">CONCURRENCY PATTERNS <span>{catalog.length}</span></div>
       <div className="search-box"><Search size={14}/><input aria-label="Search patterns" placeholder="Find a pattern…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-      <div className="catalog-scroll">{categories.map(category=><div key={category}><div className="category-label">{category}</div><PatternList items={catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase()))} selected={lab?.id} onSelect={choose}/></div>)}</div>
+      <div className="catalog-scroll">{categories.map((category,index)=>{
+        const items=catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase()));
+        const expanded=expandedCategories.includes(category)||query.trim().length>0;
+        if(!items.length)return null;
+        return <div className="pattern-category" key={category}>
+          <button className={`category-toggle${expanded?' expanded':''}`} aria-expanded={expanded} aria-controls={`pattern-category-${index}`} onClick={()=>setExpandedCategories(current=>current.includes(category)?current.filter(value=>value!==category):[...current,category])}>
+            <span>{category}</span><span className="category-count">{items.length}</span>
+          </button>
+          {expanded&&<div id={`pattern-category-${index}`}><PatternList items={items} selected={lab?.id} onSelect={choose}/></div>}
+        </div>;
+      })}</div>
       <div className="sidebar-bottom"><span className={`status-dot ${local?'online':''}`}/><div>{local?'Local runtime connected':'Browser workspace'}<small>{paired?'Paired with your machine':local?'Your code runs on your machine':'Artifacts stay on this device'}</small></div><button title="Runner settings" className="icon-button" onClick={()=>setSettings(true)}><Settings2 size={16}/></button></div>
     </aside>
     <main className="main-shell">
