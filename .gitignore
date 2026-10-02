@@ -11,3 +11,5 @@ web/public/wasm_exec.js
 /server.trace
 
 .vercel/
+.vercel
+.env*
