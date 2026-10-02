@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from '@hugeicons/react';
-import { GithubIcon } from '@hugeicons/core-free-icons';
+import { Github01Icon } from '@hugeicons/core-free-icons';
 import { LandingFAQ } from './ui/landing-faq';
 import { CopyFeedback } from './ui/feedback-motion';
 import { LandingFooter } from './ui/landing-footer';
@@ -18,7 +18,7 @@ export function Landing() {
     catch { setCopy('Select and copy the commands below'); }
   }
   return <div className="landing-page"><div className="landing-frame">
-    <header className="landing-nav"><Link className="landing-brand" to="/" aria-label="gofunc.xyz home"><img src="/landing/stovepipe-hat.svg" width="28" height="28" alt=""/><span className="landing-wordmark">gofunc<span className="landing-domain">.xyz</span></span></Link><nav aria-label="Main navigation"><a className="nav-github" href={repository} aria-label="gofunc on GitHub" title="GitHub"><HugeiconsIcon icon={GithubIcon} size={21} aria-hidden="true"/></a><Link className="landing-button primary" to="/lab">Open lab <ArrowUpRight size={15}/></Link></nav></header>
+    <header className="landing-nav"><Link className="landing-brand" to="/" aria-label="gofunc.xyz home"><img src="/landing/stovepipe-hat.svg" width="28" height="28" alt=""/><span className="landing-wordmark">gofunc<span className="landing-domain">.xyz</span></span></Link><nav aria-label="Main navigation"><a className="nav-github" href={repository} aria-label="gofunc on GitHub" title="GitHub"><HugeiconsIcon icon={Github01Icon} size={22} fill="currentColor" strokeWidth={0} aria-hidden="true"/></a><Link className="landing-button primary" to="/lab">Open lab <ArrowUpRight size={15}/></Link></nav></header>
     <main>
       <HeroDitheringRoot title="Go concurrency." subtitle="Made visible." description="Follow the goroutines. Find the bottleneck. Understand what your code is really doing, with a hands-on laboratory for the Go runtime.">
         <HeroDitheringContainer><HeroDitheringVisual><GopherDither/></HeroDitheringVisual><HeroDitheringContent><p className="landing-kicker">A little curiosity. A lot of goroutines.</p><HeroDitheringHeading/><HeroDitheringDescription/><HeroDitheringActions/></HeroDitheringContent></HeroDitheringContainer>
