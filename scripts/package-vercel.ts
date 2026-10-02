@@ -18,6 +18,7 @@ await writeFile(resolve(output, 'config.json'), JSON.stringify({
   })),
     { handle: 'filesystem' },
     { src: '/lab(?:/[^/]+)?/?', dest: '/index.html' },
+    ...['/inside', '/local', '/footer'].map(src => ({ src, dest: '/index.html' })),
   ],
 }, null, 2) + '\n');
 console.log('Static deployment prepared in .vercel/output. No runner or credentials included.');

@@ -30,7 +30,7 @@ export function HeroDitheringDescription() {
   return <p className="hero-description" data-slot="hero-dithering-description">{useHero().description}</p>;
 }
 export function HeroDitheringActions() {
-  return <div className="landing-actions" data-slot="hero-dithering-actions"><Link className="landing-button primary" to="/lab"><span>Open laboratory</span><ArrowRight size={17} aria-hidden="true"/></Link><Link className="landing-button secondary" to="/#local"><Terminal size={16} aria-hidden="true"/><span>Run locally</span></Link></div>;
+  return <div className="landing-actions" data-slot="hero-dithering-actions"><Link className="landing-button primary" to="/lab"><span>Open laboratory</span><ArrowRight size={17} aria-hidden="true"/></Link><Link className="landing-button secondary" to="/local"><Terminal size={16} aria-hidden="true"/><span>Run locally</span></Link></div>;
 }
 export function HeroDitheringBadges() {
   return <div className="hero-badges" data-slot="hero-dithering-badges"><span>Go runtime</span><span>Local execution</span><span>Open source</span></div>;

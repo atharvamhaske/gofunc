@@ -25,6 +25,18 @@
     {
       "source": "/lab/:view",
       "destination": "/index.html"
+    },
+    {
+      "source": "/inside",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/local",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/footer",
+      "destination": "/index.html"
     }
   ]
 }

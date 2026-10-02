@@ -132,6 +132,10 @@ func TestBrowserRoutes(t *testing.T) {
 		app          bool
 	}{
 		{"GET", "/", 200, true},
+		{"GET", "/inside", 200, true},
+		{"GET", "/local", 200, true},
+		{"GET", "/footer", 200, true},
+		{"GET", "/inside/missing", 404, false},
 		{"GET", "/lab", 200, true},
 		{"GET", "/lab/", 200, true},
 		{"GET", "/lab/profiles", 200, true},

@@ -113,6 +113,9 @@ func Handler(cfg Config) (http.Handler, error) {
 		serveApp := func(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, filepath.Join(cfg.StaticDir, "index.html"))
 		}
+		for _, path := range []string{"/inside", "/local", "/footer"} {
+			mux.HandleFunc("GET "+path, serveApp)
+		}
 		mux.HandleFunc("GET /lab", serveApp)
 		mux.HandleFunc("GET /lab/{$}", serveApp)
 		mux.HandleFunc("GET /lab/{view}", serveApp)
