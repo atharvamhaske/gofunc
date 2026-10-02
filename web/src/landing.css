@@ -167,4 +167,4 @@ html[data-motion-input="keyboard"] .faq-panel,html[data-motion-input="keyboard"]
 .setup-codeblock [data-slot=code-block-viewport]{max-height:240px;overscroll-behavior:contain}
 .setup-codeblock [data-slot=code-block-copy]{min-width:36px;min-height:36px}
 
-.hero-content h1 .hero-highlight{color:inherit;background:linear-gradient(color-mix(in srgb,var(--landing-accent) 25%,white),color-mix(in srgb,var(--landing-accent) 25%,white)) left 72%/100% 72% no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero-content h1 .hero-highlight{color:inherit;background:linear-gradient(color-mix(in srgb,var(--landing-accent) 35%,white),color-mix(in srgb,var(--landing-accent) 35%,white)) left 72%/100% 72% no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
