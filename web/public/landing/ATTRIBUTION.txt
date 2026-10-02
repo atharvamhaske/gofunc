@@ -1,4 +1,4 @@
-Gopher animation by Egon Elbre, CC0. Based on the Go gopher by Renee French.
+Gopher dance and running animations by Egon Elbre, CC0. Based on the Go gopher by Renee French.
 https://github.com/egonelbre/gophers
 
 Hero composition adapted from Cult UI. See CULT-LICENSE.txt.
