@@ -127,3 +127,14 @@ input::placeholder,textarea::placeholder{color:#737373;opacity:1}
 .copy-feedback>span{grid-area:1/1;display:flex}
 .copy-button [role="status"]{min-width:70px;text-align:left}
 .terminal-heading button>span[aria-live]{min-width:100px;text-align:left}
+
+/* Hook rails follow the selected and hovered concurrency patterns. */
+.pattern-list{position:relative;margin:0 4px;color:#2563eb}
+.pattern-rail{position:absolute;inset:0;pointer-events:none;color:inherit}
+.pattern-rail.preview{color:#a3a3a3}
+.pattern-rail-stem{position:absolute;left:2px;width:1px;background:repeating-linear-gradient(to top,transparent 0 2px,currentColor 2px 4px)}
+.pattern-rail svg{position:absolute;left:2px}
+.pattern-list .pattern-link{position:relative;padding-left:22px;color:#737373;background:transparent;font-weight:400;border-radius:6px}
+.pattern-list .pattern-link.selected{color:#171717;background:transparent;font-weight:600}
+@media(hover:hover) and (pointer:fine){.pattern-list .pattern-link:hover{color:#404040;background:transparent}}
+.pattern-list .pattern-link:focus-visible{outline:2px solid currentColor;outline-offset:-2px}

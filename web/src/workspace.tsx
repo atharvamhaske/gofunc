@@ -1,5 +1,6 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { CopyFeedback, MotionPresence } from './ui/feedback-motion';
+import { PatternList } from './ui/pattern-list';
 import { Challenges } from './challenges';
 import { ToolEvidence, toolHelp, hostedModes } from './tooling';
 import { Flamegraph } from './flamegraph';
@@ -126,7 +127,7 @@ export default function App(){
       <Link className={`nav-item challenge-nav ${view==='Challenges'?'active':''}`} to={viewURL('Challenges')}><BookOpen size={16}/>Challenges</Link><div className="sidebar-divider"/>
       <div className="section-label">CONCURRENCY PATTERNS <span>{catalog.length}</span></div>
       <div className="search-box"><Search size={14}/><input aria-label="Search patterns" placeholder="Find a pattern…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-      <div className="catalog-scroll">{categories.map(category=><div key={category}><div className="category-label">{category}</div>{catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase())).map(l=><button key={l.id} className={`pattern-link ${lab?.id===l.id?'selected':''}`} onClick={()=>choose(l)}><span className="pattern-dot"/>{l.title}{lab?.id===l.id&&<ChevronRight size={12}/>}</button>)}</div>)}</div>
+      <div className="catalog-scroll">{categories.map(category=><div key={category}><div className="category-label">{category}</div><PatternList items={catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase()))} selected={lab?.id} onSelect={choose}/></div>)}</div>
       <div className="sidebar-bottom"><span className={`status-dot ${local?'online':''}`}/><div>{local?'Local runtime connected':'Browser workspace'}<small>{paired?'Paired with your machine':local?'Your code runs on your machine':'Artifacts stay on this device'}</small></div><button title="Runner settings" className="icon-button" onClick={()=>setSettings(true)}><Settings2 size={16}/></button></div>
     </aside>
     <main className="main-shell">
