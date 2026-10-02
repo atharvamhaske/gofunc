@@ -329,7 +329,7 @@ export function CodeBlock({
                 showFrame && 'rounded-2xl border border-(--cb-border) bg-(--cb-bg)',
                 className,
             )}
-            style={{ ...cssVars, ...style }}
+            style={{ ...cssVars, minWidth: 0, maxHeight: '320px', ...style }}
             {...props}
         >
             {showFrame && showHeader && (
@@ -352,7 +352,7 @@ export function CodeBlock({
                 aria-label={filename ?? `${safeLanguage} code`}
                 tabIndex={0}
                 className={cn(
-                    'max-h-72 min-h-0 flex-1 overflow-auto outline-none selection:bg-(--cb-selection) focus-visible:ring-2 focus-visible:ring-(--cb-accent)/40 [scrollbar-width:thin] [scrollbar-color:var(--cb-border)_transparent]',
+                    'max-h-72 min-h-0 flex-1 overflow-auto overscroll-contain outline-none selection:bg-(--cb-selection) focus-visible:ring-2 focus-visible:ring-(--cb-accent)/40 [scrollbar-width:thin] [scrollbar-color:var(--cb-border)_transparent]',
                     showFrame && 'py-3',
                 )}
             >

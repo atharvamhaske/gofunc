@@ -149,3 +149,10 @@ input::placeholder,textarea::placeholder{color:#737373;opacity:1}
 @media(hover:hover) and (pointer:fine){.category-toggle{transition:background-color 120ms ease-out,border-color 120ms ease-out,box-shadow 120ms ease-out}.category-toggle:hover{background:#fafafa;border-color:#e9e9e9;box-shadow:0 1px 2px #17171704}}
 .category-toggle:focus-visible{transition:none}
 @media(pointer:coarse){.category-toggle{min-height:44px}}
+
+.source-pane{min-height:0;overflow:hidden}
+.source-pane>.cm-theme{flex:0 0 auto;height:clamp(300px,60vh,640px);min-height:0;overflow:hidden}
+.source-pane .cm-editor{height:100%}
+.source-pane .cm-scroller{overflow:auto;overscroll-behavior:contain}
+@media(max-width:850px){.source-pane>.cm-theme{height:300px}}
+@media(max-width:600px){.source-pane>.cm-theme{height:280px}}
