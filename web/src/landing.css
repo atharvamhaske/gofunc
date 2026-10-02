@@ -32,3 +32,8 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
 .footer-maker{display:flex;flex-direction:column;gap:5px}.footer-maker a{color:#232323;font-weight:500;text-underline-offset:3px}.footer-maker .footer-note{font-size:11px}
 @media(hover:hover) and (pointer:fine){.landing-actions .primary:hover{background:#353535}.landing-actions .primary:hover svg{transform:translateX(3px)}.landing-actions .secondary:hover{background:#f7f7f7;border-color:#c9c9c9}.footer-maker a:hover{text-decoration:underline}}
 @media(prefers-reduced-motion:reduce){.landing-actions .landing-button,.landing-actions .primary svg{transition:none;transform:none!important}}
+
+.landing-nav .landing-brand{gap:8px;color:#111;background:#fff;font-weight:400;letter-spacing:-1px;line-height:1;white-space:nowrap}
+.landing-nav .landing-brand>img{display:block;width:28px;height:28px;flex:0 0 28px;object-fit:contain}
+.landing-nav .landing-brand>.landing-wordmark{font-family:"Bodoni MT",Didot,"Times New Roman",serif;font-size:26px;font-weight:400;letter-spacing:-1px;margin:0}
+.landing-domain{color:#737373}

@@ -12,7 +12,7 @@ export function Landing() {
     catch { setCopy('Select and copy the commands below'); }
   }
   return <div className="landing-page"><div className="landing-frame">
-    <header className="landing-nav"><a className="landing-brand" href="#" aria-label="gofunc home"><span aria-hidden="true">[g]</span> gofunc</a><nav aria-label="Main navigation"><a href="#inside">What’s inside</a><a href={repository}>GitHub <ArrowUpRight size={14}/></a><a className="landing-button" href="#lab">Open lab <ArrowUpRight size={15}/></a></nav></header>
+    <header className="landing-nav"><a className="landing-brand" href="#" aria-label="gofunc.xyz home"><img src="/landing/stovepipe-hat.svg" width="28" height="28" alt=""/><span className="landing-wordmark">gofunc<span className="landing-domain">.xyz</span></span></a><nav aria-label="Main navigation"><a href="#inside">What’s inside</a><a href={repository}>GitHub <ArrowUpRight size={14}/></a><a className="landing-button" href="#lab">Open lab <ArrowUpRight size={15}/></a></nav></header>
     <main>
       <HeroDitheringRoot title="Go concurrency." subtitle="Made visible." description="Follow the goroutines. Find the bottleneck. Understand what your code is really doing, with a hands-on laboratory for the Go runtime.">
         <HeroDitheringContainer><HeroDitheringContent><p className="landing-kicker">A little curiosity. A lot of goroutines.</p><HeroDitheringHeading/><HeroDitheringDescription/><HeroDitheringActions/><HeroDitheringBadges/></HeroDitheringContent><HeroDitheringVisual><GopherDither/></HeroDitheringVisual></HeroDitheringContainer>
