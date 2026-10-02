@@ -1,0 +1,7 @@
+Gopher animation by Egon Elbre, CC0. Based on the Go gopher by Renee French.
+https://github.com/egonelbre/gophers
+
+Hero composition adapted from Cult UI. See CULT-LICENSE.txt.
+https://www.cult-ui.com/docs/components/hero-dithering
+
+Geist Pixel Circle by Vercel. See /fonts/Geist-OFL.txt.

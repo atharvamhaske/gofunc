@@ -17,6 +17,7 @@
     "@opentui/core": "0.5.12",
     "@opentui/react": "0.5.12",
     "@uiw/react-codemirror": "4.25.12",
+    "gifuct-js": "2.1.2",
     "lucide-react": "1.48.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
