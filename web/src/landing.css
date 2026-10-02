@@ -29,7 +29,8 @@
 .landing-actions .primary svg{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
 .landing-actions .landing-button:focus-visible{outline:2px solid #232323;outline-offset:4px;transform:none;transition:none}
 button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
-.gopher-controls{display:flex;align-items:center;gap:10px}.gopher-caption{flex-wrap:wrap;gap:2px 12px}.gopher-controls button{min-height:44px}
+.gopher-controls{display:flex;align-items:center;gap:4px}.gopher-caption{flex-wrap:wrap;gap:2px 12px}.gopher-controls button{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:8px}
+.gopher-control-label{display:none}
 .gopher-audio-error{font-size:12px;color:#666;text-align:center}
 .footer-maker{display:flex;flex-direction:column;gap:5px}.footer-maker a{color:#232323;font-weight:500;text-underline-offset:3px}.footer-maker .footer-note{font-size:11px}
 @media(hover:hover) and (pointer:fine){.landing-actions .primary:hover{background:color-mix(in srgb,var(--landing-accent) 88%,var(--landing-ink))}.landing-actions .primary:hover svg{transform:translateX(3px)}.landing-actions .secondary:hover{background:#eaeaea;border-color:transparent}.footer-maker a:hover{text-decoration:underline}}
@@ -60,10 +61,8 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
   .hero-visual{width:176px;max-width:100%;padding:0;justify-self:center}
   .gopher-stage{max-width:112px;margin-inline:auto}
   .gopher-caption{margin-top:4px}
-  .gopher-caption>span{display:none}
   .gopher-controls{gap:4px;justify-content:center;width:100%}
   .gopher-controls button{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:8px}
-  .gopher-control-label{display:none}
   .gopher-controls button svg{width:15px;height:15px}
   .hero-content{width:100%;max-width:440px;justify-self:center}
   .hero-badges{display:none}
@@ -106,7 +105,7 @@ button.gopher-stage{width:100%;padding:0;cursor:pointer;transition:none}
 .footer-wordmark .footer-domain{color:var(--landing-accent)}
 .footer-wordmark [data-letter]{display:inline-block}
 .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid #23232314;padding-top:24px;color:#6b6b6b}
-.footer-motion{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:122px;background:var(--landing-paper);color:#525252;border:1px solid #2323231a;border-radius:9px;font:inherit;padding:10px 12px;box-shadow:0 1px 2px #17213a08,0 3px 8px #17213a04;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease}
+.footer-motion{display:inline-flex;align-items:center;justify-content:center;gap:0;min-height:44px;min-width:44px;width:44px;height:44px;flex-shrink:0;background:var(--landing-paper);color:#525252;border:1px solid #2323231a;border-radius:9px;font:inherit;padding:0;box-shadow:0 1px 2px #17213a08,0 3px 8px #17213a04;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease}
 .footer-motion svg{opacity:.7}
 .footer-motion:disabled{opacity:1;color:#737373;background:#fafafa;box-shadow:none}
 .footer-motion:active:not(:disabled){transform:scale(.97)}
