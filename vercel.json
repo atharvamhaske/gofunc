@@ -16,5 +16,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/lab",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/lab/:view",
+      "destination": "/index.html"
+    }
   ]
 }

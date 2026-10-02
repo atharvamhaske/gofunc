@@ -1,3 +1,4 @@
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { ToolEvidence, toolHelp, hostedModes } from './tooling';
 import { Flamegraph } from './flamegraph';
@@ -30,11 +31,17 @@ func main() {
 `;
 const views = ['Timeline','G-M-P','Memory & GC','Profiles','Compiler','Learn','Compare','Interview','Repository','Distributed','Challenges','Tools'] as const;
 type View = typeof views[number];
+const viewPaths: Record<View, string> = { Timeline: '', 'G-M-P': 'scheduler', 'Memory & GC': 'memory', Profiles: 'profiles', Compiler: 'compiler', Learn: 'learn', Compare: 'compare', Interview: 'interview', Repository: 'repository', Distributed: 'distributed', Challenges: 'challenges', Tools: 'tools' };
+const viewURL = (view: View) => `/lab${viewPaths[view] ? '/'+viewPaths[view] : ''}`;
 const editorTheme = EditorView.theme({ '&':{fontSize:'13px',backgroundColor:'#fff'},'.cm-scroller':{fontFamily:'var(--font-mono)',lineHeight:'1.7'},'.cm-gutters':{backgroundColor:'#fff',color:'#737373',border:'none'},'.cm-activeLine':{backgroundColor:'#f5f5f5'},'.cm-activeLineGutter':{backgroundColor:'#f5f5f5'},'.cm-content':{padding:'14px 0'} });
 
 export default function App(){
   const [catalog,setCatalog]=useState<Lab[]>([]),[query,setQuery]=useState(''),[lab,setLab]=useState<Lab>(),[variant,setVariant]=useState('minimal');
-  const [source,setSource]=useState(starter),[mode,setMode]=useState<string>('trace'),[view,setView]=useState<View>('Timeline');
+  const [source,setSource]=useState(starter),[mode,setMode]=useState<string>('trace');
+  const { view: slug = '' } = useParams();
+  const navigate = useNavigate();
+  const view = views.find(item => viewPaths[item] === slug) ?? 'Timeline';
+  const setView = (next: View) => navigate(viewURL(next));
   const [report,setReport]=useState<Report>(),[previous,setPrevious]=useState<Report>(),[event,setEvent]=useState<Event>(),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [sameOriginLocal,setLocal]=useState(false),[settings,setSettings]=useState(false),[endpoint,setEndpoint]=useState(''),[token,setToken]=useState('');
   const [paired,setPaired]=useState<{url:string;token:string}>(),[runnerKind,setRunnerKind]=useState('local'),[connecting,setConnecting]=useState(false);
@@ -107,13 +114,14 @@ export default function App(){
   const metricEvents=trace?.events.filter(e=>e.kind==='Metric')??[];
   const annotations=distributed.flatMap((p,index)=>(p.report.trace?.events??[]).filter(e=>e.category==='request').map(e=>({process:p.name,index,event:e})));
 
+  if (!Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace/>;
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="#"><span className="wordmark">gofunc</span><span className="brand-caption">Runtime laboratory</span></a>
+      <Link className="brand" to="/"><span className="wordmark">gofunc</span><span className="brand-caption">Runtime laboratory</span></Link>
       <select className="mobile-catalog" aria-label="Choose a lab" value={lab?.id??""} onChange={e=>{const item=catalog.find(l=>l.id===e.target.value);if(item)choose(item);else{clearCapture();setLab(undefined);setSource(starter);setView('Timeline')}}}><option value="">Scratch experiment</option>{catalog.map(l=><option key={l.id} value={l.id}>{l.title}</option>)}</select><div className="workspace-label">YOUR WORKSPACE</div>
       <button className={`nav-item ${!lab&&view!=='Challenges'?'active':''}`} onClick={()=>{clearCapture();setLab(undefined);setSource(starter);setView('Timeline')}}><FlaskConical size={16}/>Scratch experiment<ChevronRight size={14}/></button>
       <button className="nav-item" onClick={()=>{importTarget.current='main';file.current?.click()}}><Upload size={16}/>Import artifact<span className="key-hint">↥</span></button>
-      <button className={`nav-item challenge-nav ${view==='Challenges'?'active':''}`} onClick={()=>setView('Challenges')}><BookOpen size={16}/>Challenges</button><div className="sidebar-divider"/>
+      <Link className={`nav-item challenge-nav ${view==='Challenges'?'active':''}`} to={viewURL('Challenges')}><BookOpen size={16}/>Challenges</Link><div className="sidebar-divider"/>
       <div className="section-label">CONCURRENCY PATTERNS <span>{catalog.length}</span></div>
       <div className="search-box"><Search size={14}/><input aria-label="Search patterns" placeholder="Find a pattern…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
       <div className="catalog-scroll">{categories.map(category=><div key={category}><div className="category-label">{category}</div>{catalog.filter(l=>l.category===category&&`${l.title} ${l.description}`.toLowerCase().includes(query.toLowerCase())).map(l=><button key={l.id} className={`pattern-link ${lab?.id===l.id?'selected':''}`} onClick={()=>choose(l)}><span className="pattern-dot"/>{l.title}{lab?.id===l.id&&<ChevronRight size={12}/>}</button>)}</div>)}</div>
@@ -133,7 +141,7 @@ export default function App(){
           <div className="prediction"><span><CircleHelp size={14}/>Before you run</span><textarea aria-label="Prediction" placeholder={lab?.question??'Which goroutine do you expect to block first?'} value={prediction} onChange={e=>setPrediction(e.target.value)}/></div>
         </div>
         <div className="observation-pane">
-          <div className="view-tabs">{views.map(v=><button className={view===v?'active':''} key={v} onClick={()=>setView(v)}>{v}</button>)}</div>
+          <div className="view-tabs">{views.map(v=><Link className={view===v?'active':''} aria-current={view===v?'page':undefined} key={v} to={viewURL(v)}>{v}</Link>)}</div>
           <div className="view-content">
           {view==='Challenges'&&<Challenges repo={repo} setRepo={setRepo} local={local} onPrepare={(path,trace)=>{setCommand(JSON.stringify(['go','test',...(trace?[]:['-race']),'./'+path]));setEntry('.');setMode(trace?'trace':'run');setView('Repository')}}/>}
           {view==='Timeline'&&<>{trace?<><div className="trace-toolbar"><span className="live-label"><span/>CAPTURED EXECUTION</span><input aria-label="Filter goroutines" placeholder="Filter goroutines…" value={filter} onChange={e=>setFilter(e.target.value)}/><label className="checkbox"><input type="checkbox" checked={runtimeRows} onChange={e=>setRuntimeRows(e.target.checked)}/>runtime</label></div><div className="timeline-ruler"><span>GOROUTINE</span>{[0,.25,.5,.75,1].map(n=><small key={n}>{ns(trace.duration*n)}</small>)}</div><div className="timeline-scroll">{visible.map(g=><div className="timeline-row" key={g.id}><div className="row-name" title={g.name}><strong>G{g.id}</strong><small>{g.name.replace('main.','')}</small></div><div className="timeline-track">{g.segments.filter(s=>s.start<=trace.duration*progress/100&&s.state!=='NotExist').map((s,i)=><button key={i} className={`segment ${event?.id===s.event?'chosen':''}`} style={{left:`${s.start/Math.max(1,trace.duration)*100}%`,width:`${Math.max(.25,(Math.min(s.end,trace.duration*progress/100)-s.start)/Math.max(1,trace.duration)*100)}%`,background:stateColor(s.state)}} title={`G${g.id}: ${s.state} · ${ns(s.end-s.start)}${s.open?' · capture boundary':''}`} onClick={()=>selectEvent(trace.events[s.event])}/>)}</div></div>)}</div><div className="timeline-footer"><div className="legend">{['Running','Runnable','Waiting','Syscall'].map(s=><span key={s}><i style={{background:stateColor(s)}}/>{s}</span>)}</div><button className="icon-button" title="Play captured timeline" onClick={()=>{if(progress>=100)setProgress(0);setPlaying(!playing)}}><Play size={14}/></button><input aria-label="Playback position" type="range" min="0" max="100" value={progress} onChange={e=>setProgress(+e.target.value)}/></div><div className="stats-strip"><Metric label="GOROUTINES" value={String(trace.goroutines.length)}/><Metric label="TRACE DURATION" value={ns(trace.duration)}/><Metric label="EVENTS" value={trace.events.length.toLocaleString()}/><Metric label="WAITING · SUM" value={ns(waitingTime(trace))}/></div>{trace.incomplete&&<div className="notice error">Partial capture. Missing intervals cannot be reconstructed reliably.</div>}</>:<Empty icon={<Activity size={30}/>} title="No execution captured" text="Run your code to capture its real execution. The timeline will show when each goroutine runs, waits, and wakes." action={<button className="button" onClick={()=>void run()}><Play size={14}/>Capture your first trace</button>}/>}</>}

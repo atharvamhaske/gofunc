@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -109,6 +110,12 @@ func Handler(cfg Config) (http.Handler, error) {
 		writeJSON(w, 200, report)
 	})
 	if cfg.StaticDir != "" {
+		serveApp := func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, filepath.Join(cfg.StaticDir, "index.html"))
+		}
+		mux.HandleFunc("GET /lab", serveApp)
+		mux.HandleFunc("GET /lab/{$}", serveApp)
+		mux.HandleFunc("GET /lab/{view}", serveApp)
 		mux.Handle("/", http.FileServer(http.Dir(cfg.StaticDir)))
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

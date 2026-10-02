@@ -11,10 +11,13 @@ await mkdir(output, { recursive: true });
 await cp(resolve(root, 'dist'), resolve(output, 'static'), { recursive: true });
 await writeFile(resolve(output, 'config.json'), JSON.stringify({
   version: 3,
-  routes: config.headers.map((rule: {source: string; headers: {key: string; value: string}[]}) => ({
+  routes: [...config.headers.map((rule: {source: string; headers: {key: string; value: string}[]}) => ({
     src: rule.source,
     headers: Object.fromEntries(rule.headers.map(header => [header.key, header.value])),
     continue: true,
   })),
+    { handle: 'filesystem' },
+    { src: '/lab(?:/[^/]+)?/?', dest: '/index.html' },
+  ],
 }, null, 2) + '\n');
 console.log('Static deployment prepared in .vercel/output. No runner or credentials included.');

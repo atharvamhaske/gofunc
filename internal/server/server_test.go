@@ -2,6 +2,8 @@ package server
 
 import (
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -110,6 +112,43 @@ func TestLocalPairingBoundary(t *testing.T) {
 			}
 			if tc.origin != origin && w.Header().Get("Access-Control-Allow-Origin") != "" {
 				t.Fatal("foreign origin received CORS permission")
+			}
+		})
+	}
+}
+
+func TestBrowserRoutes(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<html>gofunc</html>"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	h, err := Handler(Config{StaticDir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		method, path string
+		status       int
+		app          bool
+	}{
+		{"GET", "/", 200, true},
+		{"GET", "/lab", 200, true},
+		{"GET", "/lab/", 200, true},
+		{"GET", "/lab/profiles", 200, true},
+		{"HEAD", "/lab/challenges", 200, false},
+		{"GET", "/api/health", 200, false},
+		{"GET", "/api/missing", 404, false},
+		{"GET", "/assets/missing.js", 404, false},
+		{"GET", "/trace.wasm", 404, false},
+	} {
+		t.Run(tc.method+tc.path, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest(tc.method, "http://127.0.0.1"+tc.path, nil))
+			if w.Code != tc.status {
+				t.Fatalf("status=%d, want %d", w.Code, tc.status)
+			}
+			if strings.Contains(w.Body.String(), "<html>") != tc.app {
+				t.Fatalf("unexpected app fallback: %s", w.Body.String())
 			}
 		})
 	}
