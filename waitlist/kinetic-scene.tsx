@@ -45,9 +45,6 @@ export function KineticScene({ still }: { still: boolean }) {
     let visible = false;
     let animation = 0;
     let previous = 0;
-    let scroll = 0;
-    let scrollTarget = 0;
-    let touchY = 0;
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
     const pointer = { x: 0, y: 0, toX: 0, toY: 0, strength: 0, active: false };
 
@@ -60,18 +57,6 @@ export function KineticScene({ still }: { still: boolean }) {
       pointer.active = true;
     }
     function leave() { pointer.active = false; }
-    function wheel(event: WheelEvent) {
-      if (still || event.ctrlKey) return;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
-      scrollTarget += Math.max(-height, Math.min(height, delta)) / Math.max(1, height);
-    }
-    function touchStart(event: TouchEvent) { touchY = event.touches[0].clientY; }
-    function touchMove(event: TouchEvent) {
-      if (still || event.touches.length !== 1) return;
-      const nextY = event.touches[0].clientY;
-      scrollTarget += (touchY - nextY) / Math.max(1, height);
-      touchY = nextY;
-    }
 
     function draw() {
       if (!width || !height) return;
@@ -81,7 +66,6 @@ export function KineticScene({ still }: { still: boolean }) {
       ctx.font = `${cell * .75}px "JetBrains Mono Variable", monospace`;
       ctx.textAlign = 'left';
       ctx.fillStyle = paper || '#fff';
-      const phase = time.current * .24 + scroll * 1.4;
       const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
       const step = ctx.measureText(word).width + cell * .8;
@@ -90,27 +74,30 @@ export function KineticScene({ still }: { still: boolean }) {
         for (let column = 0, sx = -margin; sx < width + margin; column++, sx += step) {
           const nx = (sx - width * .5) / unit;
           const ny = (sy - height * .5) / unit;
-          const bendX = Math.sin(ny * 5 + phase) * .09 + Math.cos(nx * 3 + ny * 2 - phase * .7) * .04;
-          const bendY = Math.sin(nx * 4 - phase * .8) * .08 + Math.cos(ny * 4 + nx * 2 + phase * .5) * .035;
+          const bendX = Math.sin(ny * 5) * .09 + Math.cos(nx * 3 + ny * 2) * .04;
+          const bendY = Math.sin(nx * 4) * .08 + Math.cos(ny * 4 + nx * 2) * .035;
           const x = sx + bendX * unit;
           const y = sy + bendY * unit;
           const distance = Math.hypot(x - pointer.x, y - pointer.y);
           const influence = Math.max(0, 1 - distance / reach) ** 2 * pointer.strength;
-          const ripple = Math.sin(distance * .025 - phase * 2) * influence;
-          const u = nx + .32 * Math.sin(ny * 3 + phase * .4);
-          const v = ny + .28 * Math.cos(nx * 3 - phase * .3);
-          const field = Math.sin(u * 3.5 + phase * .5) + Math.cos(v * 4 - phase * .4) + .5 * Math.sin((u + v) * 4.5);
-          const density = .5 + .5 * Math.sin(field * 3.2 + phase * .6 + ripple);
+          const ripple = Math.sin(distance * .025 - time.current * .8) * influence;
+          const u = nx + .32 * Math.sin(ny * 3);
+          const v = ny + .28 * Math.cos(nx * 3);
+          const field = Math.sin(u * 3.5) + Math.cos(v * 4) + .5 * Math.sin((u + v) * 4.5);
+          const density = .5 + .5 * Math.sin(field * 3.2);
           const threshold = (dither[(row % 4) * 4 + column % 4] + .5) / 16;
           const coverage = Math.min(1, Math.max(0, (density - threshold) * 5 + .5));
           if (coverage < .02) continue;
           const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
           const edge = Math.min(1, Math.max(0, (center - .3) / .45));
           const clearance = .035 + .965 * edge * edge * (3 - 2 * edge);
-          ctx.globalAlpha = coverage * clearance * .85;
+          ctx.globalAlpha = coverage * clearance * (.75 + influence * .25);
           ctx.save();
-          ctx.translate(x + ripple * 10, y + ripple * 7);
-          ctx.rotate(Math.atan(.32 * Math.cos(nx * 4 - phase * .8) - .07 * Math.sin(ny * 4 + nx * 2 + phase * .5)));
+          ctx.translate(x + ripple * 6, y + ripple * 4);
+          ctx.shadowColor = ink;
+          ctx.shadowBlur = influence * 6;
+          ctx.shadowOffsetY = influence * 3;
+          ctx.rotate(Math.atan(.32 * Math.cos(nx * 4) - .07 * Math.sin(ny * 4 + nx * 2)));
           ctx.fillText(word, 0, 0);
           ctx.restore();
         }
@@ -135,11 +122,11 @@ export function KineticScene({ still }: { still: boolean }) {
       if (!previous || timestamp - previous >= 33) {
         const elapsed = previous ? Math.min(timestamp - previous, 100) / 1000 : .05;
         time.current += elapsed;
-        scroll += (scrollTarget - scroll) * (1 - Math.exp(-elapsed * 2));
         const smoothing = 1 - Math.exp(-elapsed * 12);
         pointer.x += (pointer.toX - pointer.x) * smoothing;
         pointer.y += (pointer.toY - pointer.y) * smoothing;
         pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * smoothing;
+        if (!pointer.active && pointer.strength < .001) pointer.strength = 0;
         previous = timestamp;
         draw();
       }
@@ -162,16 +149,13 @@ export function KineticScene({ still }: { still: boolean }) {
     });
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
     resize.observe(target); intersection.observe(target);
-    surface?.addEventListener('wheel', wheel, { passive: true });
-    surface?.addEventListener('touchstart', touchStart, { passive: true });
-    surface?.addEventListener('touchmove', touchMove, { passive: true });
     surface?.addEventListener('pointerenter', move);
     surface?.addEventListener('pointermove', move, { passive: true });
     surface?.addEventListener('pointerleave', leave);
     hover.addEventListener('change', leave);
     window.addEventListener('blur', leave);
     document.addEventListener('visibilitychange', visibility);
-    return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); surface?.removeEventListener('wheel', wheel); surface?.removeEventListener('touchstart', touchStart); surface?.removeEventListener('touchmove', touchMove); surface?.removeEventListener('pointerenter', move); surface?.removeEventListener('pointermove', move); surface?.removeEventListener('pointerleave', leave); hover.removeEventListener('change', leave); window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', visibility); };
+    return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); surface?.removeEventListener('pointerenter', move); surface?.removeEventListener('pointermove', move); surface?.removeEventListener('pointerleave', leave); hover.removeEventListener('change', leave); window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', visibility); };
   }, [frames, still]);
 
   return <>
