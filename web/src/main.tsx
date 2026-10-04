@@ -28,6 +28,6 @@ function Home() {
   return legacyPath ? <Navigate to={legacyPath} replace/> : <Landing/>;
 }
 function AppRoutes() {
-  return <><NavigationScroll/><Suspense fallback={<p role="status" style={{padding:32}}>Opening the laboratory…</p>}><Routes><Route path="/" element={<Home/>}/>{Object.keys(landingSections).map(path => <Route key={path} path={path} element={<Home/>}/>)}<Route path="/wt" element={<Waitlist endpoint={import.meta.env.VITE_WAITLIST_ENDPOINT}/>}/><Route path="/lab/:view?" element={<Workspace/>}/><Route path="*" element={<main style={{padding:32}}><h1>Page not found</h1><Link to="/">Return home</Link></main>}/></Routes></Suspense></>;
+  return <><NavigationScroll/><Suspense fallback={<p role="status" style={{padding:32}}>Opening the laboratory…</p>}><Routes><Route path="/" element={<Waitlist endpoint={import.meta.env.VITE_WAITLIST_ENDPOINT}/>}/>{Object.keys(landingSections).map(path => <Route key={path} path={path} element={<Home/>}/>)}<Route path="/wt" element={<Waitlist endpoint={import.meta.env.VITE_WAITLIST_ENDPOINT}/>}/><Route path="/lab/:view?" element={<Workspace/>}/><Route path="*" element={<main style={{padding:32}}><h1>Page not found</h1><Link to="/">Return home</Link></main>}/></Routes></Suspense></>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><AppRoutes/></BrowserRouter></React.StrictMode>);
