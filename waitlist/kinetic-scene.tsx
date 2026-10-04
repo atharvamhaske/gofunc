@@ -1,28 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { decompressFrames, parseGIF, type ParsedFrame } from 'gifuct-js';
 
-function noise(x: number, y: number): number {
-  const ix = Math.floor(x), iy = Math.floor(y);
-  const fx = x - ix, fy = y - iy;
-  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  const hash = (a: number, b: number) => {
-    const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-    return value - Math.floor(value);
-  };
-  const top = hash(ix, iy) * (1 - u) + hash(ix + 1, iy) * u;
-  const bottom = hash(ix, iy + 1) * (1 - u) + hash(ix + 1, iy + 1) * u;
-  return top * (1 - v) + bottom * v;
-}
+import wordFlow from './word-flow.png';
 
-function cloud(x: number, y: number): number {
-  let value = 0, amplitude = .65;
-  for (let octave = 0; octave < 4; octave++) {
-    value += noise(x, y) * amplitude;
-    x = x * 2.4 + 13.7; y = y * 2.4 + 9.2;
-    amplitude *= .35;
-  }
-  return value;
-}
+const flowWidth = 64, flowHeight = 88, flowColumns = 12, flowFrames = 94, flowFps = 12;
 
 export function KineticScene({ still }: { still: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -30,16 +11,33 @@ export function KineticScene({ still }: { still: boolean }) {
   const right = useRef<HTMLCanvasElement>(null);
   const time = useRef(0);
   const [frames, setFrames] = useState<ParsedFrame[]>([]);
+  const [flow, setFlow] = useState<ImageData | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
-    void fetch('/landing/gopher-run.gif', { signal: abort.signal }).then(async response => {
-      if (!response.ok) throw new Error('Gopher animation unavailable');
-      const decoded = decompressFrames(parseGIF(await response.arrayBuffer()), true);
+    async function load() {
+      const [gif, texture] = await Promise.all([
+        fetch('/landing/gopher-run.gif', { signal: abort.signal }),
+        fetch(wordFlow, { signal: abort.signal }),
+      ]);
+      if (!gif.ok || !texture.ok) throw new Error('Animation assets unavailable');
+      const decoded = decompressFrames(parseGIF(await gif.arrayBuffer()), true);
       if (!decoded.length) throw new Error('Gopher animation is empty');
-      if (!abort.signal.aborted) setFrames(decoded);
-    }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
+      const image = await createImageBitmap(await texture.blob());
+      try {
+        const buffer = document.createElement('canvas');
+        buffer.width = image.width; buffer.height = image.height;
+        const context = buffer.getContext('2d');
+        if (!context) throw new Error('Motion texture unavailable');
+        context.drawImage(image, 0, 0);
+        if (!abort.signal.aborted) {
+          setFlow(context.getImageData(0, 0, image.width, image.height));
+          setFrames(decoded);
+        }
+      } finally { image.close(); }
+    }
+    void load().catch(() => { if (!abort.signal.aborted) setFailed(true); });
     return () => abort.abort();
   }, []);
 
@@ -52,7 +50,6 @@ export function KineticScene({ still }: { still: boolean }) {
     const ink = getComputedStyle(target).getPropertyValue('--landing-ink').trim();
     const paper = getComputedStyle(target).getPropertyValue('--landing-paper').trim();
     const word = 'gofunc';
-    const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     const sprites = frames.map(frame => {
       const image = new ImageData(new Uint8ClampedArray(frame.patch), frame.dims.width, frame.dims.height);
       for (let index = 0; index < image.data.length; index += 4) {
@@ -81,42 +78,53 @@ export function KineticScene({ still }: { still: boolean }) {
     }
     function leave() { pointer.active = false; }
 
+    function sample(frame: number, u: number, v: number): number {
+      if (!flow) return 0;
+      const x = Math.max(0, Math.min(flowWidth - 1, u * (flowWidth - 1)));
+      const y = Math.max(0, Math.min(flowHeight - 1, v * (flowHeight - 1)));
+      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+      const ox = frame % flowColumns * flowWidth, oy = Math.floor(frame / flowColumns) * flowHeight;
+      const pixel = (px: number, py: number) => flow.data[((oy + py) * flow.width + ox + px) * 4] / 255;
+      const right = Math.min(ix + 1, flowWidth - 1), bottom = Math.min(iy + 1, flowHeight - 1);
+      const top = pixel(ix, iy) * (1 - fx) + pixel(right, iy) * fx;
+      const lower = pixel(ix, bottom) * (1 - fx) + pixel(right, bottom) * fx;
+      return top * (1 - fy) + lower * fy;
+    }
+
     function draw() {
       if (!width || !height) return;
       const ctx = context!;
       ctx.clearRect(0, 0, width, height);
-      const cell = width < 600 ? 10 : 16;
+      const cell = width < 600 ? 12 : 16;
       ctx.font = `${cell * .75}px "JetBrains Mono Variable", monospace`;
       ctx.textAlign = 'left';
       ctx.fillStyle = paper || '#fff';
-      const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
-      const step = ctx.measureText(word).width + cell * .7;
-      for (let row = 0, y = 0; y < height + cell; row++, y += cell * 1.15) {
-        for (let column = 0, x = -step; x < width + step; column++, x += step) {
+      const step = ctx.measureText(word).width + cell * 2.2;
+      const frame = time.current * flowFps % flowFrames;
+      const current = Math.floor(frame), next = (current + 1) % flowFrames, mix = frame - current;
+      for (let row = 0, sy = 0; sy < height + cell; row++, sy += cell * 2.1) {
+        for (let column = 0, sx = -step; sx < width + step; column++, sx += step) {
+          const hash = Math.sin(row * 127.1 + column * 311.7) * 43758.5453;
+          const seed = hash - Math.floor(hash);
+          const phase = seed * Math.PI * 2;
+          const x = sx + (seed - .5) * step * .2 + Math.sin(time.current * .35 + phase) * cell * .25;
+          const y = sy + (seed - .5) * cell * .35 + Math.cos(time.current * .27 + phase * 2) * cell * .2;
           const dx = x - pointer.x, dy = y - pointer.y;
           const distance = Math.hypot(dx, dy);
           const falloff = Math.max(0, 1 - distance / reach);
           const influence = falloff * falloff * (3 - 2 * falloff) * pointer.strength;
-          const phase = time.current * .12;
-          const u = x / unit * 2.8 + 7 + Math.sin(phase) * influence * .2;
-          const v = y / unit * 2.8 + 3 + Math.cos(phase) * influence * .2;
-          const warp = cloud(u + 4, v + 4);
-          const field = cloud(u + warp * 2, v + warp * 2);
-          const density = Math.min(1, Math.max(0, (field - .35) * 3 - influence * .65));
-          if (density < .02) continue;
-          const threshold = (dither[(row % 4) * 4 + column % 4] + .5) / 16;
-          const coverage = Math.min(1, Math.max(0, (density - threshold) * 5 + .5));
+          const density = sample(current, x / width, y / height) * (1 - mix) + sample(next, x / width, y / height) * mix;
+          const coverage = Math.min(1, Math.max(0, (density - .12 - seed * .12) / .22));
           const reveal = 1 - Math.min(1, influence * 1.65);
-          if (coverage * reveal < .02) continue;
+          if (coverage * reveal < .03) continue;
           const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
           const edge = Math.min(1, Math.max(0, (center - .3) / .45));
-          const clearance = .035 + .965 * edge * edge * (3 - 2 * edge);
-          const drift = Math.sin(distance * .025 - phase * 3) * influence * 4;
+          const clearance = .025 + .975 * edge * edge * (3 - 2 * edge);
           const push = influence * 14;
           ctx.globalAlpha = coverage * clearance * reveal * .85;
           ctx.save();
-          ctx.translate(x + dx / Math.max(1, distance) * push + drift, y + dy / Math.max(1, distance) * push + drift * .5);
+          ctx.translate(x + dx / Math.max(1, distance) * push, y + dy / Math.max(1, distance) * push);
           ctx.shadowColor = ink;
           ctx.shadowBlur = influence * 4;
           ctx.shadowOffsetY = influence * 2;
@@ -178,10 +186,10 @@ export function KineticScene({ still }: { still: boolean }) {
     window.addEventListener('blur', leave);
     document.addEventListener('visibilitychange', visibility);
     return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); surface?.removeEventListener('pointerenter', move); surface?.removeEventListener('pointermove', move); surface?.removeEventListener('pointerleave', leave); hover.removeEventListener('change', leave); window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', visibility); };
-  }, [frames, still]);
+  }, [frames, flow, still]);
 
   return <>
     <div className="waitlist-scene" aria-hidden="true"><canvas className="waitlist-ascii" ref={canvas}/><div className="waitlist-gopher waitlist-gopher-left"><canvas ref={left} width="12" height="14"/></div><div className="waitlist-gopher waitlist-gopher-right"><canvas ref={right} width="12" height="14"/></div></div>
-    {failed && <p className="waitlist-scene-status" role="status">Gophers are taking a breather. Animation unavailable.</p>}
+    {failed && <p className="waitlist-scene-status" role="status">Background animation unavailable.</p>}
   </>;
 }
