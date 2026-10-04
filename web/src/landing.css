@@ -1,4 +1,4 @@
-@font-face{font-family:Geist Pixel;src:url('/fonts/GeistPixel-Circle.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Geist Pixel;src:url('./assets/GeistPixel-Circle.woff2') format('woff2');font-weight:400;font-display:block}
 .landing-page{--landing-paper:#fff;--landing-ink:#232323;--landing-accent-rgb:37,99,235;--landing-accent:rgb(var(--landing-accent-rgb));font-family:var(--font-sans);background:#fafafa;color:#232323;font-size:16px;line-height:1.65;min-height:100vh;padding:0 32px}
 .landing-frame{position:relative;max-width:960px;margin:0 auto;background:white;border-inline:1px solid #e5e5e5}
 .landing-nav{height:72px;padding:0 44px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ededed;gap:20px}
