@@ -29,6 +29,7 @@ export function KineticScene({ still }: { still: boolean }) {
     const ink = getComputedStyle(target).getPropertyValue('--landing-ink').trim();
     const paper = getComputedStyle(target).getPropertyValue('--landing-paper').trim();
     const word = 'gofunc';
+    const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     const sprites = frames.map(frame => {
       const image = new ImageData(new Uint8ClampedArray(frame.patch), frame.dims.width, frame.dims.height);
       for (let index = 0; index < image.data.length; index += 4) {
@@ -46,7 +47,6 @@ export function KineticScene({ still }: { still: boolean }) {
     let previous = 0;
     let scroll = 0;
     let scrollTarget = 0;
-    let words: { x: number; y: number; phase: number }[] = [];
     let touchY = 0;
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
     const pointer = { x: 0, y: 0, toX: 0, toY: 0, strength: 0, active: false };
@@ -81,29 +81,39 @@ export function KineticScene({ still }: { still: boolean }) {
       ctx.font = `${cell * .75}px "JetBrains Mono Variable", monospace`;
       ctx.textAlign = 'left';
       ctx.fillStyle = paper || '#fff';
-      const phase = time.current * .1 + scroll * 2;
+      const phase = time.current * .24 + scroll * 1.4;
       const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
-      for (const point of words) {
-        const x = point.x + Math.sin(time.current * .12 + point.phase) * cell * .35;
-        const y = point.y + Math.cos(time.current * .09 + point.phase) * cell * .25;
-        const dx = x - pointer.x;
-        const dy = y - pointer.y;
-        const distance = Math.hypot(dx, dy);
-        const influence = Math.max(0, 1 - distance / reach) ** 2 * pointer.strength;
-        const ripple = Math.sin(distance * .035 - time.current * .8) * influence;
-        const nx = (x - width * .5 + dx * influence * .25) / unit;
-        const ny = (y - height * .5 + dy * influence * .25) / unit;
-        const u = nx * 3.2 + .7 * Math.sin(ny * 4 + phase * .45);
-        const v = ny * 3.2 + .65 * Math.sin(nx * 3 - phase * .35);
-        const field = Math.sin(u * 2.1 + phase * .65) + Math.cos(v * 2.5 - phase * .5) + .5 * Math.sin((u + v) * 3.1 + phase * .3) + ripple;
-        const density = Math.min(1, Math.max(0, (field + .5) / 3));
-        if (density < .16) continue;
-        const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
-        const edge = Math.min(1, Math.max(0, (center - .25) / .5));
-        const clearance = .1 + .9 * edge * edge * (3 - 2 * edge);
-        ctx.globalAlpha = Math.min(1, (.3 + density * .8 + influence * .3) * clearance);
-        ctx.fillText(word, x + ripple * 12, y + ripple * 8);
+      const step = ctx.measureText(word).width + cell * .8;
+      const margin = unit * .18;
+      for (let row = 0, sy = -margin; sy < height + margin; row++, sy += cell * 1.1) {
+        for (let column = 0, sx = -margin; sx < width + margin; column++, sx += step) {
+          const nx = (sx - width * .5) / unit;
+          const ny = (sy - height * .5) / unit;
+          const bendX = Math.sin(ny * 5 + phase) * .09 + Math.cos(nx * 3 + ny * 2 - phase * .7) * .04;
+          const bendY = Math.sin(nx * 4 - phase * .8) * .08 + Math.cos(ny * 4 + nx * 2 + phase * .5) * .035;
+          const x = sx + bendX * unit;
+          const y = sy + bendY * unit;
+          const distance = Math.hypot(x - pointer.x, y - pointer.y);
+          const influence = Math.max(0, 1 - distance / reach) ** 2 * pointer.strength;
+          const ripple = Math.sin(distance * .025 - phase * 2) * influence;
+          const u = nx + .32 * Math.sin(ny * 3 + phase * .4);
+          const v = ny + .28 * Math.cos(nx * 3 - phase * .3);
+          const field = Math.sin(u * 3.5 + phase * .5) + Math.cos(v * 4 - phase * .4) + .5 * Math.sin((u + v) * 4.5);
+          const density = .5 + .5 * Math.sin(field * 3.2 + phase * .6 + ripple);
+          const threshold = (dither[(row % 4) * 4 + column % 4] + .5) / 16;
+          const coverage = Math.min(1, Math.max(0, (density - threshold) * 5 + .5));
+          if (coverage < .02) continue;
+          const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
+          const edge = Math.min(1, Math.max(0, (center - .3) / .45));
+          const clearance = .035 + .965 * edge * edge * (3 - 2 * edge);
+          ctx.globalAlpha = coverage * clearance * .85;
+          ctx.save();
+          ctx.translate(x + ripple * 10, y + ripple * 7);
+          ctx.rotate(Math.atan(.32 * Math.cos(nx * 4 - phase * .8) - .07 * Math.sin(ny * 4 + nx * 2 + phase * .5)));
+          ctx.fillText(word, 0, 0);
+          ctx.restore();
+        }
       }
       ctx.globalAlpha = 1;
       if (sprites.length) {
@@ -122,7 +132,7 @@ export function KineticScene({ still }: { still: boolean }) {
     }
 
     function tick(timestamp: number) {
-      if (!previous || timestamp - previous >= 50) {
+      if (!previous || timestamp - previous >= 33) {
         const elapsed = previous ? Math.min(timestamp - previous, 100) / 1000 : .05;
         time.current += elapsed;
         scroll += (scrollTarget - scroll) * (1 - Math.exp(-elapsed * 2));
@@ -148,16 +158,6 @@ export function KineticScene({ still }: { still: boolean }) {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       target.width = Math.round(width * ratio); target.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const cell = width < 600 ? 10 : 16;
-      context.font = `${cell * .75}px "JetBrains Mono Variable", monospace`;
-      const wordWidth = context.measureText(word).width;
-      const count = Math.ceil(width * height / ((wordWidth + cell * 3) * cell * 2));
-      words = [];
-      for (let attempt = 0; attempt < count * 4 && words.length < count; attempt++) {
-        const point = { x: Math.random() * (width + wordWidth) - wordWidth, y: Math.random() * (height + cell), phase: Math.random() * Math.PI * 2 };
-        if (words.some(other => Math.abs(other.x - point.x) < wordWidth + cell && Math.abs(other.y - point.y) < cell * 1.6)) continue;
-        words.push(point);
-      }
       update();
     });
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
