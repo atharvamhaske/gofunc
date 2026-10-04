@@ -24,7 +24,6 @@ export function KineticScene({ still }: { still: boolean }) {
     const target = canvas.current;
     const context = target?.getContext('2d');
     const surface = target?.closest<HTMLElement>('.waitlist-hero');
-    const page = surface?.closest<HTMLElement>('.waitlist-page');
     const gophers = [left.current?.getContext('2d'), right.current?.getContext('2d')];
     if (!target || !context || gophers.some(gopher => !gopher)) { setFailed(true); return; }
     const ink = getComputedStyle(target).getPropertyValue('--landing-ink').trim();
@@ -45,6 +44,8 @@ export function KineticScene({ still }: { still: boolean }) {
     let visible = false;
     let animation = 0;
     let previous = 0;
+    let scroll = 0;
+    let touchY = 0;
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
     const pointer = { x: 0, y: 0, toX: 0, toY: 0, strength: 0, active: false };
 
@@ -57,6 +58,18 @@ export function KineticScene({ still }: { still: boolean }) {
       pointer.active = true;
     }
     function leave() { pointer.active = false; }
+    function wheel(event: WheelEvent) {
+      if (still || event.ctrlKey) return;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
+      scroll += Math.max(-height, Math.min(height, delta)) / Math.max(1, height);
+    }
+    function touchStart(event: TouchEvent) { touchY = event.touches[0].clientY; }
+    function touchMove(event: TouchEvent) {
+      if (still || event.touches.length !== 1) return;
+      const nextY = event.touches[0].clientY;
+      scroll += (touchY - nextY) / Math.max(1, height);
+      touchY = nextY;
+    }
 
     function draw() {
       if (!width || !height) return;
@@ -67,8 +80,6 @@ export function KineticScene({ still }: { still: boolean }) {
       ctx.textAlign = 'left';
       ctx.fillStyle = paper || '#fff';
       const wordStep = ctx.measureText(word).width + cell;
-      const bounds = page?.getBoundingClientRect();
-      const scroll = still || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / Math.max(1, bounds.height - window.innerHeight)));
       const phase = time.current * .38 + scroll * 8;
       const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
@@ -139,13 +150,16 @@ export function KineticScene({ still }: { still: boolean }) {
     });
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
     resize.observe(target); intersection.observe(target);
+    surface?.addEventListener('wheel', wheel, { passive: true });
+    surface?.addEventListener('touchstart', touchStart, { passive: true });
+    surface?.addEventListener('touchmove', touchMove, { passive: true });
     surface?.addEventListener('pointerenter', move);
     surface?.addEventListener('pointermove', move, { passive: true });
     surface?.addEventListener('pointerleave', leave);
     hover.addEventListener('change', leave);
     window.addEventListener('blur', leave);
     document.addEventListener('visibilitychange', visibility);
-    return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); surface?.removeEventListener('pointerenter', move); surface?.removeEventListener('pointermove', move); surface?.removeEventListener('pointerleave', leave); hover.removeEventListener('change', leave); window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', visibility); };
+    return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); surface?.removeEventListener('wheel', wheel); surface?.removeEventListener('touchstart', touchStart); surface?.removeEventListener('touchmove', touchMove); surface?.removeEventListener('pointerenter', move); surface?.removeEventListener('pointermove', move); surface?.removeEventListener('pointerleave', leave); hover.removeEventListener('change', leave); window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', visibility); };
   }, [frames, still]);
 
   return <>

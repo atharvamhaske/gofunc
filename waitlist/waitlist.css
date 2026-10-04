@@ -1,5 +1,6 @@
-.landing-page.waitlist-page{--landing-accent-rgb:6,70,244;--waitlist-ease:cubic-bezier(.23,1,.32,1);min-height:200svh;padding:0;background:var(--landing-accent)}
-.waitlist-hero{position:sticky;top:0;isolation:isolate;overflow:clip;width:100%;height:100svh;min-height:480px;margin:0;background:var(--landing-accent);color:var(--landing-paper);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:clamp(20px,3svh,36px);padding:clamp(24px,4vw,64px)}
+html:has(.waitlist-page),body:has(.waitlist-page){overflow:hidden;overscroll-behavior:none;background:rgb(6,70,244)}
+.landing-page.waitlist-page{--landing-accent-rgb:6,70,244;--waitlist-ease:cubic-bezier(.23,1,.32,1);height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;padding:0;background:var(--landing-accent)}
+.waitlist-hero{position:relative;isolation:isolate;overflow:clip;width:100%;height:100%;min-height:0;margin:0;background:var(--landing-accent);color:var(--landing-paper);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:clamp(20px,3svh,36px);padding:clamp(24px,4vw,64px)}
 .waitlist-scene{display:contents;pointer-events:none}
 .waitlist-ascii{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%}
 .waitlist-content{display:contents}
@@ -27,7 +28,6 @@
 .waitlist-skip:focus{position:fixed;z-index:10;top:12px;left:12px;padding:12px;background:white;color:var(--landing-accent);border-radius:5px}
 .waitlist-hero :is(a,button,input):focus-visible{outline:2px solid white;outline-offset:4px;transition:none;transform:none}
 .waitlist-hero input:focus{outline:2px solid white;outline-offset:-2px}
-.waitlist-page[data-still=true]{min-height:100svh}
 .waitlist-page[data-still=true] .waitlist-gopher{animation-play-state:paused}
 @keyframes waitlist-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media(hover:hover) and (pointer:fine){.waitlist-cta:hover,.waitlist-input-row button:hover:not(:disabled){background:#eff4ff}.waitlist-cta:hover svg,.waitlist-input-row button:hover:not(:disabled) svg{transform:translateX(3px)}}
@@ -42,7 +42,7 @@
   .waitlist-input-row input{border:1px solid #ffffff80;background:var(--landing-accent);text-align:center}
 }
 @media(max-height:600px) and (min-aspect-ratio:1/1){
-  .waitlist-hero{min-height:320px;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:12px;padding:16px}
+  .waitlist-hero{grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:12px;padding:16px}
   .waitlist-content h1{grid-column:2;grid-row:2;font-size:clamp(44px,min(10vw,18svh),108px)}
   .waitlist-gopher{grid-row:2;width:clamp(52px,11vw,100px)}
   .waitlist-gopher-right{grid-column:3}
