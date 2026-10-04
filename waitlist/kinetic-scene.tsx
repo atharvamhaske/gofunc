@@ -24,11 +24,12 @@ export function KineticScene({ still }: { still: boolean }) {
     const target = canvas.current;
     const context = target?.getContext('2d');
     const surface = target?.closest<HTMLElement>('.waitlist-hero');
+    const page = surface?.closest<HTMLElement>('.waitlist-page');
     const gophers = [left.current?.getContext('2d'), right.current?.getContext('2d')];
     if (!target || !context || gophers.some(gopher => !gopher)) { setFailed(true); return; }
     const ink = getComputedStyle(target).getPropertyValue('--landing-ink').trim();
     const paper = getComputedStyle(target).getPropertyValue('--landing-paper').trim();
-    const glyphs = ' .:+*=<>GO{}#';
+    const glyphs = ' .?%*+=!<>GOFUNC';
     const sprites = frames.map(frame => {
       const image = new ImageData(new Uint8ClampedArray(frame.patch), frame.dims.width, frame.dims.height);
       for (let index = 0; index < image.data.length; index += 4) {
@@ -61,11 +62,14 @@ export function KineticScene({ still }: { still: boolean }) {
       if (!width || !height) return;
       const ctx = context!;
       ctx.clearRect(0, 0, width, height);
-      const cell = width < 500 ? 12 : 14;
-      ctx.font = `10px "JetBrains Mono Variable", monospace`;
+      const cell = width < 600 ? 10 : 16;
+      ctx.font = `${cell * .75}px "JetBrains Mono Variable", monospace`;
       ctx.textAlign = 'center';
       ctx.fillStyle = paper || '#fff';
-      const scroll = still ? 0 : Math.max(0, -target!.getBoundingClientRect().top) * .08;
+      const bounds = page?.getBoundingClientRect();
+      const scroll = still || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / Math.max(1, bounds.height - window.innerHeight)));
+      const phase = time.current * .38 + scroll * 8;
+      const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
       for (let y = 0; y < height + cell; y += cell) {
         for (let x = 0; x < width; x += cell) {
@@ -74,15 +78,17 @@ export function KineticScene({ still }: { still: boolean }) {
           const distance = Math.hypot(dx, dy);
           const influence = Math.max(0, 1 - distance / reach) ** 2 * pointer.strength;
           const ripple = Math.sin(distance * .035 - time.current * 4) * influence;
-          const nx = (x - width * .5 + dx * influence * .25) / width;
-          const ny = (y - height * .37 + scroll + dy * influence * .25) / height;
-          const radius = Math.hypot(nx * 1.05, ny * .8);
-          const angle = Math.atan2(ny, nx);
-          const wave = Math.sin(radius * 40 - time.current * .45 + Math.sin(angle * 3 + time.current * .16) * 2.6 + ripple * 3);
-          const density = (wave + 1) * .5;
-          const clearance = Math.min(1, Math.max(0, (Math.abs(nx) - .15) * 4 + (Math.abs(ny) - .22) * 2) + influence * .28);
-          if (density < .22 || clearance < .03) continue;
-          ctx.globalAlpha = Math.min(1, density * clearance * (.6 + influence * .8));
+          const nx = (x - width * .5 + dx * influence * .25) / unit;
+          const ny = (y - height * .5 + dy * influence * .25) / unit;
+          const u = nx * 3.2 + .7 * Math.sin(ny * 4 + phase * .45);
+          const v = ny * 3.2 + .65 * Math.sin(nx * 3 - phase * .35);
+          const field = Math.sin(u * 2.1 + phase * .65) + Math.cos(v * 2.5 - phase * .5) + .5 * Math.sin((u + v) * 3.1 + phase * .3) + ripple;
+          const density = Math.min(1, Math.max(0, (field + .5) / 3));
+          if (density < .16) continue;
+          const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
+          const edge = Math.min(1, Math.max(0, (center - .25) / .5));
+          const clearance = .1 + .9 * edge * edge * (3 - 2 * edge);
+          ctx.globalAlpha = Math.min(1, (.3 + density * .8 + influence * .3) * clearance);
           const index = Math.min(glyphs.length - 1, Math.floor(density * (glyphs.length - 1)));
           ctx.fillText(glyphs[index], x + ripple * 12, y + ripple * 8);
         }

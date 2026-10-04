@@ -10,7 +10,7 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const request = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const hero = useRef<HTMLElement>(null);
+  const page = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,8 +27,8 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
     let frame = 0;
     const paint = () => {
       frame = 0;
-      const bounds = hero.current?.getBoundingClientRect();
-      const progress = reduced || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / bounds.height));
+      const bounds = page.current?.getBoundingClientRect();
+      const progress = reduced || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / Math.max(1, bounds.height - window.innerHeight)));
       letters.forEach((letter, index) => {
         const offset = Math.sin(index * .65) * progress;
         letter.style.transform = `translateY(${offset * 28}px) rotate(${offset * 5}deg)`;
@@ -72,9 +72,9 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
     finally { clearTimeout(timeout); request.current = null; }
   }
 
-  return <main className="landing-page waitlist-page" data-still={reduced}>
+  return <main ref={page} className="landing-page waitlist-page" data-still={reduced}>
     <a className="waitlist-skip" href="#waitlist">Skip to launch updates</a>
-    <section ref={hero} className="waitlist-hero" aria-labelledby="coming-soon">
+    <section className="waitlist-hero" aria-labelledby="coming-soon">
       <KineticScene still={reduced}/>
       <div className="waitlist-content">
         <h1 ref={heading} id="coming-soon" aria-label="Coming soon.">{['Coming', 'soon.'].map((word, row) => <span className="waitlist-title-line" aria-hidden="true" key={word}>{Array.from(word).map((letter, index) => <span data-letter key={index}><span style={{ '--letter-delay': `${(row * 6 + index) * 35}ms` } as CSSProperties}>{letter}</span></span>)}</span>)}</h1>

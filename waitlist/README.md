@@ -1,6 +1,6 @@
 # Waitlist
 
-Coming-soon section at `/wt`. Uses the landing page’s fonts, 960px maximum width, and gopher assets. No header or footer.
+Full-screen coming-soon page at `/wt`. The blue ASCII field stays pinned while scrolling changes its shape; pointer movement adds a local ripple. Uses the landing page’s fonts and gopher assets, with automatic reduced-motion support. No header or footer.
 
 From the repository root:
 
