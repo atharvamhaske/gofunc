@@ -1,6 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { decompressFrames, parseGIF, type ParsedFrame } from 'gifuct-js';
 
+function noise(x: number, y: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const hash = (a: number, b: number) => {
+    const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const top = hash(ix, iy) * (1 - u) + hash(ix + 1, iy) * u;
+  const bottom = hash(ix, iy + 1) * (1 - u) + hash(ix + 1, iy + 1) * u;
+  return top * (1 - v) + bottom * v;
+}
+
+function cloud(x: number, y: number): number {
+  let value = 0, amplitude = .65;
+  for (let octave = 0; octave < 4; octave++) {
+    value += noise(x, y) * amplitude;
+    x = x * 2.4 + 13.7; y = y * 2.4 + 9.2;
+    amplitude *= .35;
+  }
+  return value;
+}
+
 export function KineticScene({ still }: { still: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const left = useRef<HTMLCanvasElement>(null);
@@ -68,36 +91,35 @@ export function KineticScene({ still }: { still: boolean }) {
       ctx.fillStyle = paper || '#fff';
       const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
-      const step = ctx.measureText(word).width + cell * .8;
-      const margin = unit * .18;
-      for (let row = 0, sy = -margin; sy < height + margin; row++, sy += cell * 1.1) {
-        for (let column = 0, sx = -margin; sx < width + margin; column++, sx += step) {
-          const nx = (sx - width * .5) / unit;
-          const ny = (sy - height * .5) / unit;
-          const bendX = Math.sin(ny * 5) * .09 + Math.cos(nx * 3 + ny * 2) * .04;
-          const bendY = Math.sin(nx * 4) * .08 + Math.cos(ny * 4 + nx * 2) * .035;
-          const x = sx + bendX * unit;
-          const y = sy + bendY * unit;
-          const distance = Math.hypot(x - pointer.x, y - pointer.y);
-          const influence = Math.max(0, 1 - distance / reach) ** 2 * pointer.strength;
-          const ripple = Math.sin(distance * .025 - time.current * .8) * influence;
-          const u = nx + .32 * Math.sin(ny * 3);
-          const v = ny + .28 * Math.cos(nx * 3);
-          const field = Math.sin(u * 3.5) + Math.cos(v * 4) + .5 * Math.sin((u + v) * 4.5);
-          const density = .5 + .5 * Math.sin(field * 3.2);
+      const step = ctx.measureText(word).width + cell * .7;
+      for (let row = 0, y = 0; y < height + cell; row++, y += cell * 1.15) {
+        for (let column = 0, x = -step; x < width + step; column++, x += step) {
+          const dx = x - pointer.x, dy = y - pointer.y;
+          const distance = Math.hypot(dx, dy);
+          const falloff = Math.max(0, 1 - distance / reach);
+          const influence = falloff * falloff * (3 - 2 * falloff) * pointer.strength;
+          const phase = time.current * .12;
+          const u = x / unit * 2.8 + 7 + Math.sin(phase) * influence * .2;
+          const v = y / unit * 2.8 + 3 + Math.cos(phase) * influence * .2;
+          const warp = cloud(u + 4, v + 4);
+          const field = cloud(u + warp * 2, v + warp * 2);
+          const density = Math.min(1, Math.max(0, (field - .35) * 3 - influence * .65));
+          if (density < .02) continue;
           const threshold = (dither[(row % 4) * 4 + column % 4] + .5) / 16;
           const coverage = Math.min(1, Math.max(0, (density - threshold) * 5 + .5));
-          if (coverage < .02) continue;
+          const reveal = 1 - Math.min(1, influence * 1.65);
+          if (coverage * reveal < .02) continue;
           const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
           const edge = Math.min(1, Math.max(0, (center - .3) / .45));
           const clearance = .035 + .965 * edge * edge * (3 - 2 * edge);
-          ctx.globalAlpha = coverage * clearance * (.75 + influence * .25);
+          const drift = Math.sin(distance * .025 - phase * 3) * influence * 4;
+          const push = influence * 14;
+          ctx.globalAlpha = coverage * clearance * reveal * .85;
           ctx.save();
-          ctx.translate(x + ripple * 6, y + ripple * 4);
+          ctx.translate(x + dx / Math.max(1, distance) * push + drift, y + dy / Math.max(1, distance) * push + drift * .5);
           ctx.shadowColor = ink;
-          ctx.shadowBlur = influence * 6;
-          ctx.shadowOffsetY = influence * 3;
-          ctx.rotate(Math.atan(.32 * Math.cos(nx * 4) - .07 * Math.sin(ny * 4 + nx * 2)));
+          ctx.shadowBlur = influence * 4;
+          ctx.shadowOffsetY = influence * 2;
           ctx.fillText(word, 0, 0);
           ctx.restore();
         }
