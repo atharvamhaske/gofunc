@@ -29,7 +29,7 @@ export function KineticScene({ still }: { still: boolean }) {
     if (!target || !context || gophers.some(gopher => !gopher)) { setFailed(true); return; }
     const ink = getComputedStyle(target).getPropertyValue('--landing-ink').trim();
     const paper = getComputedStyle(target).getPropertyValue('--landing-paper').trim();
-    const glyphs = ' .?%*+=!<>GOFUNC';
+    const word = 'gofunc';
     const sprites = frames.map(frame => {
       const image = new ImageData(new Uint8ClampedArray(frame.patch), frame.dims.width, frame.dims.height);
       for (let index = 0; index < image.data.length; index += 4) {
@@ -64,15 +64,16 @@ export function KineticScene({ still }: { still: boolean }) {
       ctx.clearRect(0, 0, width, height);
       const cell = width < 600 ? 10 : 16;
       ctx.font = `${cell * .75}px "JetBrains Mono Variable", monospace`;
-      ctx.textAlign = 'center';
+      ctx.textAlign = 'left';
       ctx.fillStyle = paper || '#fff';
+      const wordStep = ctx.measureText(word).width + cell;
       const bounds = page?.getBoundingClientRect();
       const scroll = still || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / Math.max(1, bounds.height - window.innerHeight)));
       const phase = time.current * .38 + scroll * 8;
       const unit = Math.min(width, height);
       const reach = Math.min(width * .35, 220);
       for (let y = 0; y < height + cell; y += cell) {
-        for (let x = 0; x < width; x += cell) {
+        for (let x = 0; x < width; x += wordStep) {
           const dx = x - pointer.x;
           const dy = y - pointer.y;
           const distance = Math.hypot(dx, dy);
@@ -89,8 +90,7 @@ export function KineticScene({ still }: { still: boolean }) {
           const edge = Math.min(1, Math.max(0, (center - .25) / .5));
           const clearance = .1 + .9 * edge * edge * (3 - 2 * edge);
           ctx.globalAlpha = Math.min(1, (.3 + density * .8 + influence * .3) * clearance);
-          const index = Math.min(glyphs.length - 1, Math.floor(density * (glyphs.length - 1)));
-          ctx.fillText(glyphs[index], x + ripple * 12, y + ripple * 8);
+          ctx.fillText(word, x + ripple * 12, y + ripple * 8);
         }
       }
       ctx.globalAlpha = 1;
