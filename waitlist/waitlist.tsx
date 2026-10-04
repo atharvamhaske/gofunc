@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import { KineticScene } from './kinetic-scene';
 import './waitlist.css';
 
@@ -55,5 +56,9 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
         </div>
       </div>
     </section>
+    <Analytics beforeSend={event => {
+      const path = new URL(event.url).pathname;
+      return path === '/wt' || path === '/wt/' || (path === '/' && import.meta.env.VITE_HOMEPAGE !== 'landing') ? event : null;
+    }}/>
   </main>;
 }
