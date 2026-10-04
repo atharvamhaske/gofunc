@@ -31,6 +31,11 @@ html:has(.waitlist-page),body:has(.waitlist-page){overflow:hidden;overscroll-beh
 .waitlist-page[data-still=true] .waitlist-gopher{animation-play-state:paused}
 @keyframes waitlist-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media(hover:hover) and (pointer:fine){.waitlist-cta:hover,.waitlist-input-row button:hover:not(:disabled){background:#eff4ff}.waitlist-cta:hover svg,.waitlist-input-row button:hover:not(:disabled) svg{transform:translateX(3px)}}
+@media(min-width:761px) and (min-height:601px){
+  .waitlist-gopher{position:absolute;grid-area:auto;bottom:clamp(28px,3dvh,40px)}
+  .waitlist-gopher-left{left:clamp(32px,6vw,112px)}
+  .waitlist-gopher-right{right:clamp(32px,6vw,112px)}
+}
 @media(max-width:760px){
   .waitlist-hero{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto auto auto 1fr;gap:clamp(24px,3svh,32px);padding:clamp(16px,3vw,24px)}
   .waitlist-content h1{grid-column:1/-1;grid-row:2;font-size:clamp(60px,16vw,112px);line-height:1}
