@@ -119,8 +119,7 @@ export function KineticScene({ still }: { still: boolean }) {
           const reveal = 1 - Math.min(1, influence * 1.65);
           if (coverage * reveal < .03) continue;
           const center = Math.hypot((x / width - .5) * 1.8, (y / height - .5) * 1.5);
-          const edge = Math.min(1, Math.max(0, (center - .3) / .45));
-          const clearance = .025 + .975 * edge * edge * (3 - 2 * edge);
+          const clearance = 1 - .78 * Math.exp(-center * center * 4);
           const push = influence * 14;
           ctx.globalAlpha = coverage * clearance * reveal * .85;
           ctx.save();
