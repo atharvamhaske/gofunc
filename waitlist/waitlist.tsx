@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
 import { KineticScene } from './kinetic-scene';
+import gopherIcon from './gopher-icon.svg?no-inline';
 import './waitlist.css';
 
 const updates = 'https://x.com/atharvaxdevs';
@@ -41,6 +42,7 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
   }
 
   return <main className="landing-page waitlist-page" data-still={reduced}>
+    <link rel="icon" type="image/svg+xml" sizes="any" href={gopherIcon}/>
     <a className="waitlist-skip" href="#waitlist">Skip to launch updates</a>
     <section className="waitlist-hero" aria-labelledby="coming-soon">
       <KineticScene still={reduced}/>
