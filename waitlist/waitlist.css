@@ -3,10 +3,8 @@
 .waitlist-scene{display:contents;pointer-events:none}
 .waitlist-ascii{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%}
 .waitlist-content{display:contents}
-.waitlist-content h1{position:relative;z-index:1;grid-column:2;grid-row:2;text-align:center;font-family:Geist Pixel,var(--font-mono);font-size:clamp(72px,min(12vw,19svh),200px);font-weight:400;line-height:.96;letter-spacing:-.065em;margin:0;perspective:500px}
+.waitlist-content h1{position:relative;z-index:1;grid-column:2;grid-row:2;text-align:center;font-family:Geist Pixel,var(--font-mono);font-size:clamp(72px,min(12vw,19svh),200px);font-weight:400;line-height:.96;letter-spacing:-.065em;margin:0}
 .waitlist-title-line{display:block}
-.waitlist-title-line [data-letter],.waitlist-title-line [data-letter]>span{display:inline-block}
-.waitlist-title-line [data-letter]>span{animation:waitlist-arrive 650ms var(--waitlist-ease) both;animation-delay:var(--letter-delay);transform-origin:center bottom}
 .waitlist-invitation{position:relative;z-index:1;grid-column:2;grid-row:3;width:100%;max-width:520px;margin:0 auto;text-align:center;scroll-margin-top:30px}
 .waitlist-invitation h2{font-size:clamp(18px,1.7vw,26px);line-height:1.4;font-weight:500;letter-spacing:-.5px;margin:0 0 26px;text-wrap:balance}
 .waitlist-updates,.waitlist-form{position:relative;z-index:2}
@@ -19,7 +17,7 @@
 .waitlist-input-row button{flex-shrink:0}
 .waitlist-input-row button:disabled{opacity:.85;cursor:default}
 .waitlist-fineprint{min-height:18px;font-size:11px;line-height:1.6;color:#ffffffe0;margin:14px 0 0}
-.waitlist-gopher{position:relative;grid-row:2;align-self:center;justify-self:center;width:clamp(80px,13vw,200px);max-width:100%;aspect-ratio:12/14;animation:waitlist-float 7s ease-in-out infinite}
+.waitlist-gopher{position:relative;grid-row:3;align-self:center;justify-self:center;width:clamp(80px,13vw,200px);max-width:100%;aspect-ratio:12/14;animation:waitlist-float 7s ease-in-out infinite}
 .waitlist-gopher canvas{display:block;width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 10px 0 #123ea01a)}
 .waitlist-gopher-left{grid-column:1;rotate:-12deg}
 .waitlist-gopher-left canvas{transform:scaleX(-1)}
@@ -31,8 +29,6 @@
 .waitlist-hero input:focus{outline:2px solid white;outline-offset:-2px}
 .waitlist-page[data-still=true]{min-height:100svh}
 .waitlist-page[data-still=true] .waitlist-gopher{animation-play-state:paused}
-.waitlist-page[data-still=true] .waitlist-title-line [data-letter]>span{animation:none}
-@keyframes waitlist-arrive{from{opacity:0;transform:translateY(36%) rotateX(-32deg)}to{opacity:1;transform:none}}
 @keyframes waitlist-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media(hover:hover) and (pointer:fine){.waitlist-cta:hover,.waitlist-input-row button:hover:not(:disabled){background:#eff4ff}.waitlist-cta:hover svg,.waitlist-input-row button:hover:not(:disabled) svg{transform:translateX(3px)}}
 @media(max-width:760px){
@@ -54,4 +50,4 @@
   .waitlist-invitation h2{font-size:16px;margin-bottom:14px}
   .waitlist-fineprint{margin-top:8px;font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){.waitlist-gopher,.waitlist-title-line [data-letter]>span{animation:none!important}.waitlist-hero :is(a,button),.waitlist-cta svg,.waitlist-input-row button svg{transition:none;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.waitlist-gopher{animation:none!important}.waitlist-hero :is(a,button),.waitlist-cta svg,.waitlist-input-row button svg{transition:none;transform:none!important}}
