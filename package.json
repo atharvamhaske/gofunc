@@ -7,7 +7,11 @@
     "build": "tsc -p web/tsconfig.json && vite build",
     "tui": "bun run tui/index.tsx",
     "check:tui": "tsc -p tui/tsconfig.json",
-    "test:web": "bun test web/src/model.test.ts"
+    "test:web": "bun test web/src/model.test.ts",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "check:web": "biome check ."
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
@@ -32,6 +36,7 @@
     "react-router": "8.4.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.15",
     "@tailwindcss/vite": "4.3.3",
     "@types/bun": "1.4.2",
     "@types/react": "19.3.0",

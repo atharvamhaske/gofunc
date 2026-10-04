@@ -15,20 +15,34 @@ try {
   const env = { ...process.env, GOTOOLCHAIN: 'local' };
   if (!Bun.which('go')) {
     const module = await readFile(join(root, 'go.mod'), 'utf8');
-    const version = module.split('\n').find(line => line.startsWith('go '))?.slice(3).trim();
+    const version = module
+      .split('\n')
+      .find((line) => line.startsWith('go '))
+      ?.slice(3)
+      .trim();
     if (!version) throw new Error('go.mod must declare a Go version');
     const arch = process.arch === 'x64' ? 'amd64' : process.arch === 'arm64' ? 'arm64' : undefined;
-    if (!arch || !['linux', 'darwin'].includes(process.platform)) throw new Error('Unsupported Go build platform');
+    if (!arch || !['linux', 'darwin'].includes(process.platform))
+      throw new Error('Unsupported Go build platform');
     const response = await fetch('https://go.dev/dl/?mode=json&include=all');
     if (!response.ok) throw new Error(`Go release metadata failed: ${response.status}`);
-    const releases = await response.json() as { version: string; files: { filename: string; os: string; arch: string; kind: string; sha256: string }[] }[];
-    const file = releases.find(release => release.version === `go${version}`)?.files.find(file => file.os === process.platform && file.arch === arch && file.kind === 'archive');
-    if (!file) throw new Error(`Official Go ${version} archive unavailable for ${process.platform}/${arch}`);
+    const releases = (await response.json()) as {
+      version: string;
+      files: { filename: string; os: string; arch: string; kind: string; sha256: string }[];
+    }[];
+    const file = releases
+      .find((release) => release.version === `go${version}`)
+      ?.files.find(
+        (file) => file.os === process.platform && file.arch === arch && file.kind === 'archive',
+      );
+    if (!file)
+      throw new Error(`Official Go ${version} archive unavailable for ${process.platform}/${arch}`);
     console.log(`Installing verified Go ${version} for the WASM build`);
     const archive = await fetch(`https://go.dev/dl/${file.filename}`);
     if (!archive.ok) throw new Error(`Go download failed: ${archive.status}`);
     const bytes = Buffer.from(await archive.arrayBuffer());
-    if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new Error('Go archive checksum mismatch');
+    if (createHash('sha256').update(bytes).digest('hex') !== file.sha256)
+      throw new Error('Go archive checksum mismatch');
     toolchain = await mkdtemp(join(tmpdir(), 'gofunc-go-'));
     const path = join(toolchain, 'go.tar.gz');
     await writeFile(path, bytes);

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { Play } from 'lucide-react';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { PauseIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { decompressFrames, parseGIF } from 'gifuct-js';
+import { Play } from 'lucide-react';
 import { IconVolumeUpOutline18 as Volume2 } from 'nucleo-ui-essential-outline-18';
-import { parseGIF, decompressFrames } from 'gifuct-js';
+import { useEffect, useRef, useState } from 'react';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export function GopherDither() {
@@ -13,7 +13,13 @@ export function GopherDither() {
   const lastChirp = useRef(0);
   const highlighted = useRef(false);
   const repaint = useRef(() => {});
-  useEffect(() => () => { void audio.current?.close(); audio.current = null; }, []);
+  useEffect(
+    () => () => {
+      void audio.current?.close();
+      audio.current = null;
+    },
+    [],
+  );
   async function chirp(enabled = sound) {
     if (!enabled || document.hidden || Date.now() - lastChirp.current < 600) return;
     lastChirp.current = Date.now();
@@ -27,45 +33,76 @@ export function GopherDither() {
       const gain = context.createGain();
       oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(620, start);
-      oscillator.frequency.exponentialRampToValueAtTime(1100, start + .08);
-      oscillator.frequency.exponentialRampToValueAtTime(740, start + .19);
+      oscillator.frequency.exponentialRampToValueAtTime(1100, start + 0.08);
+      oscillator.frequency.exponentialRampToValueAtTime(740, start + 0.19);
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(.045, start + .015);
-      gain.gain.exponentialRampToValueAtTime(.001, start + .22);
-      oscillator.connect(gain); gain.connect(context.destination);
-      oscillator.start(start); oscillator.stop(start + .24);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); if (context.state !== 'closed') void context.suspend(); };
+      gain.gain.linearRampToValueAtTime(0.045, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.24);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+        if (context.state !== 'closed') void context.suspend();
+      };
       setSoundError('');
-    } catch { setSound(false); setSoundError('Audio unavailable in this browser.'); }
+    } catch {
+      setSound(false);
+      setSoundError('Audio unavailable in this browser.');
+    }
   }
-  function highlight(active: boolean) { highlighted.current = active; repaint.current(); }
+  function highlight(active: boolean) {
+    highlighted.current = active;
+    repaint.current();
+  }
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [reduced, setReduced] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const playing = useRef(!reduced);
   const updatePlayback = useRef(() => {});
-  useEffect(() => { playing.current = !paused && !reduced; updatePlayback.current(); }, [paused, reduced]);
+  useEffect(() => {
+    playing.current = !paused && !reduced;
+    updatePlayback.current();
+  }, [paused, reduced]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const change = () => setReduced(media.matches);
-    change(); media.addEventListener('change', change);
+    change();
+    media.addEventListener('change', change);
     return () => media.removeEventListener('change', change);
   }, []);
   useEffect(() => {
     const target = canvas.current;
     if (!target) return;
-    const accent = getComputedStyle(target).getPropertyValue('--landing-accent-rgb').split(',').map(Number);
+    const accent = getComputedStyle(target)
+      .getPropertyValue('--landing-accent-rgb')
+      .split(',')
+      .map(Number);
     const context = target.getContext('2d');
-    if (!context) { setFailed(true); return; }
+    if (!context) {
+      setFailed(true);
+      return;
+    }
     const abort = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let visible = true;
     let resume = () => {};
     const stop = () => clearTimeout(timer);
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; stop(); resume(); });
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      stop();
+      resume();
+    });
     observer.observe(target);
-    const visibility = () => { stop(); resume(); };
+    const visibility = () => {
+      stop();
+      resume();
+    };
     document.addEventListener('visibilitychange', visibility);
     async function load() {
       try {
@@ -75,8 +112,10 @@ export function GopherDither() {
         if (abort.signal.aborted) return;
         const frames = decompressFrames(gif, true);
         const composite = document.createElement('canvas');
-        composite.width = gif.lsd.width; composite.height = gif.lsd.height;
-        target!.width = gif.lsd.width; target!.height = gif.lsd.height;
+        composite.width = gif.lsd.width;
+        composite.height = gif.lsd.height;
+        target!.width = gif.lsd.width;
+        target!.height = gif.lsd.height;
         const ctx = composite.getContext('2d')!;
         const patch = document.createElement('canvas');
         const patchContext = patch.getContext('2d')!;
@@ -86,41 +125,146 @@ export function GopherDither() {
           if (abort.signal.aborted) return;
           const previous = frames[(index + frames.length - 1) % frames.length];
           if (index === 0) ctx.clearRect(0, 0, composite.width, composite.height);
-          else if (previous.disposalType === 2) ctx.clearRect(previous.dims.left, previous.dims.top, previous.dims.width, previous.dims.height);
+          else if (previous.disposalType === 2)
+            ctx.clearRect(
+              previous.dims.left,
+              previous.dims.top,
+              previous.dims.width,
+              previous.dims.height,
+            );
           else if (previous.disposalType === 3 && restore) ctx.putImageData(restore, 0, 0);
           const frame = frames[index];
-          restore = frame.disposalType === 3 ? ctx.getImageData(0, 0, composite.width, composite.height) : undefined;
-          patch.width = frame.dims.width; patch.height = frame.dims.height;
+          restore =
+            frame.disposalType === 3
+              ? ctx.getImageData(0, 0, composite.width, composite.height)
+              : undefined;
+          patch.width = frame.dims.width;
+          patch.height = frame.dims.height;
           const pixels = patchContext.createImageData(patch.width, patch.height);
-          pixels.data.set(frame.patch); patchContext.putImageData(pixels, 0, 0);
+          pixels.data.set(frame.patch);
+          patchContext.putImageData(pixels, 0, 0);
           ctx.drawImage(patch, frame.dims.left, frame.dims.top);
           paint();
           index = (index + 1) % frames.length;
-          if (playing.current && visible && !document.hidden) timer = setTimeout(draw, Math.max(100, frame.delay * 3));
+          if (playing.current && visible && !document.hidden)
+            timer = setTimeout(draw, Math.max(100, frame.delay * 3));
         }
         function paint() {
           const output = ctx.getImageData(0, 0, composite.width, composite.height);
-          for (let y = 0; y < output.height; y++) for (let x = 0; x < output.width; x++) {
-            const offset = (y * output.width + x) * 4;
-            const alpha = output.data[offset + 3] / 255;
-            const luminance = (output.data[offset] * .2126 + output.data[offset + 1] * .7152 + output.data[offset + 2] * .0722) * alpha + 255 * (1 - alpha);
-            const ink = luminance / 255 < (bayer[(y % 4) * 4 + x % 4] + .5) / 16;
-            const blue = highlighted.current && luminance > 65;
-            output.data[offset] = ink ? (blue ? accent[0] : 35) : 250;
-            output.data[offset + 1] = ink ? (blue ? accent[1] : 35) : 250;
-            output.data[offset + 2] = ink ? (blue ? accent[2] : 35) : 250;
-            output.data[offset + 3] = 255;
-          }
+          for (let y = 0; y < output.height; y++)
+            for (let x = 0; x < output.width; x++) {
+              const offset = (y * output.width + x) * 4;
+              const alpha = output.data[offset + 3] / 255;
+              const luminance =
+                (output.data[offset] * 0.2126 +
+                  output.data[offset + 1] * 0.7152 +
+                  output.data[offset + 2] * 0.0722) *
+                  alpha +
+                255 * (1 - alpha);
+              const ink = luminance / 255 < (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+              const blue = highlighted.current && luminance > 65;
+              output.data[offset] = ink ? (blue ? accent[0] : 35) : 250;
+              output.data[offset + 1] = ink ? (blue ? accent[1] : 35) : 250;
+              output.data[offset + 2] = ink ? (blue ? accent[2] : 35) : 250;
+              output.data[offset + 3] = 255;
+            }
           context!.putImageData(output, 0, 0);
         }
         repaint.current = paint;
-        resume = () => { if (playing.current && visible && !document.hidden) draw(); };
-        updatePlayback.current = () => { stop(); resume(); };
+        resume = () => {
+          if (playing.current && visible && !document.hidden) draw();
+        };
+        updatePlayback.current = () => {
+          stop();
+          resume();
+        };
         draw();
-      } catch (error) { if (!abort.signal.aborted) setFailed(true); }
+      } catch (_error) {
+        if (!abort.signal.aborted) setFailed(true);
+      }
     }
     void load();
-    return () => { abort.abort(); stop(); repaint.current = () => {}; updatePlayback.current = () => {}; observer.disconnect(); document.removeEventListener('visibilitychange', visibility); };
+    return () => {
+      abort.abort();
+      stop();
+      repaint.current = () => {};
+      updatePlayback.current = () => {};
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', visibility);
+    };
   }, []);
-  return <><button type="button" className="gopher-stage" aria-label="Say hello to the gopher" disabled={failed} onPointerEnter={event => { if (event.pointerType === 'mouse') { highlight(true); void chirp(); } }} onPointerLeave={() => highlight(false)} onFocus={() => highlight(true)} onBlur={() => highlight(false)} onClick={() => { highlight(true); void chirp(); }}>{failed ? <span>Gopher illustration unavailable.</span> : <canvas ref={canvas} aria-label="Dancing Go gopher in dithering, blue on hover" role="img"/>}</button><div className="gopher-caption"><div className="gopher-controls"><button type="button" disabled={reduced || failed} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play gopher animation' : 'Pause gopher animation'}>{paused || reduced ? <Play size={14}/> : <HugeiconsIcon icon={PauseIcon} size={14} strokeWidth={1.5} aria-hidden="true"/>} <span className="gopher-control-label">{reduced ? 'Still mode' : paused ? 'Play' : 'Pause'}</span></button><button type="button" aria-pressed={sound} aria-label={sound ? 'Mute gopher sound' : 'Enable gopher sound'} onClick={() => { setSound(!sound); if (!sound) void chirp(true); else void audio.current?.suspend(); }}>{sound ? <Volume2 size={14}/> : <HugeiconsIcon icon={VolumeOffIcon} size={14} strokeWidth={1.5} aria-hidden="true"/>} <span className="gopher-control-label">Sound {sound ? 'on' : 'off'}</span></button></div></div>{soundError && <p className="gopher-audio-error" role="status">{soundError}</p>}</>;
+  return (
+    <>
+      <button
+        type="button"
+        className="gopher-stage"
+        aria-label="Say hello to the gopher"
+        disabled={failed}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') {
+            highlight(true);
+            void chirp();
+          }
+        }}
+        onPointerLeave={() => highlight(false)}
+        onFocus={() => highlight(true)}
+        onBlur={() => highlight(false)}
+        onClick={() => {
+          highlight(true);
+          void chirp();
+        }}
+      >
+        {failed ? (
+          <span>Gopher illustration unavailable.</span>
+        ) : (
+          <canvas
+            ref={canvas}
+            aria-label="Dancing Go gopher in dithering, blue on hover"
+            role="img"
+          />
+        )}
+      </button>
+      <div className="gopher-caption">
+        <div className="gopher-controls">
+          <button
+            type="button"
+            disabled={reduced || failed}
+            onClick={() => setPaused((value) => !value)}
+            aria-label={paused ? 'Play gopher animation' : 'Pause gopher animation'}
+          >
+            {paused || reduced ? (
+              <Play size={14} />
+            ) : (
+              <HugeiconsIcon icon={PauseIcon} size={14} strokeWidth={1.5} aria-hidden="true" />
+            )}{' '}
+            <span className="gopher-control-label">
+              {reduced ? 'Still mode' : paused ? 'Play' : 'Pause'}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={sound}
+            aria-label={sound ? 'Mute gopher sound' : 'Enable gopher sound'}
+            onClick={() => {
+              setSound(!sound);
+              if (!sound) void chirp(true);
+              else void audio.current?.suspend();
+            }}
+          >
+            {sound ? (
+              <Volume2 size={14} />
+            ) : (
+              <HugeiconsIcon icon={VolumeOffIcon} size={14} strokeWidth={1.5} aria-hidden="true" />
+            )}{' '}
+            <span className="gopher-control-label">Sound {sound ? 'on' : 'off'}</span>
+          </button>
+        </div>
+      </div>
+      {soundError && (
+        <p className="gopher-audio-error" role="status">
+          {soundError}
+        </p>
+      )}
+    </>
+  );
 }
