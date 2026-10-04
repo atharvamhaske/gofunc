@@ -23,6 +23,7 @@ export function KineticScene({ still }: { still: boolean }) {
   useEffect(() => {
     const target = canvas.current;
     const context = target?.getContext('2d');
+    const surface = target?.closest<HTMLElement>('.waitlist-hero');
     const gophers = [left.current?.getContext('2d'), right.current?.getContext('2d')];
     if (!target || !context || gophers.some(gopher => !gopher)) { setFailed(true); return; }
     const ink = getComputedStyle(target).getPropertyValue('--landing-ink').trim();
@@ -43,6 +44,18 @@ export function KineticScene({ still }: { still: boolean }) {
     let visible = false;
     let animation = 0;
     let previous = 0;
+    const hover = matchMedia('(hover: hover) and (pointer: fine)');
+    const pointer = { x: 0, y: 0, toX: 0, toY: 0, strength: 0, active: false };
+
+    function move(event: PointerEvent) {
+      if (still || event.pointerType !== 'mouse' || !hover.matches) return;
+      const bounds = target!.getBoundingClientRect();
+      pointer.toX = event.clientX - bounds.left;
+      pointer.toY = event.clientY - bounds.top;
+      if (!pointer.active) { pointer.x = pointer.toX; pointer.y = pointer.toY; }
+      pointer.active = true;
+    }
+    function leave() { pointer.active = false; }
 
     function draw() {
       if (!width || !height) return;
@@ -53,19 +66,25 @@ export function KineticScene({ still }: { still: boolean }) {
       ctx.textAlign = 'center';
       ctx.fillStyle = paper || '#fff';
       const scroll = still ? 0 : Math.max(0, -target!.getBoundingClientRect().top) * .08;
+      const reach = Math.min(width * .35, 220);
       for (let y = 0; y < height + cell; y += cell) {
         for (let x = 0; x < width; x += cell) {
-          const nx = (x - width * .5) / width;
-          const ny = (y - height * .37 + scroll) / height;
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const distance = Math.hypot(dx, dy);
+          const influence = Math.max(0, 1 - distance / reach) ** 2 * pointer.strength;
+          const ripple = Math.sin(distance * .035 - time.current * 4) * influence;
+          const nx = (x - width * .5 + dx * influence * .25) / width;
+          const ny = (y - height * .37 + scroll + dy * influence * .25) / height;
           const radius = Math.hypot(nx * 1.05, ny * .8);
           const angle = Math.atan2(ny, nx);
-          const wave = Math.sin(radius * 40 - time.current * .45 + Math.sin(angle * 3 + time.current * .16) * 2.6);
+          const wave = Math.sin(radius * 40 - time.current * .45 + Math.sin(angle * 3 + time.current * .16) * 2.6 + ripple * 3);
           const density = (wave + 1) * .5;
-          const clearance = Math.min(1, Math.max(0, (Math.abs(nx) - .15) * 4 + (Math.abs(ny) - .22) * 2));
+          const clearance = Math.min(1, Math.max(0, (Math.abs(nx) - .15) * 4 + (Math.abs(ny) - .22) * 2) + influence * .28);
           if (density < .22 || clearance < .03) continue;
-          ctx.globalAlpha = density * clearance * .6;
+          ctx.globalAlpha = Math.min(1, density * clearance * (.6 + influence * .8));
           const index = Math.min(glyphs.length - 1, Math.floor(density * (glyphs.length - 1)));
-          ctx.fillText(glyphs[index], x, y);
+          ctx.fillText(glyphs[index], x + ripple * 12, y + ripple * 8);
         }
       }
       ctx.globalAlpha = 1;
@@ -86,7 +105,12 @@ export function KineticScene({ still }: { still: boolean }) {
 
     function tick(timestamp: number) {
       if (!previous || timestamp - previous >= 50) {
-        if (previous) time.current += Math.min(timestamp - previous, 100) / 1000;
+        const elapsed = previous ? Math.min(timestamp - previous, 100) / 1000 : .05;
+        time.current += elapsed;
+        const smoothing = 1 - Math.exp(-elapsed * 12);
+        pointer.x += (pointer.toX - pointer.x) * smoothing;
+        pointer.y += (pointer.toY - pointer.y) * smoothing;
+        pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * smoothing;
         previous = timestamp;
         draw();
       }
@@ -98,6 +122,7 @@ export function KineticScene({ still }: { still: boolean }) {
       draw();
       if (!still && visible && !document.hidden) animation = requestAnimationFrame(tick);
     }
+    const visibility = () => { if (document.hidden) leave(); update(); };
     const resize = new ResizeObserver(() => {
       const bounds = target.getBoundingClientRect();
       width = bounds.width; height = bounds.height;
@@ -108,8 +133,13 @@ export function KineticScene({ still }: { still: boolean }) {
     });
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
     resize.observe(target); intersection.observe(target);
-    document.addEventListener('visibilitychange', update);
-    return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); document.removeEventListener('visibilitychange', update); };
+    surface?.addEventListener('pointerenter', move);
+    surface?.addEventListener('pointermove', move, { passive: true });
+    surface?.addEventListener('pointerleave', leave);
+    hover.addEventListener('change', leave);
+    window.addEventListener('blur', leave);
+    document.addEventListener('visibilitychange', visibility);
+    return () => { cancelAnimationFrame(animation); resize.disconnect(); intersection.disconnect(); surface?.removeEventListener('pointerenter', move); surface?.removeEventListener('pointermove', move); surface?.removeEventListener('pointerleave', leave); hover.removeEventListener('change', leave); window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', visibility); };
   }, [frames, still]);
 
   return <>

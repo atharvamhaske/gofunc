@@ -11,4 +11,4 @@ bun run build
 
 Open `/wt` on the dev server. The homepage stays at `/`.
 
-Set `VITE_WAITLIST_ENDPOINT` in `web/.env.local` to enable email signup. The endpoint must accept a JSON POST `{ "email": "..." }`, allow the page’s origin, and return a successful HTTP status only after accepting the signup. Without an endpoint, the page links to GitHub releases for launch updates. Never place private keys in a `VITE_` variable.
+Set `VITE_WAITLIST_ENDPOINT` in `web/.env.local` to enable email signup. The endpoint must accept a JSON POST `{ "email": "..." }`, allow the page’s origin, and return a successful HTTP status only after accepting the signup. Without an endpoint, the page links to `https://x.com/atharvaxdevs` for launch updates. Never place private keys in a `VITE_` variable.

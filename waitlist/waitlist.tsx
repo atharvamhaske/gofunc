@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { KineticScene } from './kinetic-scene';
 import './waitlist.css';
 
-const repository = 'https://github.com/atharvamhaske/gofunc';
+const updates = 'https://x.com/atharvaxdevs';
 
 export function Waitlist({ endpoint }: { endpoint?: string }) {
-  const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const request = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const hero = useRef<HTMLElement>(null);
-  const still = paused || reduced;
 
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,22 +20,35 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
   }, []);
 
   useEffect(() => {
+    const title = heading.current;
     const letters = Array.from(heading.current?.querySelectorAll<HTMLElement>('[data-letter]') ?? []);
+    const hover = matchMedia('(hover: hover) and (pointer: fine)');
+    let animations: Animation[] = [];
     let frame = 0;
     const paint = () => {
       frame = 0;
       const bounds = hero.current?.getBoundingClientRect();
-      const progress = still || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / bounds.height));
+      const progress = reduced || !bounds ? 0 : Math.min(1, Math.max(0, -bounds.top / bounds.height));
       letters.forEach((letter, index) => {
         const offset = Math.sin(index * .65) * progress;
         letter.style.transform = `translateY(${offset * 28}px) rotate(${offset * 5}deg)`;
       });
     };
     const scroll = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const wave = (event: PointerEvent) => {
+      if (reduced || event.pointerType !== 'mouse' || !hover.matches) return;
+      animations.forEach(animation => animation.cancel());
+      animations = letters.map((letter, index) => letter.firstElementChild!.animate([
+        { transform: 'translateY(0) rotate(0deg)' },
+        { transform: 'translateY(-8px) rotate(-2deg)', offset: .4 },
+        { transform: 'translateY(0) rotate(0deg)' },
+      ], { duration: 480, delay: index * 30, easing: 'cubic-bezier(.23,1,.32,1)' }));
+    };
     paint();
-    if (!still) window.addEventListener('scroll', scroll, { passive: true });
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', scroll); };
-  }, [still]);
+    if (!reduced) window.addEventListener('scroll', scroll, { passive: true });
+    title?.addEventListener('pointerenter', wave);
+    return () => { cancelAnimationFrame(frame); animations.forEach(animation => animation.cancel()); window.removeEventListener('scroll', scroll); title?.removeEventListener('pointerenter', wave); };
+  }, [reduced]);
 
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,13 +72,11 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
     finally { clearTimeout(timeout); request.current = null; }
   }
 
-  return <main className="landing-page waitlist-page" data-still={still}>
+  return <main className="landing-page waitlist-page" data-still={reduced}>
     <a className="waitlist-skip" href="#waitlist">Skip to launch updates</a>
     <section ref={hero} className="waitlist-hero" aria-labelledby="coming-soon">
-      <KineticScene still={still}/>
-      <div className="waitlist-topline"><span><i aria-hidden="true"/> THE LAB IS WARMING UP</span><button type="button" className="waitlist-motion" disabled={reduced} aria-label={still ? 'Play background animation' : 'Pause background animation'} aria-pressed={still} onClick={() => setPaused(value => !value)}>{still ? <Play size={13}/> : <Pause size={13}/>}<span>{reduced ? 'Still mode' : paused ? 'Play motion' : 'Pause motion'}</span></button></div>
+      <KineticScene still={reduced}/>
       <div className="waitlist-content">
-        <p className="waitlist-eyebrow">A little curiosity. A lot of goroutines.</p>
         <h1 ref={heading} id="coming-soon" aria-label="Coming soon.">{['Coming', 'soon.'].map((word, row) => <span className="waitlist-title-line" aria-hidden="true" key={word}>{Array.from(word).map((letter, index) => <span data-letter key={index}><span style={{ '--letter-delay': `${(row * 6 + index) * 35}ms` } as CSSProperties}>{letter}</span></span>)}</span>)}</h1>
         <div id="waitlist" className="waitlist-invitation">
           <h2>Be first in when the lab opens.</h2>
@@ -75,7 +84,7 @@ export function Waitlist({ endpoint }: { endpoint?: string }) {
             <label className="waitlist-sr-only" htmlFor="waitlist-email">Email address</label>
             <div className="waitlist-input-row"><input id="waitlist-email" type="email" name="email" autoComplete="email" placeholder="Your email address" required maxLength={254} disabled={status === 'sending' || status === 'success'} aria-describedby="waitlist-status"/><button type="submit" disabled={status === 'sending' || status === 'success'}>{status === 'success' ? <>You’re on the list <Check size={16}/></> : status === 'sending' ? 'Joining…' : <>Keep me in the loop <ArrowUpRight size={16}/></>}</button></div>
             <p id="waitlist-status" className="waitlist-fineprint" role="status">{status === 'success' ? 'You’re in. We’ll email you when the lab opens.' : status === 'error' ? 'Couldn’t join just yet. Please try again.' : 'Just the opening bell. No noise.'}</p>
-          </form> : <div className="waitlist-updates"><a className="waitlist-cta" href={`${repository}/releases`}>Follow the opening <ArrowUpRight size={17}/></a><p className="waitlist-fineprint">Follow our releases for the first look.</p></div>}
+          </form> : <div className="waitlist-updates"><a className="waitlist-cta" href={updates}>Follow the opening <ArrowUpRight size={17}/></a><p className="waitlist-fineprint">Follow @atharvaxdevs for the first look.</p></div>}
         </div>
       </div>
     </section>
