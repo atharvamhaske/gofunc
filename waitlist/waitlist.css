@@ -38,7 +38,7 @@ html:has(.waitlist-page),body:has(.waitlist-page){overflow:hidden;overscroll-beh
 }
 @media(max-width:760px){
   .waitlist-hero{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto auto auto 1fr;gap:clamp(24px,3svh,32px);padding:clamp(16px,3vw,24px)}
-  .waitlist-content h1{grid-column:1/-1;grid-row:2;font-size:clamp(60px,16vw,112px);line-height:1}
+  .waitlist-content h1{grid-column:1/-1;grid-row:2;font-size:clamp(68px,22vw,144px);line-height:1}
   .waitlist-gopher{grid-row:3;width:clamp(64px,20vw,100px)}
   .waitlist-gopher-right{grid-column:2}
   .waitlist-invitation{grid-column:1/-1;grid-row:4;max-width:420px}
