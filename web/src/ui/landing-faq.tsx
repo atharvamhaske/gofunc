@@ -62,7 +62,11 @@ function Question({
       aria-controls={open ? ids.answer : undefined}
       onClick={onToggle}
       style={{
-        transitionProperty: 'background-color, color',
+        transitionProperty: 'background-color, border-color, color',
+        color: '#262626',
+        backgroundColor: open ? '#eff6ff' : '#f5f5f5',
+        border: '1px solid',
+        borderColor: open ? '#bfdbfe' : 'transparent',
         transitionDuration: '200ms',
         fontSize: '15px',
         lineHeight: 1.4,
@@ -72,12 +76,7 @@ function Question({
       layoutDependency={openId}
       transition={reduced ? INSTANT : SHIFT}
       whileTap={reduced ? undefined : { scale: 0.97 }}
-      className={cn(
-        'max-w-[85%] cursor-pointer self-start rounded-[18px] rounded-bl-[6px] px-4 py-2.5 text-left text-[15px] leading-[1.4] tracking-[-0.01em] text-black transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#868593]/50 dark:text-white',
-        open
-          ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#333333] dark:shadow-none'
-          : 'bg-[#F4F4F9] dark:bg-[#262626]',
-      )}
+      className="max-w-[85%] cursor-pointer self-start rounded-[18px] rounded-bl-[6px] px-4 py-3 text-left text-[15px] leading-[1.4] tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50"
     >
       {item.question}
     </motion.button>
@@ -107,14 +106,14 @@ function Answer({ item, ids, open, openId, reduced, avatar }: BubbleProps & { av
           <section
             id={ids.answer}
             aria-labelledby={ids.question}
-            className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[var(--faq-accent)] px-4 py-2.5 text-[15px] leading-[1.45] tracking-[-0.01em] text-white"
+            className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[var(--faq-accent)] px-4 py-3 text-[15px] leading-[1.6] tracking-[-0.01em] text-white"
           >
             {item.answer}
           </section>
           {avatar != null && (
             <span
               aria-hidden
-              className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/60 text-[var(--faq-accent)] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.15)] backdrop-blur-2xl backdrop-saturate-150 dark:bg-white/[0.07] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)] [&>img]:size-full [&>img]:object-cover"
+              className="flex h-9 w-6 shrink-0 items-end justify-center text-[var(--faq-accent)] [&>img]:size-full [&>img]:object-contain"
             >
               {avatar}
             </span>
@@ -173,7 +172,7 @@ export function Faq({
       data-slot="faq"
       onKeyDown={onKeyDown}
       style={{ '--faq-accent': accent, ...style } as CSSProperties}
-      className={cn('relative flex w-full max-w-xl flex-col gap-3', className)}
+      className={cn('relative flex w-full flex-col gap-4 sm:gap-5', className)}
       {...props}
     >
       {items.map((item) => {
