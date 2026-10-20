@@ -20,6 +20,7 @@ import {
   FileCode2,
   FlaskConical,
   GitBranch,
+  House,
   Layers,
   Loader2,
   Menu,
@@ -81,7 +82,7 @@ const views = [
 ] as const;
 type View = (typeof views)[number];
 const viewPaths: Record<View, string> = {
-  Timeline: '',
+  Timeline: 'timeline',
   'G-M-P': 'scheduler',
   'Memory & GC': 'memory',
   Profiles: 'profiles',
@@ -115,6 +116,7 @@ export default function App() {
     [mode, setMode] = useState<string>('trace');
   const { view: slug = '' } = useParams();
   const navigate = useNavigate();
+  const isHome = slug === '';
   const view = views.find((item) => viewPaths[item] === slug) ?? 'Timeline';
   const setView = (next: View) => navigate(viewURL(next));
   const [report, setReport] = useState<Report>(),
@@ -239,6 +241,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [playing]);
   const accept = (r: Report) => {
+    if (isHome) setView(r.trace ? 'Timeline' : r.profiles ? 'Profiles' : 'Tools');
     setPrevious(report);
     setReport(r);
     setRuns((old) => [...old.slice(-9), r]);
@@ -253,7 +256,8 @@ export default function App() {
     setPlaying(false);
   }
   function choose(item: Lab, version = 'minimal') {
-    if (view === 'Challenges') setView('Learn');
+    if (isHome) setView('Timeline');
+    else if (view === 'Challenges') setView('Learn');
     clearCapture();
     setParams({ jobs: 8, workers: 3, buffer: 2, delayMS: 8 });
     setLab(item);
@@ -340,7 +344,7 @@ export default function App() {
   }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      if (!isHome && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
         void run();
       }
@@ -451,7 +455,7 @@ export default function App() {
       .map((e) => ({ process: p.name, index, event: e })),
   );
 
-  if (!Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
+  if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
     <div className="app-shell [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
@@ -505,12 +509,21 @@ export default function App() {
           id="workspace-navigation"
           className={`min-h-0 flex-1 flex-col min-[601px]:flex ${mobileNavigationOpen ? 'flex max-[600px]:mt-5 [&_.nav-item]:flex! [&_.catalog-scroll]:block! [&_.section-label]:flex! [&_.sidebar-bottom]:flex! [&_.workspace-label]:block! [&_.sidebar-divider]:block! max-[600px]:[&_.catalog-scroll]:max-h-[50dvh]' : 'hidden'}`}
         >
-          <div className="workspace-label sidebar-detail">YOUR WORKSPACE</div>
+          <Link
+            to="/lab"
+            aria-label="Home"
+            title="Home"
+            className={`nav-item ${isHome ? 'active bg-blue-50! text-blue-700!' : ''}`}
+          >
+            <House size={16} />
+            <span className="sidebar-label">Home</span>
+          </Link>
+          <div className="workspace-label sidebar-detail mt-5">WORKSPACE</div>
           <button
             type="button"
             aria-label="Scratch experiment"
             title="Scratch experiment"
-            className={`nav-item ${!lab && view !== 'Challenges' ? 'active' : ''}`}
+            className={`nav-item ${!isHome && !lab && view !== 'Challenges' ? 'active' : ''}`}
             onClick={() => {
               clearCapture();
               setLab(undefined);
@@ -638,10 +651,14 @@ export default function App() {
               {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </button>
             <h1 className="m-0 truncate text-base font-medium tracking-normal">
-              {view === 'Challenges' ? 'Challenges' : (lab?.title ?? 'Scratch experiment')}
+              {isHome
+                ? 'Home'
+                : view === 'Challenges'
+                  ? 'Challenges'
+                  : (lab?.title ?? 'Scratch experiment')}
             </h1>
           </div>
-          {report && (
+          {!isHome && report && (
             <button
               type="button"
               className="button small"
@@ -652,1067 +669,1109 @@ export default function App() {
             </button>
           )}
         </header>
-        <div className="control-bar" hidden={view === 'Challenges'}>
-          <div className="variant-group">
-            {lab
-              ? ['minimal', 'production', 'broken'].map((v) => (
+        {isHome ? (
+          <WorkspaceHome
+            catalog={catalog}
+            runs={runs}
+            local={local}
+            error={error}
+            onStart={() => {
+              clearCapture();
+              setLab(undefined);
+              setSource(starter);
+              setView('Timeline');
+            }}
+            onImport={() => {
+              importTarget.current = 'main';
+              file.current?.click();
+            }}
+            onChoose={choose}
+            onConnect={() => setSettings(true)}
+            onRepository={() => setView('Repository')}
+            onOpenRun={(capture) => {
+              setReport(capture);
+              setEvent(undefined);
+              if (capture.source) setSource(capture.source);
+              setView(capture.trace ? 'Timeline' : capture.profiles ? 'Profiles' : 'Tools');
+            }}
+          />
+        ) : (
+          <>
+            <div className="control-bar" hidden={view === 'Challenges'}>
+              <div className="variant-group">
+                {lab
+                  ? ['minimal', 'production', 'broken'].map((v) => (
+                      <button
+                        type="button"
+                        className={variant === v ? 'current' : ''}
+                        key={v}
+                        onClick={() => choose(lab, v)}
+                      >
+                        <FlaskConical size={14} aria-hidden="true" />
+                        {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
+                      </button>
+                    ))
+                  : null}
+              </div>
+              <div className="run-controls">
+                <label>
+                  TOOL{' '}
+                  <select aria-label="Tool" value={mode} onChange={(e) => setMode(e.target.value)}>
+                    {modes.map((m) => (
+                      <option key={m} value={m} disabled={!local && !hostedModes.has(m)}>
+                        {m === 'trace' ? 'Run + trace' : m === 'profile' ? 'Collect profiles' : m}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  P{' '}
+                  <select
+                    aria-label="GOMAXPROCS"
+                    value={procs}
+                    onChange={(e) => setProcs(+e.target.value)}
+                  >
+                    {[1, 2, 4, 8].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  GOGC{' '}
+                  <select aria-label="GOGC" value={gogc} onChange={(e) => setGogc(+e.target.value)}>
+                    {[20, 100, 500].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+                {busy ? (
                   <button
                     type="button"
-                    className={variant === v ? 'current' : ''}
-                    key={v}
-                    onClick={() => choose(lab, v)}
+                    className="button stop"
+                    onClick={() => controller.current?.abort()}
                   >
-                    <FlaskConical size={14} aria-hidden="true" />
-                    {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
+                    <Square size={13} />
+                    Stop
                   </button>
-                ))
-              : null}
-          </div>
-          <div className="run-controls">
-            <label>
-              TOOL{' '}
-              <select aria-label="Tool" value={mode} onChange={(e) => setMode(e.target.value)}>
-                {modes.map((m) => (
-                  <option key={m} value={m} disabled={!local && !hostedModes.has(m)}>
-                    {m === 'trace' ? 'Run + trace' : m === 'profile' ? 'Collect profiles' : m}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              P{' '}
-              <select
-                aria-label="GOMAXPROCS"
-                value={procs}
-                onChange={(e) => setProcs(+e.target.value)}
-              >
-                {[1, 2, 4, 8].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              GOGC{' '}
-              <select aria-label="GOGC" value={gogc} onChange={(e) => setGogc(+e.target.value)}>
-                {[20, 100, 500].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            {busy ? (
-              <button
-                type="button"
-                className="button stop"
-                onClick={() => controller.current?.abort()}
-              >
-                <Square size={13} />
-                Stop
-              </button>
-            ) : (
-              <button type="button" className="button primary" onClick={() => void run()}>
-                <Play size={14} fill="currentColor" />
-                Run experiment<span className="shortcut">⌘ ↵</span>
-              </button>
-            )}
-          </div>
-        </div>
-        {error && (
-          <div className="notice error" role="alert">
-            {error}
-            <button
-              type="button"
-              aria-label="Dismiss error"
-              className="icon-button"
-              onClick={() => setError('')}
-            >
-              <X size={14} />
-            </button>
-          </div>
-        )}
-        {report && !report.source && (
-          <div className="notice">
-            This capture has no attached source. The editor is a separate scratch program.
-          </div>
-        )}
-        {report?.source && report.source !== source && (
-          <div className="notice">
-            Source has changed since this capture. Run again to update the evidence.
-          </div>
-        )}
-        {busy && (
-          <div className="notice">
-            <Loader2 className="spin" size={15} />
-            Collecting evidence from the real toolchain…
-          </div>
-        )}
-        <section
-          className={`workbench min-w-0 min-h-0! ${view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
-        >
-          <div className="source-pane">
-            <div className="panel-heading">
-              <span>
-                <Braces size={14} />
-                main.go
-              </span>
-              <div className="source-actions">
+                ) : (
+                  <button type="button" className="button primary" onClick={() => void run()}>
+                    <Play size={14} fill="currentColor" />
+                    Run experiment<span className="shortcut">⌘ ↵</span>
+                  </button>
+                )}
+              </div>
+            </div>
+            {error && (
+              <div className="notice error" role="alert">
+                {error}
                 <button
                   type="button"
-                  className="button small copy-button"
-                  onClick={() => void copyCode()}
-                  aria-label="Copy code"
+                  aria-label="Dismiss error"
+                  className="icon-button"
+                  onClick={() => setError('')}
                 >
-                  <CopyFeedback copied={copyState === 'copied'} />
-                  <span role="status" aria-live="polite">
-                    {copyState === 'copied'
-                      ? 'Copied'
-                      : copyState === 'failed'
-                        ? 'Copy failed'
-                        : 'Copy code'}
-                  </span>
+                  <X size={14} />
                 </button>
               </div>
-            </div>
-            <CodeMirror
-              value={source}
-              height="100%"
-              extensions={[go(), editorTheme, EditorView.lineWrapping]}
-              onCreateEditor={(v) => {
-                editor.current = v;
-              }}
-              onChange={setSource}
-              readOnly={!local && !!lab}
-              basicSetup={{ foldGutter: false, highlightActiveLine: true }}
-            />
-            {lab && (
-              <div className="parameters">
-                {Object.entries(params).map(([key, value]) => (
-                  <label key={key}>
-                    {key}
-                    <input
-                      aria-label={key}
-                      type="number"
-                      min={key === 'workers' || key === 'jobs' ? 1 : 0}
-                      max={key === 'delayMS' ? 100 : 64}
-                      value={value}
-                      onChange={(e) => changeParam(key as keyof typeof params, +e.target.value)}
-                    />
-                  </label>
-                ))}
+            )}
+            {report && !report.source && (
+              <div className="notice">
+                This capture has no attached source. The editor is a separate scratch program.
               </div>
             )}
-            <details className="prediction">
-              <summary className="flex cursor-pointer items-center gap-2 text-sm text-neutral-500">
-                <CircleHelp size={14} />
-                Predict the outcome
-              </summary>
-              <textarea
-                aria-label="Prediction"
-                placeholder={lab?.question ?? 'Which goroutine do you expect to block first?'}
-                value={prediction}
-                onChange={(e) => setPrediction(e.target.value)}
-              />
-            </details>
-          </div>
-          <div className="observation-pane">
-            <div className="view-tabs">
-              {views.slice(0, 4).map((v) => (
-                <Link
-                  className={view === v ? 'active' : ''}
-                  aria-current={view === v ? 'page' : undefined}
-                  key={v}
-                  to={viewURL(v)}
-                >
-                  {v}
-                </Link>
-              ))}
-              <WorkspaceViewMenu view={view} onSelect={setView} />
-            </div>
-            <div className="view-content">
-              {view === 'Challenges' && (
-                <Challenges
-                  repo={repo}
-                  setRepo={setRepo}
-                  local={local}
-                  onPrepare={(path, trace) => {
-                    setCommand(
-                      JSON.stringify(['go', 'test', ...(trace ? [] : ['-race']), `./${path}`]),
-                    );
-                    setEntry('.');
-                    setMode(trace ? 'trace' : 'run');
-                    setView('Repository');
-                  }}
-                />
-              )}
-              {view === 'Timeline' &&
-                (trace ? (
-                  <>
-                    <div className="trace-toolbar">
-                      <span className="live-label">
-                        <span />
-                        CAPTURED EXECUTION
+            {report?.source && report.source !== source && (
+              <div className="notice">
+                Source has changed since this capture. Run again to update the evidence.
+              </div>
+            )}
+            {busy && (
+              <div className="notice">
+                <Loader2 className="spin" size={15} />
+                Collecting evidence from the real toolchain…
+              </div>
+            )}
+            <section
+              className={`workbench min-w-0 min-h-0! ${view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+            >
+              <div className="source-pane">
+                <div className="panel-heading">
+                  <span>
+                    <Braces size={14} />
+                    main.go
+                  </span>
+                  <div className="source-actions">
+                    <button
+                      type="button"
+                      className="button small copy-button"
+                      onClick={() => void copyCode()}
+                      aria-label="Copy code"
+                    >
+                      <CopyFeedback copied={copyState === 'copied'} />
+                      <span role="status" aria-live="polite">
+                        {copyState === 'copied'
+                          ? 'Copied'
+                          : copyState === 'failed'
+                            ? 'Copy failed'
+                            : 'Copy code'}
                       </span>
-                      <input
-                        aria-label="Filter goroutines"
-                        placeholder="Filter goroutines…"
-                        value={filter}
-                        onChange={(e) => setFilter(e.target.value)}
-                      />
-                      <label className="checkbox">
+                    </button>
+                  </div>
+                </div>
+                <CodeMirror
+                  value={source}
+                  height="100%"
+                  extensions={[go(), editorTheme, EditorView.lineWrapping]}
+                  onCreateEditor={(v) => {
+                    editor.current = v;
+                  }}
+                  onChange={setSource}
+                  readOnly={!local && !!lab}
+                  basicSetup={{ foldGutter: false, highlightActiveLine: true }}
+                />
+                {lab && (
+                  <div className="parameters">
+                    {Object.entries(params).map(([key, value]) => (
+                      <label key={key}>
+                        {key}
                         <input
-                          type="checkbox"
-                          checked={runtimeRows}
-                          onChange={(e) => setRuntimeRows(e.target.checked)}
+                          aria-label={key}
+                          type="number"
+                          min={key === 'workers' || key === 'jobs' ? 1 : 0}
+                          max={key === 'delayMS' ? 100 : 64}
+                          value={value}
+                          onChange={(e) => changeParam(key as keyof typeof params, +e.target.value)}
                         />
-                        runtime
                       </label>
-                    </div>
-                    <div className="timeline-ruler">
-                      <span>GOROUTINE</span>
-                      {[0, 0.25, 0.5, 0.75, 1].map((n) => (
-                        <small key={n}>{ns(trace.duration * n)}</small>
-                      ))}
-                    </div>
-                    <div className="timeline-scroll">
-                      {visible.map((g) => (
-                        <div className="timeline-row" key={g.id}>
-                          <div className="row-name" title={g.name}>
-                            <strong>G{g.id}</strong>
-                            <small>{g.name.replace('main.', '')}</small>
+                    ))}
+                  </div>
+                )}
+                <details className="prediction">
+                  <summary className="flex cursor-pointer items-center gap-2 text-sm text-neutral-500">
+                    <CircleHelp size={14} />
+                    Predict the outcome
+                  </summary>
+                  <textarea
+                    aria-label="Prediction"
+                    placeholder={lab?.question ?? 'Which goroutine do you expect to block first?'}
+                    value={prediction}
+                    onChange={(e) => setPrediction(e.target.value)}
+                  />
+                </details>
+              </div>
+              <div className="observation-pane">
+                <div className="view-tabs">
+                  {views.slice(0, 4).map((v) => (
+                    <Link
+                      className={view === v ? 'active' : ''}
+                      aria-current={view === v ? 'page' : undefined}
+                      key={v}
+                      to={viewURL(v)}
+                    >
+                      {v}
+                    </Link>
+                  ))}
+                  <WorkspaceViewMenu view={view} onSelect={setView} />
+                </div>
+                <div className="view-content">
+                  {view === 'Challenges' && (
+                    <Challenges
+                      repo={repo}
+                      setRepo={setRepo}
+                      local={local}
+                      onPrepare={(path, trace) => {
+                        setCommand(
+                          JSON.stringify(['go', 'test', ...(trace ? [] : ['-race']), `./${path}`]),
+                        );
+                        setEntry('.');
+                        setMode(trace ? 'trace' : 'run');
+                        setView('Repository');
+                      }}
+                    />
+                  )}
+                  {view === 'Timeline' &&
+                    (trace ? (
+                      <>
+                        <div className="trace-toolbar">
+                          <span className="live-label">
+                            <span />
+                            CAPTURED EXECUTION
+                          </span>
+                          <input
+                            aria-label="Filter goroutines"
+                            placeholder="Filter goroutines…"
+                            value={filter}
+                            onChange={(e) => setFilter(e.target.value)}
+                          />
+                          <label className="checkbox">
+                            <input
+                              type="checkbox"
+                              checked={runtimeRows}
+                              onChange={(e) => setRuntimeRows(e.target.checked)}
+                            />
+                            runtime
+                          </label>
+                        </div>
+                        <div className="timeline-ruler">
+                          <span>GOROUTINE</span>
+                          {[0, 0.25, 0.5, 0.75, 1].map((n) => (
+                            <small key={n}>{ns(trace.duration * n)}</small>
+                          ))}
+                        </div>
+                        <div className="timeline-scroll">
+                          {visible.map((g) => (
+                            <div className="timeline-row" key={g.id}>
+                              <div className="row-name" title={g.name}>
+                                <strong>G{g.id}</strong>
+                                <small>{g.name.replace('main.', '')}</small>
+                              </div>
+                              <div className="timeline-track">
+                                {g.segments
+                                  .filter(
+                                    (s) =>
+                                      s.start <= (trace.duration * progress) / 100 &&
+                                      s.state !== 'NotExist',
+                                  )
+                                  .map((s, i) => (
+                                    <button
+                                      type="button"
+                                      key={i}
+                                      className={`segment ${event?.id === s.event ? 'chosen' : ''}`}
+                                      style={{
+                                        left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
+                                        width: `${Math.max(0.25, ((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100)}%`,
+                                        background: stateColor(s.state),
+                                      }}
+                                      title={`G${g.id}: ${s.state} · ${ns(s.end - s.start)}${s.open ? ' · capture boundary' : ''}`}
+                                      onClick={() => selectEvent(trace.events[s.event])}
+                                    />
+                                  ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="timeline-footer">
+                          <div className="legend">
+                            {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
+                              <span key={s}>
+                                <i style={{ background: stateColor(s) }} />
+                                {s}
+                              </span>
+                            ))}
                           </div>
-                          <div className="timeline-track">
-                            {g.segments
-                              .filter(
-                                (s) =>
-                                  s.start <= (trace.duration * progress) / 100 &&
-                                  s.state !== 'NotExist',
-                              )
-                              .map((s, i) => (
+                          <button
+                            type="button"
+                            className="icon-button"
+                            title="Play captured timeline"
+                            onClick={() => {
+                              if (progress >= 100) setProgress(0);
+                              setPlaying(!playing);
+                            }}
+                          >
+                            <Play size={14} />
+                          </button>
+                          <input
+                            aria-label="Playback position"
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={progress}
+                            onChange={(e) => setProgress(+e.target.value)}
+                          />
+                        </div>
+                        <div className="stats-strip">
+                          <Metric label="GOROUTINES" value={String(trace.goroutines.length)} />
+                          <Metric label="TRACE DURATION" value={ns(trace.duration)} />
+                          <Metric label="EVENTS" value={trace.events.length.toLocaleString()} />
+                          <Metric label="WAITING · SUM" value={ns(waitingTime(trace))} />
+                        </div>
+                        {trace.incomplete && (
+                          <div className="notice error">
+                            Partial capture. Missing intervals cannot be reconstructed reliably.
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <Empty
+                        icon={<Activity size={30} />}
+                        title="No execution captured"
+                        text="Run your code to capture its real execution. The timeline will show when each goroutine runs, waits, and wakes."
+                        action={
+                          <button type="button" className="button" onClick={() => void run()}>
+                            <Play size={14} />
+                            Capture your first trace
+                          </button>
+                        }
+                      />
+                    ))}
+                  {view === 'G-M-P' &&
+                    (trace ? (
+                      <>
+                        <div className="section-intro">
+                          <h2>Goroutines across the runtime</h2>
+                          <p>
+                            Compare captured behavior, then select a goroutine to inspect its
+                            recorded execution context. P and M IDs are observations across the
+                            capture, not permanent ownership.
+                          </p>
+                        </div>
+                        <div className="mb-6 max-h-80 overflow-auto rounded-lg border border-neutral-200">
+                          <table className="w-full text-left text-sm">
+                            <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                              <tr>
+                                {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map(
+                                  (label) => (
+                                    <th
+                                      key={label}
+                                      className="px-3 py-3 font-medium whitespace-nowrap"
+                                    >
+                                      {label}
+                                    </th>
+                                  ),
+                                )}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {trace.goroutines.map((goroutine) => {
+                                const running = goroutine.segments.filter(
+                                  (segment) => segment.state === 'Running',
+                                );
+                                const waiting = goroutine.segments.filter(
+                                  (segment) => segment.state === 'Waiting',
+                                );
+                                const duration = (segments: typeof running) =>
+                                  segments.reduce(
+                                    (total, segment) =>
+                                      total + Math.max(0, segment.end - segment.start),
+                                    0,
+                                  );
+                                const processors = [
+                                  ...new Set(
+                                    running.map((segment) => segment.p).filter((id) => id >= 0),
+                                  ),
+                                ];
+                                const threads = [
+                                  ...new Set(
+                                    running.map((segment) => segment.m).filter((id) => id >= 0),
+                                  ),
+                                ];
+                                const firstRunning = running[0];
+                                const recorded = firstRunning
+                                  ? eventsById.get(firstRunning.event)
+                                  : undefined;
+                                return (
+                                  <tr
+                                    key={goroutine.id}
+                                    className={
+                                      event?.g === goroutine.id
+                                        ? 'bg-neutral-100'
+                                        : 'border-t border-neutral-100'
+                                    }
+                                  >
+                                    <td className="px-3 py-3">
+                                      <button
+                                        type="button"
+                                        disabled={!recorded}
+                                        className="inline-flex items-center gap-2 rounded text-left hover:underline"
+                                        onClick={() => recorded && selectEvent(recorded)}
+                                        title={goroutine.name || `Goroutine ${goroutine.id}`}
+                                      >
+                                        <Activity size={14} aria-hidden="true" />G{goroutine.id}
+                                      </button>
+                                    </td>
+                                    <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                                      {ns(duration(running))}
+                                    </td>
+                                    <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                                      {ns(duration(waiting))}
+                                    </td>
+                                    <td className="px-3 py-3 text-neutral-500">
+                                      {processors.map((id) => `P${id}`).join(', ') || '—'} /{' '}
+                                      {threads.map((id) => `M${id}`).join(', ') || '—'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                        {trace.incomplete && (
+                          <p className="callout">
+                            Partial capture: totals include only recorded intervals.
+                          </p>
+                        )}
+                        {event ? (
+                          <div className="gmp-diagram">
+                            {[
+                              ['G', event?.g, 'Goroutine'],
+                              ['P', event?.p, 'Processor'],
+                              ['M', event?.m, 'OS thread'],
+                            ].map(([letter, id, label], i) => (
+                              <React.Fragment key={String(letter)}>
+                                {i > 0 && <ArrowRight size={20} />}
+                                <div>
+                                  <small>{label}</small>
+                                  <strong>
+                                    {letter}
+                                    {typeof id === 'number' && id >= 0 ? id : '?'}
+                                  </strong>
+                                  <span>recorded event context</span>
+                                </div>
+                              </React.Fragment>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mb-4 text-sm text-neutral-500">
+                            Select a goroutine to see its recorded G → P → M context.
+                          </p>
+                        )}
+                        <details className="mb-4 rounded-lg border border-neutral-200 p-3">
+                          <summary className="cursor-pointer text-sm font-medium">
+                            Recorded running events
+                          </summary>
+                          <EventList
+                            events={trace.events.filter((e) => e.to === 'Running')}
+                            select={selectEvent}
+                          />
+                        </details>
+                        <details className="rounded-lg border border-neutral-200 p-3">
+                          <summary className="cursor-pointer text-sm font-medium">
+                            Goroutine creation relationships
+                          </summary>
+                          <div className="creation-graph">
+                            {trace.goroutines
+                              .filter((g) => g.parent >= 0)
+                              .map((g) => (
                                 <button
                                   type="button"
-                                  key={i}
-                                  className={`segment ${event?.id === s.event ? 'chosen' : ''}`}
-                                  style={{
-                                    left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
-                                    width: `${Math.max(0.25, ((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100)}%`,
-                                    background: stateColor(s.state),
+                                  key={g.id}
+                                  onClick={() => {
+                                    const e = trace.events.find(
+                                      (e) => e.g === g.id && e.from === 'NotExist',
+                                    );
+                                    if (e) selectEvent(e);
                                   }}
-                                  title={`G${g.id}: ${s.state} · ${ns(s.end - s.start)}${s.open ? ' · capture boundary' : ''}`}
-                                  onClick={() => selectEvent(trace.events[s.event])}
+                                >
+                                  G{g.parent}
+                                  <ArrowRight size={13} />G{g.id}
+                                </button>
+                              ))}
+                          </div>
+                        </details>
+                      </>
+                    ) : (
+                      <Empty
+                        icon={<Boxes size={30} />}
+                        title="Capture the scheduler’s evidence."
+                        text="G-M-P views use real event context from a trace."
+                      />
+                    ))}
+                  {view === 'Memory & GC' && (
+                    <>
+                      <div className="section-intro">
+                        <h2>Allocation is a runtime cost.</h2>
+                        <p>
+                          Collect profiles for heap and allocation samples. Change GOGC and compare
+                          repeated runs. Instrumentation itself contributes overhead.
+                        </p>
+                      </div>
+                      <div className="stats-grid">
+                        {Object.entries(report?.stats ?? {}).map(([key, value]) => (
+                          <Metric
+                            key={key}
+                            label={key}
+                            value={typeof value === 'number' ? value.toLocaleString() : value}
+                          />
+                        ))}
+                      </div>
+                      {metricEvents.length > 0 && (
+                        <>
+                          <h3 className="subheading">Runtime metric samples</h3>
+                          <div className="metric-chart">
+                            {metricEvents
+                              .filter((e) => e.category?.includes('heap'))
+                              .map((e) => (
+                                <button
+                                  type="button"
+                                  key={e.id}
+                                  title={`${e.category}: ${e.value}`}
+                                  style={{
+                                    height: `${Math.max(2, ((e.value ?? 0) / Math.max(...metricEvents.map((e) => e.value ?? 0), 1)) * 100)}%`,
+                                  }}
+                                  onClick={() => selectEvent(e)}
                                 />
                               ))}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="timeline-footer">
-                      <div className="legend">
-                        {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
-                          <span key={s}>
-                            <i style={{ background: stateColor(s) }} />
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        title="Play captured timeline"
-                        onClick={() => {
-                          if (progress >= 100) setProgress(0);
-                          setPlaying(!playing);
-                        }}
-                      >
-                        <Play size={14} />
-                      </button>
-                      <input
-                        aria-label="Playback position"
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={progress}
-                        onChange={(e) => setProgress(+e.target.value)}
-                      />
-                    </div>
-                    <div className="stats-strip">
-                      <Metric label="GOROUTINES" value={String(trace.goroutines.length)} />
-                      <Metric label="TRACE DURATION" value={ns(trace.duration)} />
-                      <Metric label="EVENTS" value={trace.events.length.toLocaleString()} />
-                      <Metric label="WAITING · SUM" value={ns(waitingTime(trace))} />
-                    </div>
-                    {trace.incomplete && (
-                      <div className="notice error">
-                        Partial capture. Missing intervals cannot be reconstructed reliably.
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Empty
-                    icon={<Activity size={30} />}
-                    title="No execution captured"
-                    text="Run your code to capture its real execution. The timeline will show when each goroutine runs, waits, and wakes."
-                    action={
-                      <button type="button" className="button" onClick={() => void run()}>
-                        <Play size={14} />
-                        Capture your first trace
-                      </button>
-                    }
-                  />
-                ))}
-              {view === 'G-M-P' &&
-                (trace ? (
-                  <>
-                    <div className="section-intro">
-                      <h2>Goroutines across the runtime</h2>
-                      <p>
-                        Compare captured behavior, then select a goroutine to inspect its recorded
-                        execution context. P and M IDs are observations across the capture, not
-                        permanent ownership.
-                      </p>
-                    </div>
-                    <div className="mb-6 max-h-80 overflow-auto rounded-lg border border-neutral-200">
-                      <table className="w-full text-left text-sm">
-                        <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
-                          <tr>
-                            {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map((label) => (
-                              <th key={label} className="px-3 py-3 font-medium whitespace-nowrap">
-                                {label}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {trace.goroutines.map((goroutine) => {
-                            const running = goroutine.segments.filter(
-                              (segment) => segment.state === 'Running',
-                            );
-                            const waiting = goroutine.segments.filter(
-                              (segment) => segment.state === 'Waiting',
-                            );
-                            const duration = (segments: typeof running) =>
-                              segments.reduce(
-                                (total, segment) =>
-                                  total + Math.max(0, segment.end - segment.start),
-                                0,
-                              );
-                            const processors = [
-                              ...new Set(
-                                running.map((segment) => segment.p).filter((id) => id >= 0),
-                              ),
-                            ];
-                            const threads = [
-                              ...new Set(
-                                running.map((segment) => segment.m).filter((id) => id >= 0),
-                              ),
-                            ];
-                            const firstRunning = running[0];
-                            const recorded = firstRunning
-                              ? eventsById.get(firstRunning.event)
-                              : undefined;
-                            return (
-                              <tr
-                                key={goroutine.id}
-                                className={
-                                  event?.g === goroutine.id
-                                    ? 'bg-neutral-100'
-                                    : 'border-t border-neutral-100'
-                                }
-                              >
-                                <td className="px-3 py-3">
-                                  <button
-                                    type="button"
-                                    disabled={!recorded}
-                                    className="inline-flex items-center gap-2 rounded text-left hover:underline"
-                                    onClick={() => recorded && selectEvent(recorded)}
-                                    title={goroutine.name || `Goroutine ${goroutine.id}`}
-                                  >
-                                    <Activity size={14} aria-hidden="true" />G{goroutine.id}
-                                  </button>
-                                </td>
-                                <td className="px-3 py-3 whitespace-nowrap tabular-nums">
-                                  {ns(duration(running))}
-                                </td>
-                                <td className="px-3 py-3 whitespace-nowrap tabular-nums">
-                                  {ns(duration(waiting))}
-                                </td>
-                                <td className="px-3 py-3 text-neutral-500">
-                                  {processors.map((id) => `P${id}`).join(', ') || '—'} /{' '}
-                                  {threads.map((id) => `M${id}`).join(', ') || '—'}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                    {trace.incomplete && (
-                      <p className="callout">
-                        Partial capture: totals include only recorded intervals.
-                      </p>
-                    )}
-                    {event ? (
-                      <div className="gmp-diagram">
-                        {[
-                          ['G', event?.g, 'Goroutine'],
-                          ['P', event?.p, 'Processor'],
-                          ['M', event?.m, 'OS thread'],
-                        ].map(([letter, id, label], i) => (
-                          <React.Fragment key={String(letter)}>
-                            {i > 0 && <ArrowRight size={20} />}
-                            <div>
-                              <small>{label}</small>
-                              <strong>
-                                {letter}
-                                {typeof id === 'number' && id >= 0 ? id : '?'}
-                              </strong>
-                              <span>recorded event context</span>
-                            </div>
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="mb-4 text-sm text-neutral-500">
-                        Select a goroutine to see its recorded G → P → M context.
-                      </p>
-                    )}
-                    <details className="mb-4 rounded-lg border border-neutral-200 p-3">
-                      <summary className="cursor-pointer text-sm font-medium">
-                        Recorded running events
-                      </summary>
-                      <EventList
-                        events={trace.events.filter((e) => e.to === 'Running')}
-                        select={selectEvent}
-                      />
-                    </details>
-                    <details className="rounded-lg border border-neutral-200 p-3">
-                      <summary className="cursor-pointer text-sm font-medium">
-                        Goroutine creation relationships
-                      </summary>
-                      <div className="creation-graph">
-                        {trace.goroutines
-                          .filter((g) => g.parent >= 0)
-                          .map((g) => (
-                            <button
-                              type="button"
-                              key={g.id}
-                              onClick={() => {
-                                const e = trace.events.find(
-                                  (e) => e.g === g.id && e.from === 'NotExist',
-                                );
-                                if (e) selectEvent(e);
-                              }}
-                            >
-                              G{g.parent}
-                              <ArrowRight size={13} />G{g.id}
-                            </button>
-                          ))}
-                      </div>
-                    </details>
-                  </>
-                ) : (
-                  <Empty
-                    icon={<Boxes size={30} />}
-                    title="Capture the scheduler’s evidence."
-                    text="G-M-P views use real event context from a trace."
-                  />
-                ))}
-              {view === 'Memory & GC' && (
-                <>
-                  <div className="section-intro">
-                    <h2>Allocation is a runtime cost.</h2>
-                    <p>
-                      Collect profiles for heap and allocation samples. Change GOGC and compare
-                      repeated runs. Instrumentation itself contributes overhead.
-                    </p>
-                  </div>
-                  <div className="stats-grid">
-                    {Object.entries(report?.stats ?? {}).map(([key, value]) => (
-                      <Metric
-                        key={key}
-                        label={key}
-                        value={typeof value === 'number' ? value.toLocaleString() : value}
-                      />
-                    ))}
-                  </div>
-                  {metricEvents.length > 0 && (
-                    <>
-                      <h3 className="subheading">Runtime metric samples</h3>
-                      <div className="metric-chart">
-                        {metricEvents
-                          .filter((e) => e.category?.includes('heap'))
-                          .map((e) => (
-                            <button
-                              type="button"
-                              key={e.id}
-                              title={`${e.category}: ${e.value}`}
-                              style={{
-                                height: `${Math.max(2, ((e.value ?? 0) / Math.max(...metricEvents.map((e) => e.value ?? 0), 1)) * 100)}%`,
-                              }}
-                              onClick={() => selectEvent(e)}
-                            />
-                          ))}
-                      </div>
-                      <EventList
-                        events={trace!.events.filter(
-                          (e) => e.kind.includes('Range') && e.detail.includes('GC'),
-                        )}
-                        select={selectEvent}
-                      />
-                    </>
-                  )}
-                  <div className="button-row">
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() => void run({ mode: 'profile' })}
-                    >
-                      <Layers size={15} aria-hidden="true" />
-                      Collect memory profiles
-                    </button>
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() => void run({ mode: 'gc' })}
-                    >
-                      <Activity size={15} aria-hidden="true" />
-                      Run with GC diagnostics
-                    </button>
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() => {
-                        setMode('escape');
-                        setView('Compiler');
-                      }}
-                    >
-                      <Braces size={15} aria-hidden="true" />
-                      Inspect escape analysis
-                    </button>
-                  </div>
-                </>
-              )}
-              {view === 'Tools' && (
-                <>
-                  <div className="section-intro">
-                    <h2>Go engineering tools</h2>
-                    <p>
-                      Select a tool, inspect the command and evidence, then compare results.
-                      Availability follows the execution server’s installed Go toolchain.
-                    </p>
-                  </div>
-                  <div className="button-row">
-                    {modes.map((m) => (
-                      <button
-                        type="button"
-                        key={m}
-                        className={`button ${mode === m ? 'primary' : ''}`}
-                        disabled={!local && !hostedModes.has(m)}
-                        onClick={() => setMode(m)}
-                      >
-                        <Settings2 size={14} aria-hidden="true" />
-                        {m}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="callout">{toolHelp[mode]}</p>
-                  {local && (
-                    <div className="form-stack">
-                      <label>
-                        Repository directory · leave empty to use the editor
-                        <input
-                          value={repo}
-                          onChange={(e) => setRepo(e.target.value)}
-                          placeholder="/absolute/path/to/repository"
-                        />
-                      </label>
-                      <label>
-                        Package entry
-                        <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-                      </label>
-                      {mode === 'tool' && (
-                        <label>
-                          Explicit go tool command · JSON argument array
-                          <input
-                            value={command}
-                            onChange={(e) => setCommand(e.target.value)}
-                            placeholder={'["go","tool","pprof","-top","cpu.pprof"]'}
+                          <EventList
+                            events={trace!.events.filter(
+                              (e) => e.kind.includes('Range') && e.detail.includes('GC'),
+                            )}
+                            select={selectEvent}
                           />
-                        </label>
+                        </>
                       )}
-                      {(mode === 'fuzz' || mode === 'ssa') && (
-                        <label>
-                          {mode === 'fuzz' ? 'Fuzz target' : 'SSA function'}
-                          <input value={fn} onChange={(e) => setFn(e.target.value)} />
-                        </label>
-                      )}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    className="button primary"
-                    disabled={busy}
-                    onClick={() => void run()}
-                  >
-                    <Play size={15} aria-hidden="true" />
-                    Run {mode}
-                  </button>
-                  <ToolEvidence report={report} />
-                </>
-              )}
-              {view === 'Profiles' && (
-                <ProfileView
-                  profiles={report?.profiles}
-                  onRun={() => void run({ mode: 'profile' })}
-                />
-              )}
-              {view === 'Compiler' && (
-                <>
-                  <div className="section-intro">
-                    <h2>Ask the actual compiler.</h2>
-                    <p>
-                      Escape and inlining decisions depend on toolchain, flags, and context. Output
-                      below is emitted by Go, not inferred from source.
-                    </p>
-                  </div>
-                  <div className="button-row">
-                    {['escape', 'asm', 'ssa'].map((m) => (
-                      <button
-                        type="button"
-                        key={m}
-                        className="button"
-                        onClick={() => void run({ mode: m, function: fn })}
-                      >
-                        <Braces size={14} aria-hidden="true" />
-                        {m === 'escape' ? 'Escape + inlining' : m === 'asm' ? 'Assembly' : 'SSA'}
-                      </button>
-                    ))}
-                    <input
-                      aria-label="SSA function"
-                      value={fn}
-                      onChange={(e) => setFn(e.target.value)}
-                      placeholder="SSA function"
-                    />
-                  </div>
-                  <pre className="tool-output">
-                    {report?.output || 'Run a compiler tool to inspect its output.'}
-                  </pre>
-                  {report?.artifacts?.['ssa.html'] && (
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() =>
-                        saveFile('ssa.html', atob(report.artifacts!['ssa.html']), 'text/html')
-                      }
-                    >
-                      Download compiler SSA document
-                      <Download size={14} />
-                    </button>
-                  )}
-                </>
-              )}
-              {(view === 'Learn' || view === 'Interview') &&
-                (lab ? (
-                  <>
-                    <div className="section-intro">
-                      <span className="tag">{lab.category}</span>
-                      <h2>{view === 'Interview' ? lab.question : lab.title}</h2>
-                      <p>{lab.description}</p>
-                    </div>
-                    <div className="concept-diagram">
-                      <GitBranch size={20} />
-                      <span>{lab.diagram}</span>
-                      <small>Conceptual structure, not a runtime observation</small>
-                    </div>
-                    {variant === 'production' && <p className="callout">{lab.productionNote}</p>}
-                    <div className="lesson">
-                      <h3>Try an experiment</h3>
-                      <ol>
-                        {lab.experiments.map((s) => (
-                          <li key={s}>{s}</li>
-                        ))}
-                      </ol>
-                      <h3>Explain what you observed</h3>
-                      <p>{lab.exercise}</p>
-                      <textarea
-                        aria-label="Interview answer"
-                        placeholder="Your reasoning, evidence, and remaining uncertainty…"
-                        value={prediction}
-                        onChange={(e) => setPrediction(e.target.value)}
-                      />
-                      <button
-                        type="button"
-                        className="button"
-                        onClick={() => setShowAnswer(!showAnswer)}
-                      >
-                        {showAnswer ? 'Hide explanation' : 'Reveal explanation'}
-                        <ChevronDown size={14} />
-                      </button>
-                      <MotionPresence present={showAnswer} kind="answer" className="answer">
-                        {lab.answer}
-                      </MotionPresence>
-                      <h3>Break this pattern</h3>
-                      <button
-                        type="button"
-                        className="button"
-                        onClick={() => choose(lab, 'broken')}
-                      >
-                        Load the broken variant
-                        <ArrowUpRight size={14} />
-                      </button>
-                      <h3>Prerequisites</h3>
                       <div className="button-row">
-                        {lab.prerequisites.map((id) => (
-                          <button
-                            type="button"
-                            key={id}
-                            className="text-button inline-flex items-center gap-2"
-                            onClick={() => {
-                              const l = catalog.find((l) => l.id === id);
-                              if (l) choose(l);
-                            }}
-                          >
-                            <BookOpen size={14} aria-hidden="true" />
-                            {catalog.find((l) => l.id === id)?.title ?? id}
-                          </button>
-                        ))}
-                      </div>
-                      <h3>Primary references</h3>
-                      {lab.references.map((url) => (
-                        <a
-                          className="reference-link"
-                          href={url}
-                          key={url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {new URL(url).hostname + new URL(url).pathname}
-                          <ArrowUpRight size={12} />
-                        </a>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <Empty
-                    icon={<BookOpen size={30} />}
-                    title="Choose a pattern to investigate."
-                    text="The labs connect working code, failure modes, runtime evidence, and questions worth asking."
-                  />
-                ))}
-              {view === 'Compare' && (
-                <>
-                  <div className="section-intro">
-                    <h2>Change one variable. Observe again.</h2>
-                    <p>
-                      Compare the current and previous capture. Timing includes instrumentation and
-                      is not a controlled benchmark. Waiting times sum across goroutines.
-                    </p>
-                  </div>
-                  {previous && report ? (
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Measurement</th>
-                          <th>Previous</th>
-                          <th>Current</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[
-                          [
-                            'Wall time',
-                            `${previous.durationMs.toFixed(1)} ms`,
-                            `${report.durationMs.toFixed(1)} ms`,
-                          ],
-                          [
-                            'Trace duration',
-                            ns(previous.trace?.duration ?? 0),
-                            ns(report.trace?.duration ?? 0),
-                          ],
-                          [
-                            'Goroutines',
-                            previous.trace?.goroutines.length ?? 'n/a',
-                            report.trace?.goroutines.length ?? 'n/a',
-                          ],
-                          [
-                            'Waiting sum',
-                            ns(waitingTime(previous.trace)),
-                            ns(waitingTime(report.trace)),
-                          ],
-                          [
-                            'Allocations',
-                            previous.stats?.allocObjects ?? 'n/a',
-                            report.stats?.allocObjects ?? 'n/a',
-                          ],
-                          [
-                            'GC cycles',
-                            previous.stats?.gcCycles ?? 'n/a',
-                            report.stats?.gcCycles ?? 'n/a',
-                          ],
-                        ].map(([label, a, b]) => (
-                          <tr key={label}>
-                            <td>{label}</td>
-                            <td>{a}</td>
-                            <td>{b}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <p className="callout">
-                      Run at least two experiments or import a second report.
-                    </p>
-                  )}
-                  <div className="button-row">
-                    {[1, 2, 4, 8].map((n) => (
-                      <button
-                        type="button"
-                        key={n}
-                        disabled={busy}
-                        className="button"
-                        onClick={() => void run({ gomaxprocs: n })}
-                      >
-                        <Play size={14} aria-hidden="true" />
-                        Run with P={n}
-                      </button>
-                    ))}
-                  </div>
-                  <h3 className="subheading">Session captures</h3>
-                  {runs.map((r, i) => (
-                    <button
-                      type="button"
-                      className="run-entry"
-                      key={i}
-                      onClick={() => {
-                        setPrevious(report);
-                        setReport(r);
-                      }}
-                    >
-                      <span>
-                        <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />#
-                        {i + 1} · {r.mode}
-                      </span>
-                      <span>
-                        {r.durationMs.toFixed(1)} ms · {r.error ? 'failed' : 'completed'}
-                      </span>
-                    </button>
-                  ))}
-                </>
-              )}
-              {view === 'Repository' && (
-                <>
-                  <div className="section-intro">
-                    <h2>Bring your own codebase.</h2>
-                    <p>
-                      Supply the repository, command, dependencies, and workload. Execution uses a
-                      disposable copy. This is trusted local execution with your user permissions.
-                    </p>
-                  </div>
-                  <div className="form-stack">
-                    <label>
-                      Repository directory
-                      <input
-                        placeholder="/absolute/path/to/repository"
-                        value={repo}
-                        onChange={(e) => setRepo(e.target.value)}
-                      />
-                    </label>
-                    <label>
-                      Command arguments · JSON array
-                      <input value={command} onChange={(e) => setCommand(e.target.value)} />
-                    </label>
-                    <label>
-                      Main package directory · for automatic instrumentation
-                      <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-                    </label>
-                  </div>
-                  <p className="callout">
-                    For tests, trace/profile flags are added automatically. For a main package, a
-                    deferred collector is inserted in the copy. Start external services yourself.
-                    Symlinks and external workspace modules currently require a self-contained
-                    checkout.
-                  </p>
-                  <button
-                    type="button"
-                    disabled={!local || busy}
-                    className="button primary"
-                    onClick={() => void run()}
-                  >
-                    <Play size={14} />
-                    Run repository experiment
-                  </button>
-                </>
-              )}
-              {view === 'Distributed' && (
-                <>
-                  <div className="section-intro">
-                    <h2>Follow a request across processes.</h2>
-                    <p>
-                      Import one trace or report per process. Matching{' '}
-                      <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations form an
-                      application-declared correlation. Independent trace clocks are not aligned
-                      automatically.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() => {
-                      importTarget.current = 'distributed';
-                      file.current?.click();
-                    }}
-                  >
-                    <Plus size={14} />
-                    Add process capture
-                  </button>
-                  <div className="process-list">
-                    {distributed.map((p, i) => (
-                      <div key={i}>
-                        <FileCode2 size={16} />
-                        <span>{p.name}</span>
-                        <small>{p.report.trace?.events.length ?? 0} events</small>
                         <button
                           type="button"
-                          className="icon-button"
-                          aria-label={`Open ${p.name} capture`}
+                          className="button"
+                          onClick={() => void run({ mode: 'profile' })}
+                        >
+                          <Layers size={15} aria-hidden="true" />
+                          Collect memory profiles
+                        </button>
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={() => void run({ mode: 'gc' })}
+                        >
+                          <Activity size={15} aria-hidden="true" />
+                          Run with GC diagnostics
+                        </button>
+                        <button
+                          type="button"
+                          className="button"
                           onClick={() => {
-                            setReport(p.report);
-                            setView('Timeline');
+                            setMode('escape');
+                            setView('Compiler');
                           }}
                         >
-                          <ArrowUpRight size={15} />
+                          <Braces size={15} aria-hidden="true" />
+                          Inspect escape analysis
                         </button>
                       </div>
-                    ))}
-                  </div>
-                  {[...new Set(annotations.map((a) => a.event.message))].map((id) => (
-                    <div className="correlation" key={id}>
-                      <h3>Request {id}</h3>
-                      {annotations
-                        .filter((a) => a.event.message === id)
-                        .map((a, i) => (
+                    </>
+                  )}
+                  {view === 'Tools' && (
+                    <>
+                      <div className="section-intro">
+                        <h2>Go engineering tools</h2>
+                        <p>
+                          Select a tool, inspect the command and evidence, then compare results.
+                          Availability follows the execution server’s installed Go toolchain.
+                        </p>
+                      </div>
+                      <div className="button-row">
+                        {modes.map((m) => (
                           <button
                             type="button"
-                            key={i}
-                            onClick={() => {
-                              setReport(distributed[a.index].report);
-                              setEvent(a.event);
-                            }}
+                            key={m}
+                            className={`button ${mode === m ? 'primary' : ''}`}
+                            disabled={!local && !hostedModes.has(m)}
+                            onClick={() => setMode(m)}
                           >
-                            {a.process}
-                            <ArrowRight size={14} />G{a.event.g} at {ns(a.event.time)}
+                            <Settings2 size={14} aria-hidden="true" />
+                            {m}
                           </button>
                         ))}
-                      <small>
-                        Correlation by application-provided ID. Temporal order and causality across
-                        processes are not inferred.
-                      </small>
-                    </div>
-                  ))}
-                </>
-              )}
-            </div>
-            <div className="inspector" hidden={!event}>
+                      </div>
+                      <p className="callout">{toolHelp[mode]}</p>
+                      {local && (
+                        <div className="form-stack">
+                          <label>
+                            Repository directory · leave empty to use the editor
+                            <input
+                              value={repo}
+                              onChange={(e) => setRepo(e.target.value)}
+                              placeholder="/absolute/path/to/repository"
+                            />
+                          </label>
+                          <label>
+                            Package entry
+                            <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                          </label>
+                          {mode === 'tool' && (
+                            <label>
+                              Explicit go tool command · JSON argument array
+                              <input
+                                value={command}
+                                onChange={(e) => setCommand(e.target.value)}
+                                placeholder={'["go","tool","pprof","-top","cpu.pprof"]'}
+                              />
+                            </label>
+                          )}
+                          {(mode === 'fuzz' || mode === 'ssa') && (
+                            <label>
+                              {mode === 'fuzz' ? 'Fuzz target' : 'SSA function'}
+                              <input value={fn} onChange={(e) => setFn(e.target.value)} />
+                            </label>
+                          )}
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        className="button primary"
+                        disabled={busy}
+                        onClick={() => void run()}
+                      >
+                        <Play size={15} aria-hidden="true" />
+                        Run {mode}
+                      </button>
+                      <ToolEvidence report={report} />
+                    </>
+                  )}
+                  {view === 'Profiles' && (
+                    <ProfileView
+                      profiles={report?.profiles}
+                      onRun={() => void run({ mode: 'profile' })}
+                    />
+                  )}
+                  {view === 'Compiler' && (
+                    <>
+                      <div className="section-intro">
+                        <h2>Ask the actual compiler.</h2>
+                        <p>
+                          Escape and inlining decisions depend on toolchain, flags, and context.
+                          Output below is emitted by Go, not inferred from source.
+                        </p>
+                      </div>
+                      <div className="button-row">
+                        {['escape', 'asm', 'ssa'].map((m) => (
+                          <button
+                            type="button"
+                            key={m}
+                            className="button"
+                            onClick={() => void run({ mode: m, function: fn })}
+                          >
+                            <Braces size={14} aria-hidden="true" />
+                            {m === 'escape'
+                              ? 'Escape + inlining'
+                              : m === 'asm'
+                                ? 'Assembly'
+                                : 'SSA'}
+                          </button>
+                        ))}
+                        <input
+                          aria-label="SSA function"
+                          value={fn}
+                          onChange={(e) => setFn(e.target.value)}
+                          placeholder="SSA function"
+                        />
+                      </div>
+                      <pre className="tool-output">
+                        {report?.output || 'Run a compiler tool to inspect its output.'}
+                      </pre>
+                      {report?.artifacts?.['ssa.html'] && (
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={() =>
+                            saveFile('ssa.html', atob(report.artifacts!['ssa.html']), 'text/html')
+                          }
+                        >
+                          Download compiler SSA document
+                          <Download size={14} />
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {(view === 'Learn' || view === 'Interview') &&
+                    (lab ? (
+                      <>
+                        <div className="section-intro">
+                          <span className="tag">{lab.category}</span>
+                          <h2>{view === 'Interview' ? lab.question : lab.title}</h2>
+                          <p>{lab.description}</p>
+                        </div>
+                        <div className="concept-diagram">
+                          <GitBranch size={20} />
+                          <span>{lab.diagram}</span>
+                          <small>Conceptual structure, not a runtime observation</small>
+                        </div>
+                        {variant === 'production' && (
+                          <p className="callout">{lab.productionNote}</p>
+                        )}
+                        <div className="lesson">
+                          <h3>Try an experiment</h3>
+                          <ol>
+                            {lab.experiments.map((s) => (
+                              <li key={s}>{s}</li>
+                            ))}
+                          </ol>
+                          <h3>Explain what you observed</h3>
+                          <p>{lab.exercise}</p>
+                          <textarea
+                            aria-label="Interview answer"
+                            placeholder="Your reasoning, evidence, and remaining uncertainty…"
+                            value={prediction}
+                            onChange={(e) => setPrediction(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => setShowAnswer(!showAnswer)}
+                          >
+                            {showAnswer ? 'Hide explanation' : 'Reveal explanation'}
+                            <ChevronDown size={14} />
+                          </button>
+                          <MotionPresence present={showAnswer} kind="answer" className="answer">
+                            {lab.answer}
+                          </MotionPresence>
+                          <h3>Break this pattern</h3>
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => choose(lab, 'broken')}
+                          >
+                            Load the broken variant
+                            <ArrowUpRight size={14} />
+                          </button>
+                          <h3>Prerequisites</h3>
+                          <div className="button-row">
+                            {lab.prerequisites.map((id) => (
+                              <button
+                                type="button"
+                                key={id}
+                                className="text-button inline-flex items-center gap-2"
+                                onClick={() => {
+                                  const l = catalog.find((l) => l.id === id);
+                                  if (l) choose(l);
+                                }}
+                              >
+                                <BookOpen size={14} aria-hidden="true" />
+                                {catalog.find((l) => l.id === id)?.title ?? id}
+                              </button>
+                            ))}
+                          </div>
+                          <h3>Primary references</h3>
+                          {lab.references.map((url) => (
+                            <a
+                              className="reference-link"
+                              href={url}
+                              key={url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {new URL(url).hostname + new URL(url).pathname}
+                              <ArrowUpRight size={12} />
+                            </a>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <Empty
+                        icon={<BookOpen size={30} />}
+                        title="Choose a pattern to investigate."
+                        text="The labs connect working code, failure modes, runtime evidence, and questions worth asking."
+                      />
+                    ))}
+                  {view === 'Compare' && (
+                    <>
+                      <div className="section-intro">
+                        <h2>Change one variable. Observe again.</h2>
+                        <p>
+                          Compare the current and previous capture. Timing includes instrumentation
+                          and is not a controlled benchmark. Waiting times sum across goroutines.
+                        </p>
+                      </div>
+                      {previous && report ? (
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Measurement</th>
+                              <th>Previous</th>
+                              <th>Current</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {[
+                              [
+                                'Wall time',
+                                `${previous.durationMs.toFixed(1)} ms`,
+                                `${report.durationMs.toFixed(1)} ms`,
+                              ],
+                              [
+                                'Trace duration',
+                                ns(previous.trace?.duration ?? 0),
+                                ns(report.trace?.duration ?? 0),
+                              ],
+                              [
+                                'Goroutines',
+                                previous.trace?.goroutines.length ?? 'n/a',
+                                report.trace?.goroutines.length ?? 'n/a',
+                              ],
+                              [
+                                'Waiting sum',
+                                ns(waitingTime(previous.trace)),
+                                ns(waitingTime(report.trace)),
+                              ],
+                              [
+                                'Allocations',
+                                previous.stats?.allocObjects ?? 'n/a',
+                                report.stats?.allocObjects ?? 'n/a',
+                              ],
+                              [
+                                'GC cycles',
+                                previous.stats?.gcCycles ?? 'n/a',
+                                report.stats?.gcCycles ?? 'n/a',
+                              ],
+                            ].map(([label, a, b]) => (
+                              <tr key={label}>
+                                <td>{label}</td>
+                                <td>{a}</td>
+                                <td>{b}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="callout">
+                          Run at least two experiments or import a second report.
+                        </p>
+                      )}
+                      <div className="button-row">
+                        {[1, 2, 4, 8].map((n) => (
+                          <button
+                            type="button"
+                            key={n}
+                            disabled={busy}
+                            className="button"
+                            onClick={() => void run({ gomaxprocs: n })}
+                          >
+                            <Play size={14} aria-hidden="true" />
+                            Run with P={n}
+                          </button>
+                        ))}
+                      </div>
+                      <h3 className="subheading">Session captures</h3>
+                      {runs.map((r, i) => (
+                        <button
+                          type="button"
+                          className="run-entry"
+                          key={i}
+                          onClick={() => {
+                            setPrevious(report);
+                            setReport(r);
+                          }}
+                        >
+                          <span>
+                            <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />#
+                            {i + 1} · {r.mode}
+                          </span>
+                          <span>
+                            {r.durationMs.toFixed(1)} ms · {r.error ? 'failed' : 'completed'}
+                          </span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                  {view === 'Repository' && (
+                    <>
+                      <div className="section-intro">
+                        <h2>Bring your own codebase.</h2>
+                        <p>
+                          Supply the repository, command, dependencies, and workload. Execution uses
+                          a disposable copy. This is trusted local execution with your user
+                          permissions.
+                        </p>
+                      </div>
+                      <div className="form-stack">
+                        <label>
+                          Repository directory
+                          <input
+                            placeholder="/absolute/path/to/repository"
+                            value={repo}
+                            onChange={(e) => setRepo(e.target.value)}
+                          />
+                        </label>
+                        <label>
+                          Command arguments · JSON array
+                          <input value={command} onChange={(e) => setCommand(e.target.value)} />
+                        </label>
+                        <label>
+                          Main package directory · for automatic instrumentation
+                          <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                        </label>
+                      </div>
+                      <p className="callout">
+                        For tests, trace/profile flags are added automatically. For a main package,
+                        a deferred collector is inserted in the copy. Start external services
+                        yourself. Symlinks and external workspace modules currently require a
+                        self-contained checkout.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={!local || busy}
+                        className="button primary"
+                        onClick={() => void run()}
+                      >
+                        <Play size={14} />
+                        Run repository experiment
+                      </button>
+                    </>
+                  )}
+                  {view === 'Distributed' && (
+                    <>
+                      <div className="section-intro">
+                        <h2>Follow a request across processes.</h2>
+                        <p>
+                          Import one trace or report per process. Matching{' '}
+                          <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations form
+                          an application-declared correlation. Independent trace clocks are not
+                          aligned automatically.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={() => {
+                          importTarget.current = 'distributed';
+                          file.current?.click();
+                        }}
+                      >
+                        <Plus size={14} />
+                        Add process capture
+                      </button>
+                      <div className="process-list">
+                        {distributed.map((p, i) => (
+                          <div key={i}>
+                            <FileCode2 size={16} />
+                            <span>{p.name}</span>
+                            <small>{p.report.trace?.events.length ?? 0} events</small>
+                            <button
+                              type="button"
+                              className="icon-button"
+                              aria-label={`Open ${p.name} capture`}
+                              onClick={() => {
+                                setReport(p.report);
+                                setView('Timeline');
+                              }}
+                            >
+                              <ArrowUpRight size={15} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      {[...new Set(annotations.map((a) => a.event.message))].map((id) => (
+                        <div className="correlation" key={id}>
+                          <h3>Request {id}</h3>
+                          {annotations
+                            .filter((a) => a.event.message === id)
+                            .map((a, i) => (
+                              <button
+                                type="button"
+                                key={i}
+                                onClick={() => {
+                                  setReport(distributed[a.index].report);
+                                  setEvent(a.event);
+                                }}
+                              >
+                                {a.process}
+                                <ArrowRight size={14} />G{a.event.g} at {ns(a.event.time)}
+                              </button>
+                            ))}
+                          <small>
+                            Correlation by application-provided ID. Temporal order and causality
+                            across processes are not inferred.
+                          </small>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+                <div className="inspector" hidden={!event}>
+                  <div className="panel-heading">
+                    <span>
+                      <Search size={13} />
+                      EVENT INSPECTOR
+                    </span>
+                    <span className="evidence-tag">{event?.evidence ?? 'SELECT AN EVENT'}</span>
+                  </div>
+                  {event ? (
+                    <>
+                      <div className="event-title">
+                        <span
+                          className="state-chip"
+                          style={{
+                            background: stateColor(event.to ?? ''),
+                            color: ['Running', 'Runnable'].includes(event.to ?? '')
+                              ? '#fff'
+                              : '#171717',
+                          }}
+                        >
+                          {event.to ?? event.kind}
+                        </span>
+                        <strong>
+                          G{event.g} {event.reason && `· ${event.reason}`}
+                        </strong>
+                        <time>{ns(event.time)}</time>
+                      </div>
+                      <p>{event.explanation}</p>
+                      <div className="stack-list">
+                        {event.stack.map((f, i) => (
+                          <button type="button" key={i} onClick={() => selectEvent(event)}>
+                            <code>
+                              <Braces size={14} className="mr-2 inline-block" aria-hidden="true" />
+                              {f.function}
+                            </code>
+                            <span>
+                              {f.file.split('/').at(-1)}:{f.line}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      <details>
+                        <summary>Raw event evidence</summary>
+                        <pre>{event.detail}</pre>
+                      </details>
+                    </>
+                  ) : (
+                    <p className="inspector-placeholder">
+                      Click a timeline segment to connect a runtime transition to its source and
+                      evidence.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+            <section className="console" hidden={view === 'Challenges'}>
               <div className="panel-heading">
                 <span>
-                  <Search size={13} />
-                  EVENT INSPECTOR
+                  <Terminal size={14} />
+                  OUTPUT
                 </span>
-                <span className="evidence-tag">{event?.evidence ?? 'SELECT AN EVENT'}</span>
+                <span>
+                  {report
+                    ? `${report.error ? 'FAILED' : `EXIT ${report.exitCode}`} · ${report.durationMs.toFixed(0)} ms`
+                    : 'READY'}
+                </span>
               </div>
-              {event ? (
-                <>
-                  <div className="event-title">
-                    <span
-                      className="state-chip"
-                      style={{
-                        background: stateColor(event.to ?? ''),
-                        color: ['Running', 'Runnable'].includes(event.to ?? '')
-                          ? '#fff'
-                          : '#171717',
-                      }}
-                    >
-                      {event.to ?? event.kind}
-                    </span>
-                    <strong>
-                      G{event.g} {event.reason && `· ${event.reason}`}
-                    </strong>
-                    <time>{ns(event.time)}</time>
-                  </div>
-                  <p>{event.explanation}</p>
-                  <div className="stack-list">
-                    {event.stack.map((f, i) => (
-                      <button type="button" key={i} onClick={() => selectEvent(event)}>
-                        <code>
-                          <Braces size={14} className="mr-2 inline-block" aria-hidden="true" />
-                          {f.function}
-                        </code>
-                        <span>
-                          {f.file.split('/').at(-1)}:{f.line}
-                        </span>
+              <pre>
+                {report?.output || 'Your program’s output will appear here.'}
+                {report?.error && `\n\n${report.error}`}
+              </pre>
+            </section>
+            {report && (
+              <details className="evidence-notes">
+                <summary>
+                  Collection notes & evidence boundaries{' '}
+                  <span>{report.warnings.length + (report.trace?.warnings.length ?? 0)}</span>
+                </summary>
+                {[...report.warnings, ...(report.trace?.warnings ?? [])].map((w, i) => (
+                  <p key={i}>{w}</p>
+                ))}
+                {report.artifacts && (
+                  <div className="button-row">
+                    {Object.entries(report.artifacts).map(([name, data]) => (
+                      <button
+                        type="button"
+                        className="button small"
+                        key={name}
+                        onClick={() =>
+                          saveFile(
+                            name,
+                            Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
+                            'application/octet-stream',
+                          )
+                        }
+                      >
+                        <Download size={12} />
+                        {name}
                       </button>
                     ))}
                   </div>
-                  <details>
-                    <summary>Raw event evidence</summary>
-                    <pre>{event.detail}</pre>
-                  </details>
-                </>
-              ) : (
-                <p className="inspector-placeholder">
-                  Click a timeline segment to connect a runtime transition to its source and
-                  evidence.
-                </p>
-              )}
-            </div>
-          </div>
-        </section>
-        <section className="console" hidden={view === 'Challenges'}>
-          <div className="panel-heading">
-            <span>
-              <Terminal size={14} />
-              OUTPUT
-            </span>
-            <span>
-              {report
-                ? `${report.error ? 'FAILED' : `EXIT ${report.exitCode}`} · ${report.durationMs.toFixed(0)} ms`
-                : 'READY'}
-            </span>
-          </div>
-          <pre>
-            {report?.output || 'Your program’s output will appear here.'}
-            {report?.error && `\n\n${report.error}`}
-          </pre>
-        </section>
-        {report && (
-          <details className="evidence-notes">
-            <summary>
-              Collection notes & evidence boundaries{' '}
-              <span>{report.warnings.length + (report.trace?.warnings.length ?? 0)}</span>
-            </summary>
-            {[...report.warnings, ...(report.trace?.warnings ?? [])].map((w, i) => (
-              <p key={i}>{w}</p>
-            ))}
-            {report.artifacts && (
-              <div className="button-row">
-                {Object.entries(report.artifacts).map(([name, data]) => (
-                  <button
-                    type="button"
-                    className="button small"
-                    key={name}
-                    onClick={() =>
-                      saveFile(
-                        name,
-                        Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
-                        'application/octet-stream',
-                      )
-                    }
-                  >
-                    <Download size={12} />
-                    {name}
-                  </button>
-                ))}
-              </div>
+                )}
+              </details>
             )}
-          </details>
+          </>
         )}
       </main>
       <input
@@ -1868,6 +1927,175 @@ export default function App() {
         </section>
       </MotionPresence>
     </div>
+  );
+}
+
+function WorkspaceHome({
+  catalog,
+  runs,
+  local,
+  error,
+  onStart,
+  onImport,
+  onChoose,
+  onConnect,
+  onRepository,
+  onOpenRun,
+}: {
+  catalog: Lab[];
+  runs: Report[];
+  local: boolean;
+  error: string;
+  onStart: () => void;
+  onImport: () => void;
+  onChoose: (lab: Lab) => void;
+  onConnect: () => void;
+  onRepository: () => void;
+  onOpenRun: (report: Report) => void;
+}) {
+  const featured = ['worker-pool', 'fan-in', 'pipeline']
+    .map((id) => catalog.find((item) => item.id === id))
+    .filter((item): item is Lab => Boolean(item));
+  const suggestions = featured.length ? featured : catalog.slice(0, 3);
+  return (
+    <section className="min-h-[calc(100dvh-110px)] rounded-2xl border border-neutral-200 bg-white px-6 py-12 sm:px-10 lg:px-16 lg:py-20">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-[#0055ff]">
+          <Boxes size={26} aria-hidden="true" />
+        </div>
+        <h2 className="mb-4 text-3xl leading-tight font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+          Understand how your Go code runs.
+        </h2>
+        <p className="max-w-2xl text-base leading-7 text-neutral-500">
+          Follow goroutines as they run, wait, and wake. Explore concurrency patterns, inspect
+          traces and profiles, or investigate your own code locally.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={onStart}
+            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_2px_1px_#ffffff40,inset_0_-3px_1px_#00000018,0_0_0_4px_#23232308,0_2px_3px_#17213a20,0_5px_10px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
+          >
+            <FlaskConical size={16} />
+            Start an experiment
+            <ArrowRight size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={onImport}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
+          >
+            <Upload size={16} />
+            Import a capture
+          </button>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm">
+          <Monitor size={16} className={local ? 'text-blue-600' : 'text-neutral-400'} />
+          <p className="m-0! flex-1 basis-48 text-neutral-500">
+            {local
+              ? 'Local runner connected. Your code runs on this machine.'
+              : 'Connect a local runner to execute Go. You can inspect existing captures without one.'}
+          </p>
+          <button
+            type="button"
+            onClick={onConnect}
+            className="inline-flex items-center gap-2 rounded px-1 py-1 font-medium text-blue-600 hover:text-blue-800"
+          >
+            <Settings2 size={15} />
+            {local ? 'Runner settings' : 'Connect runner'}
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <div className="mt-14 grid gap-10 md:grid-cols-3">
+          <section>
+            <h3 className="mb-5 text-sm font-medium text-neutral-500">Recent experiments</h3>
+            {runs.length ? (
+              <div className="space-y-2">
+                {runs
+                  .slice(-4)
+                  .reverse()
+                  .map((capture, index) => (
+                    <button
+                      key={runs.length - index}
+                      type="button"
+                      onClick={() => onOpenRun(capture)}
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-sm hover:bg-neutral-50"
+                    >
+                      <Activity size={16} className="text-blue-600" />
+                      <span className="flex-1">
+                        {capture.mode}
+                        <small className="block text-neutral-400">
+                          {capture.error ? 'Failed' : 'Completed'} · {capture.durationMs.toFixed(1)}{' '}
+                          ms
+                        </small>
+                      </span>
+                      <ArrowUpRight size={14} />
+                    </button>
+                  ))}
+              </div>
+            ) : (
+              <p className="text-sm leading-6 text-neutral-400">
+                Your captures from this session will appear here after your first run.
+              </p>
+            )}
+          </section>
+          <section>
+            <h3 className="mb-3 text-sm font-medium text-neutral-500">Explore a pattern</h3>
+            <p className="mb-4 text-sm leading-6 text-neutral-400">
+              Start small. Change a parameter and see what happens.
+            </p>
+            <div className="space-y-1">
+              {suggestions.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onChoose(item)}
+                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-sm text-neutral-700 hover:text-blue-600"
+                >
+                  <GitBranch size={16} className="text-blue-600" />
+                  {item.title}
+                  <ChevronRight size={14} className="ml-auto text-neutral-400" />
+                </button>
+              ))}
+              {!catalog.length && (
+                <p className="text-sm text-neutral-400">
+                  Patterns will appear when the catalog loads.
+                </p>
+              )}
+            </div>
+          </section>
+          <section>
+            <h3 className="mb-3 text-sm font-medium text-neutral-500">Bring your own evidence</h3>
+            <p className="mb-4 text-sm leading-6 text-neutral-400">
+              Work with a private repository or inspect a trace you already have.
+            </p>
+            <button
+              type="button"
+              onClick={onRepository}
+              className="flex items-center gap-3 py-2 text-left text-sm text-neutral-700 hover:text-blue-600"
+            >
+              <FileCode2 size={16} className="text-blue-600" />
+              Open a repository
+            </button>
+            <button
+              type="button"
+              onClick={onImport}
+              className="flex items-center gap-3 py-2 text-left text-sm text-neutral-700 hover:text-blue-600"
+            >
+              <Upload size={16} className="text-blue-600" />
+              Inspect a trace or profile
+            </button>
+          </section>
+        </div>
+        <p className="mt-14 border-t border-neutral-100 pt-6 text-xs leading-6 text-neutral-400">
+          Imported captures are parsed in your browser. Repository execution uses your local runner.
+        </p>
+      </div>
+    </section>
   );
 }
 
