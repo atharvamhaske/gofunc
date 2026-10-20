@@ -837,7 +837,7 @@ export default function App() {
               </div>
             )}
             <section
-              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
             >
               <div
                 className={`source-pane ${editorSize === 'compact' ? '[&>.cm-theme]:h-[180px]!' : editorSize === 'expanded' ? '[&>.cm-theme]:h-[65dvh]!' : ''}`}
