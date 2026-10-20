@@ -2325,13 +2325,6 @@ function WorkspaceHome({
     <section className="@container min-h-[calc(100dvh-100px)] rounded-xl border border-neutral-200/70 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
       <div className="mx-auto w-full max-w-[1040px]">
         <div className="mb-7 flex items-center gap-2" role="img" aria-label="gofunc.xyz">
-          <img
-            src="/landing/stovepipe-hat.svg"
-            alt=""
-            width={28}
-            height={42}
-            className="h-[42px] w-[28px] shrink-0 object-contain"
-          />
           <span
             className="text-[30px] leading-none font-normal tracking-[-1px] text-neutral-950"
             style={{ fontFamily: '"Geist Pixel", var(--font-mono)' }}
