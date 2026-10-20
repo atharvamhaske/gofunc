@@ -67,14 +67,14 @@ export function Landing() {
                 Made <span className="hero-highlight">visible</span>.
               </>
             }
-            description="Run your Go code locally to visualize goroutine activity and investigate leaks or blocked execution. Explore concurrency patterns with runtime traces and CPU and memory profiles."
+            description="Run Go locally and inspect when goroutines run or block. Capture execution traces and CPU or memory profiles, or import a capture you already have."
           >
             <HeroDitheringContainer>
               <HeroDitheringVisual>
                 <GopherDither />
               </HeroDitheringVisual>
               <HeroDitheringContent>
-                <p className="landing-kicker">A little curiosity. A lot of goroutines.</p>
+                <p className="landing-kicker">A workspace for Go runtime analysis</p>
                 <HeroDitheringHeading />
                 <HeroDitheringDescription />
                 <HeroDitheringActions />
@@ -83,24 +83,25 @@ export function Landing() {
           </HeroDitheringRoot>
           <section className="landing-section" id="inside">
             <div className="section-heading">
-              <p className="landing-kicker">FROM SOURCE TO SCHEDULER</p>
+              <p className="landing-kicker">What you can inspect</p>
               <h2>
-                Don’t just read about it.
+                Run an example.
                 <br />
-                Watch it happen.
+                Inspect its execution.
               </h2>
               <p>
-                A channel blocks. A goroutine wakes. A small change makes everything click. Bring
-                your questions to the laboratory.
+                Change an example's code or parameters, then capture a run. Use the trace to see
+                goroutine state changes and the profiles to find where the program spends time or
+                allocates memory.
               </p>
             </div>
             <div className="landing-features">
               <article>
                 <GitBranch size={23} />
-                <h3>Learn the patterns</h3>
+                <h3>Run concurrency examples</h3>
                 <p>
-                  Explore fan-in, worker pools, circuit breakers, and more. Compare minimal,
-                  realistic, and intentionally broken examples.
+                  Run worker pools, fan-in, and other Go patterns. Switch between minimal,
+                  realistic, and broken variants to inspect how their behavior differs.
                 </p>
                 <Link to="/lab">
                   Explore the laboratory <ArrowUpRight size={15} />
@@ -108,10 +109,10 @@ export function Landing() {
               </article>
               <article>
                 <ScanLine size={23} />
-                <h3>See the runtime</h3>
+                <h3>Inspect traces and profiles</h3>
                 <p>
-                  Follow execution traces, inspect CPU and heap profiles, and connect waiting
-                  goroutines to the source behind them.
+                  View goroutine state changes in a timeline. Inspect sampled CPU and memory use,
+                  then follow captured stack frames to source lines when available.
                 </p>
                 <Link to="/lab">
                   Inspect an experiment <ArrowUpRight size={15} />
@@ -119,10 +120,10 @@ export function Landing() {
               </article>
               <article>
                 <Terminal size={23} />
-                <h3>Keep it local</h3>
+                <h3>Use your own Go project</h3>
                 <p>
-                  Run Go on your own machine. Use the browser, CLI, or terminal UI to investigate
-                  code with the Go toolchain.
+                  Use the local runner or CLI to inspect your repository with the Go toolchain.
+                  Import existing captures into the browser without connecting a runner.
                 </p>
                 <Link to="/local">
                   Set up your runner <ArrowUpRight size={15} />
@@ -132,19 +133,19 @@ export function Landing() {
           </section>
           <section className="landing-section local-section" id="local">
             <div>
-              <p className="landing-kicker">YOUR CODE. YOUR MACHINE.</p>
+              <p className="landing-kicker">Local setup</p>
               <h2>
-                Small setup.
+                Start the runner.
                 <br />
-                Room to experiment.
+                Open the lab.
               </h2>
               <p>
-                Start the local server, open <code>localhost:7070</code>, and run your first
-                experiment.
+                Run the commands below, then open <code>localhost:7070</code> to edit and run a Go
+                example.
               </p>
               <p>
-                The hosted website can also connect to your local runner through the laboratory’s
-                Runner settings. Go compilation and execution happen on your computer.
+                To use the hosted lab, open Runner settings and follow the connection steps. Your
+                local runner compiles and executes the code on your computer.
               </p>
               <a className="landing-text-link" href={`${repository}#readme`}>
                 Read the setup guide <ArrowUpRight size={16} />
@@ -169,25 +170,25 @@ export function Landing() {
             aria-labelledby="troubleshooting-title"
           >
             <div className="mx-auto max-w-[640px]">
-              <p className="landing-kicker">WHEN SOMETHING GETS STUCK</p>
-              <h2 id="troubleshooting-title">Get back to experimenting.</h2>
+              <p className="landing-kicker">Troubleshooting</p>
+              <h2 id="troubleshooting-title">Fix setup and import problems.</h2>
               <div className="space-y-2 [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-blue-600">
                 {[
                   [
                     'The runner will not connect',
-                    'Start your local runner and keep its terminal open. In Runner settings, use the exact command shown for this website and paste the current session token. Check the address and port. If you restarted the runner, paste its new token.',
+                    'Run the command shown in Runner settings and keep its terminal open. Check the runner address and paste its session token. After a restart, use the new token.',
                   ],
                   [
                     'The browser blocks the connection',
-                    'Check any local-network permission prompt and allow access only for a site you trust. The runner must allow the exact website origin, including its port. You can also open the UI served by your local runner instead of connecting from the hosted website.',
+                    'Check the browser permission for local-network access. The runner must allow this website address, including its port. You can also use the lab served by your local runner.',
                   ],
                   [
                     'Some tools are unavailable',
-                    'Invited runners support curated labs and a limited set of tools. Connect a local runner for your own repository and local toolchain features. Check that the Go toolchain required by the setup guide is installed.',
+                    'Invited runners support selected labs and tools. To inspect your repository, connect a local runner and install the Go version listed in the setup guide.',
                   ],
                   [
                     'A capture will not open',
-                    'Use a supported trace, profile, or exported gofunc report. Keep the original file and check the import error for details. A capture without source can still be inspected; the editor may show a separate scratch program.',
+                    'Check the import error and confirm that the file is a supported trace, profile, or gofunc report. If the capture has no source, the editor shows a separate scratch program.',
                   ],
                 ].map(([question, answer]) => (
                   <details key={question} className="group rounded-lg bg-neutral-50 px-4 py-3">
@@ -224,12 +225,12 @@ export function Landing() {
                 className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-blue-600"
               >
                 <a href="#troubleshooting">Troubleshooting</a>
-                <a href="#terms">Terms of Use</a>
-                <a href="#data-policy">Data Policy</a>
+                <a href="#terms">Terms of use</a>
+                <a href="#data-policy">Data policy</a>
               </nav>
               <details id="terms" className="group scroll-mt-6 border-t border-neutral-200 py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-[18px] font-medium text-neutral-900 [&::-webkit-details-marker]:hidden">
-                  Terms of Use
+                  Terms of use
                   <ChevronDown size={16} className="group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <p className="mt-3">
@@ -240,7 +241,7 @@ export function Landing() {
                 <p>
                   You are responsible for the code, commands, repositories, and captures you use. Do
                   not use the service to access systems without permission or disrupt another
-                  person’s service. A local runner executes with your user permissions; only pair it
+                  person's service. A local runner executes with your user permissions; only pair it
                   with websites and run programs you trust.
                 </p>
                 <h3>Understand the results</h3>
@@ -262,7 +263,7 @@ export function Landing() {
                     className="text-blue-600 underline underline-offset-4"
                     href="https://github.com/atharvamhaske"
                   >
-                    Atharva’s GitHub profile
+                    Atharva's GitHub profile
                   </a>
                   . Do not post confidential information in public issues.
                 </p>
@@ -272,7 +273,7 @@ export function Landing() {
                 className="group scroll-mt-6 border-t border-neutral-200 py-5"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between text-[18px] font-medium text-neutral-900 [&::-webkit-details-marker]:hidden">
-                  Data Policy
+                  Data policy
                   <ChevronDown size={16} className="group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <p className="mt-3">
@@ -295,9 +296,9 @@ export function Landing() {
                 </p>
                 <h3>Waitlist and analytics</h3>
                 <p>
-                  If an email signup form is enabled, it sends your email to the deployment’s
+                  If an email signup form is enabled, it sends your email to the deployment's
                   configured signup service for launch updates. That service controls storage and
-                  retention. When signup is unavailable, the waitlist links to the maintainer’s X
+                  retention. When signup is unavailable, the waitlist links to the maintainer's X
                   profile instead.
                 </p>
                 <p>
@@ -320,7 +321,7 @@ export function Landing() {
                     className="text-blue-600 underline underline-offset-4"
                     href="https://github.com/atharvamhaske"
                   >
-                    Atharva’s GitHub profile
+                    Atharva's GitHub profile
                   </a>{' '}
                   to ask about signup data or arrange a private data request. Never publish tokens
                   or sensitive captures in a public issue. For a separately operated runner, contact
