@@ -294,10 +294,32 @@ export default function App() {
     [runnerKind, setRunnerKind] = useState('local'),
     [connecting, setConnecting] = useState(false);
   const local = sameOriginLocal || !!paired;
+  const canPairLocal = window.location.protocol === 'https:';
+  const localRunnerCommand = canPairLocal
+    ? `./bin/gofunc serve -allow-origin ${window.location.origin}`
+    : './bin/gofunc serve';
   async function connectLocal() {
     setConnecting(true);
     setError('');
     try {
+      if (!canPairLocal) {
+        if (!['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname))
+          throw new Error('Open the localhost UI or use an HTTPS website to pair a runner.');
+        const response = await fetch('/api/health', {
+          signal: AbortSignal.timeout(5000),
+          redirect: 'error',
+        });
+        if (!response.ok)
+          throw new Error('Start ./bin/gofunc serve without -allow-origin, then try again.');
+        const health = await response.json();
+        if (health.ok !== true || health.hosted !== false)
+          throw new Error('The local development proxy is not connected to a local runner.');
+        setLocal(true);
+        setPaired(undefined);
+        setToken('');
+        setSettings(false);
+        return;
+      }
       const url = new URL(endpoint || 'http://127.0.0.1:7070');
       if (
         url.protocol !== 'http:' ||
@@ -2426,9 +2448,7 @@ export default function App() {
                         className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
                         onClick={async () => {
                           try {
-                            await navigator.clipboard.writeText(
-                              `./bin/gofunc serve -allow-origin ${window.location.origin}`,
-                            );
+                            await navigator.clipboard.writeText(localRunnerCommand);
                             setCommandCopy('copied');
                           } catch {
                             setCommandCopy('failed');
@@ -2439,10 +2459,17 @@ export default function App() {
                       </button>
                     </div>
                     <pre className="m-0! min-w-0 border-0! bg-transparent! p-3! text-[12px]! leading-6! whitespace-pre-wrap! [overflow-wrap:anywhere]">
-                      <code>{`./bin/gofunc serve \\
-  -allow-origin ${window.location.origin}`}</code>
+                      <code>{localRunnerCommand}</code>
                     </pre>
                   </div>
+                  {!canPairLocal && (
+                    <p className="mt-3 text-[13px] leading-6 text-neutral-600">
+                      Stop any paired runner first, then run this command and leave the terminal
+                      open. Local development connects through the API proxy without a token. You
+                      can also open <a href="http://127.0.0.1:7070/lab">the localhost lab</a>.
+                      Website pairing requires an HTTPS page with the exact allowed origin.
+                    </p>
+                  )}
                   <span role="status" className="text-[12px] text-neutral-500">
                     {commandCopy === 'failed'
                       ? 'Could not copy. Select the command and copy it manually.'
@@ -2458,7 +2485,7 @@ export default function App() {
                 labs.
               </p>
             )}
-            {(!sameOriginLocal || runnerKind === 'hosted') && (
+            {((!sameOriginLocal && canPairLocal) || runnerKind === 'hosted') && (
               <div className="form-stack">
                 <details
                   open={runnerKind === 'hosted'}
@@ -2493,8 +2520,8 @@ export default function App() {
               </div>
             )}
             <p className="my-4 text-[12px] leading-5 text-neutral-500">
-              The token stays in this tab. A connected local runner executes code with your user
-              permissions.
+              {canPairLocal || runnerKind === 'hosted' ? 'The token stays in this tab. ' : ''}A
+              connected local runner executes code with your user permissions.
             </p>
             {error && (
               <p role="alert" className="notice error">
@@ -2513,11 +2540,15 @@ export default function App() {
                 <button
                   type="button"
                   className="button primary"
-                  disabled={connecting || busy || token.trim().length < 24}
+                  disabled={connecting || busy || (canPairLocal && token.trim().length < 24)}
                   onClick={() => void connectLocal()}
                 >
                   {connecting ? <Loader2 size={15} className="spin" /> : <Monitor size={15} />}
-                  {connecting ? 'Connecting…' : 'Connect local runner'}
+                  {connecting
+                    ? 'Connecting…'
+                    : canPairLocal
+                      ? 'Connect local runner'
+                      : 'Check local runner'}
                 </button>
               ) : (
                 <button
