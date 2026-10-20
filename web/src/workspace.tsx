@@ -529,7 +529,7 @@ export default function App() {
           </button>
         </div>
         <select
-          className="mobile-catalog"
+          className={`mobile-catalog ${isHome ? 'hidden!' : ''}`}
           aria-label="Choose a lab"
           value={lab?.id ?? ''}
           onChange={(e) => {
@@ -1236,7 +1236,7 @@ export default function App() {
                           />
                         </>
                       )}
-                      <div className="button-row">
+                      <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         <button
                           type="button"
                           className="button"
@@ -1276,7 +1276,7 @@ export default function App() {
                           Availability follows the execution server’s installed Go toolchain.
                         </p>
                       </div>
-                      <div className="button-row">
+                      <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         {modes.map((m) => (
                           <button
                             type="button"
@@ -1350,7 +1350,7 @@ export default function App() {
                           Output below is emitted by Go, not inferred from source.
                         </p>
                       </div>
-                      <div className="button-row">
+                      <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         {['escape', 'asm', 'ssa'].map((m) => (
                           <button
                             type="button"
@@ -1442,7 +1442,7 @@ export default function App() {
                             <ArrowUpRight size={14} />
                           </button>
                           <h3>Prerequisites</h3>
-                          <div className="button-row">
+                          <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                             {lab.prerequisites.map((id) => (
                               <button
                                 type="button"
@@ -1544,7 +1544,7 @@ export default function App() {
                           Run at least two experiments or import a second report.
                         </p>
                       )}
-                      <div className="button-row">
+                      <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         {[1, 2, 4, 8].map((n) => (
                           <button
                             type="button"
@@ -1776,7 +1776,7 @@ export default function App() {
                   <p key={i}>{w}</p>
                 ))}
                 {report.artifacts && (
-                  <div className="button-row">
+                  <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                     {Object.entries(report.artifacts).map(([name, data]) => (
                       <button
                         type="button"
@@ -1820,7 +1820,7 @@ export default function App() {
       >
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px]" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[460px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-6 text-[14px] text-neutral-700 shadow-xl outline-none [&_input]:w-full [&_input]:min-h-[40px] [&_input]:text-[14px] [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white!">
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[460px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-[20px] text-[14px] text-neutral-700 shadow-xl outline-none sm:p-[24px] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0 [&_input]:w-full [&_input]:min-h-[40px] [&_input]:text-[14px] [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white!">
             <button
               type="button"
               aria-label="Close runner settings"
@@ -1835,7 +1835,7 @@ export default function App() {
             <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500">
               Run Go on your computer, or use an invited lab runner.
             </Dialog.Description>
-            <div className="variant-group mb-5">
+            <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white [&>button]:aria-pressed:text-neutral-950 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500">
               <button
                 type="button"
                 className={runnerKind === 'local' ? 'current' : ''}
@@ -1872,11 +1872,11 @@ export default function App() {
                   <p className="mb-2 font-medium text-neutral-900">
                     1. Start the runner in your terminal
                   </p>
-                  <div className="flex items-start gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-                    <code className="min-w-0 flex-1 break-all text-[12px] leading-6">{`./bin/gofunc serve -allow-origin ${window.location.origin}`}</code>
+                  <div className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+                    <code className="min-w-0 flex-1 overflow-x-auto py-1 text-[12px] leading-6 whitespace-nowrap">{`./bin/gofunc serve -allow-origin ${window.location.origin}`}</code>
                     <button
                       type="button"
-                      className="shrink-0 rounded border border-neutral-200 bg-white px-2 py-1 text-[12px] hover:bg-neutral-100"
+                      className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
                       onClick={async () => {
                         try {
                           await navigator.clipboard.writeText(
@@ -1949,7 +1949,7 @@ export default function App() {
                 {error}
               </p>
             )}
-            <div className="button-row">
+            <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
               {runnerKind === 'local' && !sameOriginLocal ? (
                 <button
                   type="button"
@@ -2050,7 +2050,7 @@ function WorkspaceHome({
           Follow goroutines as they run, wait, and wake. Explore concurrency patterns, inspect
           traces and profiles, or investigate your own code locally.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-4 [&>button]:min-h-[48px] [&>button]:w-full @min-[480px]:[&>button]:w-auto">
+        <div className="mt-7 grid grid-cols-1 gap-3 @min-[480px]:flex @min-[480px]:flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-[10px] [&>button]:px-[18px] [&>button]:py-[10px] [&>button]:text-[14px] [&>button]:leading-5 [&>button]:focus-visible:outline-2 [&>button]:focus-visible:outline-offset-2 [&>button]:focus-visible:outline-blue-600 [&_svg]:shrink-0">
           <button
             type="button"
             onClick={onStart}
@@ -2297,7 +2297,7 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
         ))}
       </div>
       {pages > 1 && (
-        <div className="button-row">
+        <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
           <button
             type="button"
             className="button small"
@@ -2364,7 +2364,7 @@ function ProfileView({
           cumulative rows overlap and must not be summed.
         </p>
       </div>
-      <div className="button-row">
+      <div className="button-row flex-wrap [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button]:max-[480px]:w-full [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
         <select
           aria-label="Profile"
           value={chosen || keys[0]}
