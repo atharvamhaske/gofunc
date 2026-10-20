@@ -1192,7 +1192,7 @@ export default function App() {
                       <Empty
                         icon={<Activity size={30} />}
                         title="No execution captured"
-                        text="Run your code with tracing to see when each goroutine runs or waits. Select an interval to inspect its event."
+                        text="Capture a run to see when each goroutine runs, waits, or becomes ready. Filter the timeline by goroutine and select an interval to inspect the recorded event. Playback follows the captured run."
                         action={
                           <button
                             type="button"
@@ -1211,9 +1211,10 @@ export default function App() {
                         <div className="section-intro">
                           <h2>Goroutines across the runtime</h2>
                           <p>
-                            Compare captured behavior, then select a goroutine to inspect its
-                            recorded execution context. P and M IDs are observations across the
-                            capture, not permanent ownership.
+                            Compare running and waiting times for each goroutine. Select one to
+                            inspect its recorded events and stack. M identifies a thread and P a
+                            runtime processor. Their IDs describe observations during this capture,
+                            not permanent assignments.
                           </p>
                         </div>
                         <div className="mb-6 max-h-80 overflow-auto rounded-lg border border-neutral-200">
@@ -1364,7 +1365,7 @@ export default function App() {
                       <Empty
                         icon={<Boxes size={30} />}
                         title="See how Go schedules goroutines"
-                        text="Capture a trace to see each goroutine's running and waiting time, plus the threads and processors it ran on."
+                        text="G means goroutine, M means operating-system thread, and P is the runtime resource a thread needs to execute Go code. Capture a trace to inspect running and waiting times and the thread and processor IDs recorded for each goroutine."
                         action={
                           <button
                             type="button"
@@ -1382,8 +1383,10 @@ export default function App() {
                       <div className="section-intro">
                         <h2>Inspect memory use and garbage collection</h2>
                         <p>
-                          Collect heap and allocation samples, or run with GC diagnostics. Change
-                          GOGC to compare how often Go collects garbage. Profiling adds overhead.
+                          Collect profiles to find functions that allocate memory, or run with GC
+                          diagnostics to inspect collection activity. Change GOGC and repeat the run
+                          to compare results. Use escape analysis to inspect heap-allocation
+                          decisions. Profiling adds overhead.
                         </p>
                       </div>
                       <div className="stats-grid">
@@ -1457,8 +1460,10 @@ export default function App() {
                       <div className="section-intro">
                         <h2>Go engineering tools</h2>
                         <p>
-                          Choose a Go tool to run against the editor or a local repository.
-                          Available tools depend on the connected runner and its Go version.
+                          Choose a Go tool, read its command description, then run it against the
+                          editor or a local repository. Inspect the output and any generated
+                          artifacts below. Available tools depend on the connected runner and its Go
+                          version.
                         </p>
                       </div>
                       <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
@@ -1531,8 +1536,10 @@ export default function App() {
                       <div className="section-intro">
                         <h2>Inspect compiler output</h2>
                         <p>
-                          Check escape and inlining decisions, view assembly, or inspect SSA for a
-                          function. Results depend on your Go version and build flags.
+                          Use escape analysis to see which values move to the heap and which
+                          functions Go can inline. View assembly for generated instructions, or
+                          enter a function name to inspect SSA. Results depend on your Go version
+                          and build flags.
                         </p>
                       </div>
                       <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
@@ -1662,7 +1669,7 @@ export default function App() {
                       <Empty
                         icon={<BookOpen size={30} />}
                         title="Try a concurrency pattern"
-                        text="Open an example to read its code and run the suggested experiments. Each pattern includes questions about the results."
+                        text="Choose a concurrency pattern to read its Go code and explanation. Run the suggested experiments, change the example, and compare the trace. Use the questions to explain what happened and check your understanding."
                         action={
                           catalog[0] && (
                             <button
@@ -1682,8 +1689,10 @@ export default function App() {
                       <div className="section-intro">
                         <h2>Compare experiment results</h2>
                         <p>
-                          Compare the current and previous capture. Timing includes instrumentation
-                          and is not a controlled benchmark. Waiting times sum across goroutines.
+                          Run an experiment twice or import a second report to compare durations and
+                          goroutine counts. Change the processor count to test parallelism. Timing
+                          includes instrumentation overhead, and waiting time sums across
+                          goroutines. These results are not a controlled benchmark.
                         </p>
                       </div>
                       {previous && report ? (
@@ -1782,9 +1791,10 @@ export default function App() {
                       <div className="section-intro">
                         <h2>Run a local Go project</h2>
                         <p>
-                          Enter your repository path and a Go command. The runner executes a
+                          Connect a local runner, enter your repository path, and supply a Go
+                          command as a JSON argument array. The runner instruments and executes a
                           disposable copy with your user permissions. Start any required services
-                          first.
+                          before running the experiment.
                         </p>
                       </div>
                       <div className="form-stack">
@@ -1828,9 +1838,10 @@ export default function App() {
                         <h2>Compare traces across processes</h2>
                         <p>
                           Import one trace or report per process. Matching{' '}
-                          <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations form
-                          an application-declared correlation. Independent trace clocks are not
-                          aligned automatically.
+                          <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations link
+                          events with the same request ID. Select a process capture to inspect its
+                          timeline. Add these annotations in your code before recording. The viewer
+                          does not align clocks across processes.
                         </p>
                       </div>
                       <button
@@ -2552,7 +2563,7 @@ function ProfileView({
       <Empty
         icon={<Layers size={30} />}
         title="No profiles collected"
-        text="Collect profiles to find functions that use CPU time or allocate memory. You can also import an existing pprof file."
+        text="Collect CPU and memory profiles to find where your program spends time or allocates memory. Choose a profile and sample type, then filter the function list. You can also import an existing pprof file."
         action={
           <button type="button" className="button" onClick={onRun}>
             <Layers size={15} aria-hidden="true" />
@@ -2570,8 +2581,9 @@ function ProfileView({
       <div className="section-intro">
         <h2>Inspect function samples</h2>
         <p>
-          Flat counts work attributed to the function itself. Cumulative includes its callees;
-          cumulative rows overlap and must not be summed.
+          Choose a profile and sample type, then filter by function name. Flat values describe
+          samples attributed to the function itself. Cumulative values include functions it calls.
+          Cumulative rows overlap, so adding them together would count some samples more than once.
         </p>
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
