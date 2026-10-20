@@ -40,7 +40,6 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import gopherLogo from '../../waitlist/gopher-icon.svg';
 import { Challenges } from './challenges';
 import { Flamegraph } from './flamegraph';
 import type { Event, Lab, Profile, Report } from './model';
@@ -495,7 +494,13 @@ export default function App() {
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 min-[601px]:mb-6">
           <div className="sidebar-label">
             <Link className="brand mb-0! flex-row! items-center! gap-2! px-2!" to="/">
-              <img src={gopherLogo} alt="" width={28} height={28} className="size-7 shrink-0" />
+              <img
+                src="/landing/stovepipe-hat.svg"
+                alt=""
+                width={20}
+                height={30}
+                className="h-[30px] w-[20px] shrink-0 object-contain"
+              />
               <span className="wordmark font-sans! text-[21px]! font-semibold! tracking-[-0.7px]!">
                 gofunc
               </span>
