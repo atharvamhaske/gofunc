@@ -76,6 +76,22 @@ const labFeedbackStyles = `
 .app-shell .gmp-table { min-width: 480px; }
 .app-shell .gmp-table :is(th,td):nth-child(2), .app-shell .gmp-table :is(th,td):nth-child(3) { text-align: right; }
 .app-shell .gmp-table tr[data-selected="true"] td { background: #eff6ff; }
+.app-shell .gmp-table td:last-child { overflow-wrap: anywhere; max-width: 180px; }
+.app-shell .gmp-diagram { display: grid; grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr); gap: 8px; }
+.app-shell .gmp-diagram > div { min-width: 0; padding: 16px 10px; border-color: #dbeafe; background: #f8fbff; }
+.app-shell .gmp-diagram > svg { width: 16px; color: #93b4ed; }
+.app-shell .gmp-diagram strong { font-size: clamp(14px,2cqi,20px); line-height: 1.45; color: #1d4ed8; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.app-shell .gmp-diagram small { color: #475569; }
+.app-shell .gmp-diagram span { font-size: 11px; line-height: 1.5; }
+.app-shell .stats-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); }
+.app-shell .stats-grid .metric { min-width: 0; }
+.app-shell .stats-grid .metric strong { overflow-wrap: anywhere; }
+.app-shell .metric-chart { height: 120px; padding: 12px 8px 0; border: 1px solid #dbeafe; border-radius: 8px; background: #f8fbff; overflow-x: auto; gap: 3px; }
+.app-shell .metric-chart button { background: #3b82f6; border-radius: 3px 3px 0 0; min-width: 4px; max-width: none; flex: 1 0 4px; }
+.app-shell .metric-chart button[aria-pressed="true"] { background: #1e40af; box-shadow: inset 0 0 0 1px #172554; }
+.app-shell .metric-chart button:focus-visible { outline: 2px solid #1e40af; outline-offset: 2px; }
+@media (hover: hover) { .app-shell .metric-chart button:hover { background: #2563eb; } }
+
 
 .app-shell .trace-toolbar { flex-wrap: wrap; gap: 12px; }
 .app-shell .trace-toolbar > input { flex: 1 1 160px; min-width: 120px; min-height: 36px; font-size: 13px; }
@@ -114,13 +130,15 @@ const labFeedbackStyles = `
 .app-shell .lab-scroll-area { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; max-height: 580px; }
 @media (max-width: 1100px) { .app-shell .lab-scroll-area { max-height: 600px; } }
 .app-shell .challenge-workbench .lab-scroll-area { max-height: none; }
-.app-shell .lab-scroll-viewport { min-width: 0; width: 100%; scrollbar-width: none; }
+.app-shell .lab-scroll-viewport { min-width: 0; width: 100%; max-width: 100%; overscroll-behavior: contain; scrollbar-width: none; }
+.app-shell .lab-scroll-content { min-width: 0; width: 100%; overflow-wrap: anywhere; display: flow-root; }
+.app-shell .lab-scroll-content > * { min-width: 0; max-width: 100%; }
 .app-shell .lab-scroll-viewport::-webkit-scrollbar { display: none; }
-.app-shell .lab-scrollbar { position: absolute; z-index: 2; display: flex; padding: 3px; border-radius: 999px; opacity: .6; touch-action: none; user-select: none; }
+.app-shell .lab-scrollbar { position: absolute; z-index: 2; display: flex; padding: 3px; border-radius: 999px; opacity: .2; touch-action: none; user-select: none; }
 .app-shell .lab-scrollbar[data-orientation="vertical"] { top: 3px; bottom: 3px; right: 1px; width: 12px; }
 .app-shell .lab-scrollbar[data-orientation="horizontal"] { bottom: 1px; left: 3px; right: 3px; height: 12px; }
-.app-shell .lab-scrollbar:hover, .app-shell .lab-scrollbar[data-scrolling], .app-shell .lab-scroll-area:focus-within .lab-scrollbar { opacity: 1; }
-.app-shell .lab-scroll-thumb { flex: 1; border-radius: 999px; background: #aeb4bd; }
+.app-shell .lab-scroll-area:hover .lab-scrollbar, .app-shell .lab-scrollbar:hover, .app-shell .lab-scrollbar[data-scrolling], .app-shell .lab-scroll-area:focus-within .lab-scrollbar { opacity: 1; }
+.app-shell .lab-scroll-thumb { flex: 1; border-radius: 999px; background: #94a3b8; }
 .app-shell .lab-scroll-thumb:active { background: #858d98; }
 @media (prefers-reduced-motion: no-preference) { .app-shell .lab-scrollbar { transition: opacity 120ms ease-out; } }
 @media (forced-colors: active) { .app-shell .lab-scroll-thumb { background: CanvasText; } }
@@ -166,7 +184,7 @@ function LabScrollArea({ children }: { children: React.ReactNode }) {
         className="view-content lab-scroll-viewport"
         aria-label="Experiment results"
       >
-        {children}
+        <div className="lab-scroll-content">{children}</div>
       </ScrollArea.Viewport>
       <ScrollArea.Scrollbar className="lab-scrollbar" orientation="vertical">
         <ScrollArea.Thumb className="lab-scroll-thumb" />
@@ -654,7 +672,7 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.view-content_.section-intro]:mb-6! [&_.view-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[clamp(20px,4cqi,26px)]! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.view-content_.section-intro]:mb-6! [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[clamp(20px,4cqi,26px)]! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
@@ -1724,6 +1742,8 @@ export default function App() {
                                   type="button"
                                   key={e.id}
                                   title={`${e.category}: ${e.value}`}
+                                  aria-label={`${e.category}: ${e.value}`}
+                                  aria-pressed={event?.id === e.id}
                                   style={{
                                     height: `${Math.max(2, ((e.value ?? 0) / Math.max(...metricEvents.map((e) => e.value ?? 0), 1)) * 100)}%`,
                                   }}
