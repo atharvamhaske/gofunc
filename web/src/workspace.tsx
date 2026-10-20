@@ -62,6 +62,21 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
+.app-shell .observation-pane[data-has-results="true"] .section-intro > p,
+.app-shell .observation-pane[data-has-results="true"] .timeline-guide > p { display: none; }
+.app-shell .observation-pane[data-has-results="true"] .section-intro { margin-bottom: 16px !important; text-align: left; max-width: none; }
+.app-shell .observation-pane[data-has-results="true"] .section-intro h2 { font-size: 18px !important; margin-bottom: 0 !important; }
+.app-shell .result-table-scroll { position: relative; isolation: isolate; overflow: auto; max-height: 360px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 20px; }
+.app-shell .view-content table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 1.5; }
+.app-shell .view-content table th { background: #f8fafc; color: #475569; font-size: 12px; font-weight: 500; padding: 12px; border-bottom: 1px solid #e5e7eb; }
+.app-shell .view-content table td { padding: 12px; color: #334155; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.app-shell .view-content table td:not(:first-child) { font-variant-numeric: tabular-nums; }
+.app-shell .view-content table tbody tr:last-child td { border-bottom: 0; }
+.app-shell .result-table-scroll thead { position: sticky; top: 0; z-index: 5; background: #f8fafc; }
+.app-shell .gmp-table { min-width: 480px; }
+.app-shell .gmp-table :is(th,td):nth-child(2), .app-shell .gmp-table :is(th,td):nth-child(3) { text-align: right; }
+.app-shell .gmp-table tr[data-selected="true"] td { background: #eff6ff; }
+
 .app-shell .trace-toolbar { flex-wrap: wrap; gap: 12px; }
 .app-shell .trace-toolbar > input { flex: 1 1 160px; min-width: 120px; min-height: 36px; font-size: 13px; }
 .app-shell .timeline-guide { margin-bottom: 18px; }
@@ -1184,7 +1199,26 @@ export default function App() {
                   }}
                 />
               )}
-              <div className="observation-pane [container-type:inline-size]">
+              <div
+                className="observation-pane [container-type:inline-size]"
+                data-has-results={Boolean(
+                  view === 'Timeline' || view === 'G-M-P'
+                    ? trace
+                    : view === 'Profiles'
+                      ? Object.keys(report?.profiles ?? {}).length
+                      : view === 'Memory & GC'
+                        ? Object.keys(report?.stats ?? {}).length ||
+                          metricEvents.length ||
+                          Object.keys(report?.profiles ?? {}).length
+                        : view === 'Compare'
+                          ? previous && report
+                          : view === 'Distributed'
+                            ? distributed.length
+                            : view === 'Learn' || view === 'Challenges'
+                              ? false
+                              : report && !report.error,
+                )}
+              >
                 <div className="view-tabs">
                   {views.slice(0, 4).map((v) => (
                     <Link
@@ -1487,13 +1521,23 @@ export default function App() {
                             not permanent assignments.
                           </p>
                         </div>
-                        <div className="mb-6 max-h-80 overflow-auto rounded-lg border border-neutral-200">
-                          <table className="w-full text-left text-sm">
+                        <section
+                          className="result-table-scroll"
+                          aria-label="Goroutine runtime observations"
+                          // biome-ignore lint/a11y/noNoninteractiveTabindex: Allow keyboard scrolling of the results table.
+                          tabIndex={0}
+                        >
+                          <table className="gmp-table text-left">
+                            <caption className="sr-only">
+                              Recorded running and waiting time per goroutine, with observed
+                              processor and thread IDs
+                            </caption>
                             <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
                               <tr>
                                 {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map(
                                   (label) => (
                                     <th
+                                      scope="col"
                                       key={label}
                                       className="px-3 py-3 font-medium whitespace-nowrap"
                                     >
@@ -1534,6 +1578,7 @@ export default function App() {
                                 return (
                                   <tr
                                     key={goroutine.id}
+                                    data-selected={event?.g === goroutine.id}
                                     className={
                                       event?.g === goroutine.id
                                         ? 'bg-neutral-100'
@@ -1544,7 +1589,7 @@ export default function App() {
                                       <button
                                         type="button"
                                         disabled={!recorded}
-                                        className="inline-flex items-center gap-2 rounded text-left hover:underline"
+                                        className="inline-flex min-h-[32px] items-center gap-2 rounded text-left hover:underline"
                                         onClick={() => recorded && selectEvent(recorded)}
                                         title={goroutine.name || `Goroutine ${goroutine.id}`}
                                       >
@@ -1566,7 +1611,7 @@ export default function App() {
                               })}
                             </tbody>
                           </table>
-                        </div>
+                        </section>
                         {trace.incomplete && (
                           <p className="callout">
                             Partial capture: totals include only recorded intervals.
