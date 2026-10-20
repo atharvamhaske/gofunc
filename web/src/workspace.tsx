@@ -430,6 +430,7 @@ export default function App() {
   }
   const categories = [...new Set(catalog.map((l) => l.category))];
   const trace = report?.trace;
+  const eventsById = useMemo(() => new Map(trace?.events.map((item) => [item.id, item])), [trace]);
   const visible = useMemo(
     () =>
       trace?.goroutines.filter(
@@ -464,20 +465,8 @@ export default function App() {
           <div className="sidebar-label">
             <Link className="brand mb-0!" to="/">
               <span className="wordmark">gofunc</span>
-              <span className="brand-caption">Runtime laboratory</span>
             </Link>
           </div>
-          <button
-            type="button"
-            className="icon-button hidden! min-[601px]:inline-flex! hover:bg-neutral-200/60"
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!sidebarCollapsed}
-            aria-controls="workspace-navigation"
-            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
-          >
-            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-          </button>
           <button
             type="button"
             className="icon-button min-[601px]:hidden!"
@@ -632,73 +621,51 @@ export default function App() {
         </div>
       </aside>
       <main
-        className={`main-shell min-[601px]:transition-[margin,width] min-[601px]:duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'min-[601px]:ml-[72px]! min-[601px]:w-[calc(100%-72px)]!' : ''}`}
+        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[601px]:transition-[margin,width] min-[601px]:duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'min-[601px]:ml-[72px]! min-[601px]:w-[calc(100%-72px)]!' : ''}`}
       >
-        <header className="topbar">
-          <div className="breadcrumb">
-            <FlaskConical size={15} />
-            <span>Laboratory</span>
-            <ChevronRight size={13} />
-            <strong>
+        <header className="topbar mb-5! min-h-16! py-3!">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              className="icon-button hidden! min-[601px]:inline-flex! hover:bg-neutral-100"
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!sidebarCollapsed}
+              aria-controls="workspace-navigation"
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+            >
+              {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+            <h1 className="m-0 truncate text-base font-medium tracking-normal">
               {view === 'Challenges' ? 'Challenges' : (lab?.title ?? 'Scratch experiment')}
-            </strong>
+            </h1>
           </div>
-          <div className="top-actions">
-            <span className="privacy-pill">
-              <span /> Evidence from real Go
-            </span>
+          {report && (
             <button
               type="button"
               className="button small"
-              disabled={!report}
-              onClick={() =>
-                report && saveFile('experiment.gofunc.json', JSON.stringify(report, null, 2))
-              }
+              onClick={() => saveFile('experiment.gofunc.json', JSON.stringify(report, null, 2))}
             >
               <Download size={14} />
               Export
             </button>
-          </div>
+          )}
         </header>
-        <section className="page-heading">
-          <div>
-            <div className="eyebrow">gofunc / WORKSPACE</div>
-            <h1>
-              {view === 'Challenges'
-                ? 'Practice Go. Build distributed systems.'
-                : (lab?.title ?? 'Go runtime laboratory')}
-            </h1>
-            <p>
-              {view === 'Challenges'
-                ? 'Choose an exercise, work locally, and inspect the evidence.'
-                : (lab?.description ??
-                  'Run Go code. Inspect the trace, profiles, and compiler output.')}
-            </p>
-          </div>
-          <div className="experiment-number">
-            EXPERIMENT <span>{String(runs.length + 1).padStart(2, '0')}</span>
-          </div>
-        </section>
         <div className="control-bar" hidden={view === 'Challenges'}>
           <div className="variant-group">
-            {lab ? (
-              ['minimal', 'production', 'broken'].map((v) => (
-                <button
-                  type="button"
-                  className={variant === v ? 'current' : ''}
-                  key={v}
-                  onClick={() => choose(lab, v)}
-                >
-                  <FlaskConical size={14} aria-hidden="true" />
-                  {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
-                </button>
-              ))
-            ) : (
-              <span className="file-label">
-                <FileCode2 size={15} />
-                main.go
-              </span>
-            )}
+            {lab
+              ? ['minimal', 'production', 'broken'].map((v) => (
+                  <button
+                    type="button"
+                    className={variant === v ? 'current' : ''}
+                    key={v}
+                    onClick={() => choose(lab, v)}
+                  >
+                    <FlaskConical size={14} aria-hidden="true" />
+                    {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
+                  </button>
+                ))
+              : null}
           </div>
           <div className="run-controls">
             <label>
@@ -777,15 +744,16 @@ export default function App() {
             Collecting evidence from the real toolchain…
           </div>
         )}
-        <section className={`workbench ${view === 'Challenges' ? 'challenge-workbench' : ''}`}>
+        <section
+          className={`workbench min-w-0 min-h-0! ${view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+        >
           <div className="source-pane">
             <div className="panel-heading">
               <span>
                 <Braces size={14} />
-                SOURCE
+                main.go
               </span>
               <div className="source-actions">
-                <span className="muted">GO</span>
                 <button
                   type="button"
                   className="button small copy-button"
@@ -806,7 +774,7 @@ export default function App() {
             <CodeMirror
               value={source}
               height="100%"
-              extensions={[go(), editorTheme]}
+              extensions={[go(), editorTheme, EditorView.lineWrapping]}
               onCreateEditor={(v) => {
                 editor.current = v;
               }}
@@ -831,22 +799,22 @@ export default function App() {
                 ))}
               </div>
             )}
-            <div className="prediction">
-              <span>
+            <details className="prediction">
+              <summary className="flex cursor-pointer items-center gap-2 text-sm text-neutral-500">
                 <CircleHelp size={14} />
-                Before you run
-              </span>
+                Predict the outcome
+              </summary>
               <textarea
                 aria-label="Prediction"
                 placeholder={lab?.question ?? 'Which goroutine do you expect to block first?'}
                 value={prediction}
                 onChange={(e) => setPrediction(e.target.value)}
               />
-            </div>
+            </details>
           </div>
           <div className="observation-pane">
             <div className="view-tabs">
-              {views.map((v) => (
+              {views.slice(0, 4).map((v) => (
                 <Link
                   className={view === v ? 'active' : ''}
                   aria-current={view === v ? 'page' : undefined}
@@ -856,6 +824,21 @@ export default function App() {
                   {v}
                 </Link>
               ))}
+              <select
+                aria-label="More workspace views"
+                className="m-2 max-w-40 border-0! py-1! text-sm"
+                value={views.slice(4).some((item) => item === view) ? view : ''}
+                onChange={(e) => setView(e.target.value as View)}
+              >
+                <option value="" disabled>
+                  More views
+                </option>
+                {views.slice(4).map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="view-content">
               {view === 'Challenges' && (
@@ -992,55 +975,151 @@ export default function App() {
                 (trace ? (
                   <>
                     <div className="section-intro">
-                      <h2>Execution, not permanent ownership.</h2>
+                      <h2>Goroutines across the runtime</h2>
                       <p>
-                        Select a recorded running event to see its goroutine, processor, and OS
-                        thread. A change of P does not prove work stealing.
+                        Compare captured behavior, then select a goroutine to inspect its recorded
+                        execution context. P and M IDs are observations across the capture, not
+                        permanent ownership.
                       </p>
                     </div>
-                    <div className="gmp-diagram">
-                      {[
-                        ['G', event?.g, 'Goroutine'],
-                        ['P', event?.p, 'Processor'],
-                        ['M', event?.m, 'OS thread'],
-                      ].map(([letter, id, label], i) => (
-                        <React.Fragment key={String(letter)}>
-                          {i > 0 && <ArrowRight size={20} />}
-                          <div>
-                            <small>{label}</small>
-                            <strong>
-                              {letter}
-                              {typeof id === 'number' && id >= 0 ? id : '?'}
-                            </strong>
-                            <span>recorded event context</span>
-                          </div>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                    <EventList
-                      events={trace.events.filter((e) => e.to === 'Running')}
-                      select={selectEvent}
-                    />
-                    <h3 className="subheading">Observed creation relationships</h3>
-                    <div className="creation-graph">
-                      {trace.goroutines
-                        .filter((g) => g.parent >= 0)
-                        .map((g) => (
-                          <button
-                            type="button"
-                            key={g.id}
-                            onClick={() => {
-                              const e = trace.events.find(
-                                (e) => e.g === g.id && e.from === 'NotExist',
+                    <div className="mb-6 max-h-80 overflow-auto rounded-lg border border-neutral-200">
+                      <table className="w-full text-left text-sm">
+                        <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                          <tr>
+                            {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map((label) => (
+                              <th key={label} className="px-3 py-3 font-medium whitespace-nowrap">
+                                {label}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {trace.goroutines.map((goroutine) => {
+                            const running = goroutine.segments.filter(
+                              (segment) => segment.state === 'Running',
+                            );
+                            const waiting = goroutine.segments.filter(
+                              (segment) => segment.state === 'Waiting',
+                            );
+                            const duration = (segments: typeof running) =>
+                              segments.reduce(
+                                (total, segment) =>
+                                  total + Math.max(0, segment.end - segment.start),
+                                0,
                               );
-                              if (e) selectEvent(e);
-                            }}
-                          >
-                            G{g.parent}
-                            <ArrowRight size={13} />G{g.id}
-                          </button>
-                        ))}
+                            const processors = [
+                              ...new Set(
+                                running.map((segment) => segment.p).filter((id) => id >= 0),
+                              ),
+                            ];
+                            const threads = [
+                              ...new Set(
+                                running.map((segment) => segment.m).filter((id) => id >= 0),
+                              ),
+                            ];
+                            const firstRunning = running[0];
+                            const recorded = firstRunning
+                              ? eventsById.get(firstRunning.event)
+                              : undefined;
+                            return (
+                              <tr
+                                key={goroutine.id}
+                                className={
+                                  event?.g === goroutine.id
+                                    ? 'bg-neutral-100'
+                                    : 'border-t border-neutral-100'
+                                }
+                              >
+                                <td className="px-3 py-3">
+                                  <button
+                                    type="button"
+                                    disabled={!recorded}
+                                    className="inline-flex items-center gap-2 rounded text-left hover:underline"
+                                    onClick={() => recorded && selectEvent(recorded)}
+                                    title={goroutine.name || `Goroutine ${goroutine.id}`}
+                                  >
+                                    <Activity size={14} aria-hidden="true" />G{goroutine.id}
+                                  </button>
+                                </td>
+                                <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                                  {ns(duration(running))}
+                                </td>
+                                <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                                  {ns(duration(waiting))}
+                                </td>
+                                <td className="px-3 py-3 text-neutral-500">
+                                  {processors.map((id) => `P${id}`).join(', ') || '—'} /{' '}
+                                  {threads.map((id) => `M${id}`).join(', ') || '—'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
+                    {trace.incomplete && (
+                      <p className="callout">
+                        Partial capture: totals include only recorded intervals.
+                      </p>
+                    )}
+                    {event ? (
+                      <div className="gmp-diagram">
+                        {[
+                          ['G', event?.g, 'Goroutine'],
+                          ['P', event?.p, 'Processor'],
+                          ['M', event?.m, 'OS thread'],
+                        ].map(([letter, id, label], i) => (
+                          <React.Fragment key={String(letter)}>
+                            {i > 0 && <ArrowRight size={20} />}
+                            <div>
+                              <small>{label}</small>
+                              <strong>
+                                {letter}
+                                {typeof id === 'number' && id >= 0 ? id : '?'}
+                              </strong>
+                              <span>recorded event context</span>
+                            </div>
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mb-4 text-sm text-neutral-500">
+                        Select a goroutine to see its recorded G → P → M context.
+                      </p>
+                    )}
+                    <details className="mb-4 rounded-lg border border-neutral-200 p-3">
+                      <summary className="cursor-pointer text-sm font-medium">
+                        Recorded running events
+                      </summary>
+                      <EventList
+                        events={trace.events.filter((e) => e.to === 'Running')}
+                        select={selectEvent}
+                      />
+                    </details>
+                    <details className="rounded-lg border border-neutral-200 p-3">
+                      <summary className="cursor-pointer text-sm font-medium">
+                        Goroutine creation relationships
+                      </summary>
+                      <div className="creation-graph">
+                        {trace.goroutines
+                          .filter((g) => g.parent >= 0)
+                          .map((g) => (
+                            <button
+                              type="button"
+                              key={g.id}
+                              onClick={() => {
+                                const e = trace.events.find(
+                                  (e) => e.g === g.id && e.from === 'NotExist',
+                                );
+                                if (e) selectEvent(e);
+                              }}
+                            >
+                              G{g.parent}
+                              <ArrowRight size={13} />G{g.id}
+                            </button>
+                          ))}
+                      </div>
+                    </details>
                   </>
                 ) : (
                   <Empty
@@ -1544,7 +1623,7 @@ export default function App() {
                 </>
               )}
             </div>
-            <div className="inspector">
+            <div className="inspector" hidden={!event}>
               <div className="panel-heading">
                 <span>
                   <Search size={13} />
@@ -1648,16 +1727,6 @@ export default function App() {
             )}
           </details>
         )}
-        <footer className="page-footer">
-          <span>
-            <Check size={12} />
-            Real toolchain. Explicit evidence. No simulated scheduler.
-          </span>
-          <span>
-            WRITE <ArrowRight size={10} /> PREDICT <ArrowRight size={10} /> RUN{' '}
-            <ArrowRight size={10} /> UNDERSTAND
-          </span>
-        </footer>
       </main>
       <input
         ref={file}
