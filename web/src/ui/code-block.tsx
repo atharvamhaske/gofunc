@@ -2,9 +2,15 @@
 
 import { Copy } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Highlight, type PrismTheme } from 'prism-react-renderer';
+import { Highlight, Prism, type PrismTheme } from 'prism-react-renderer';
+import ShellPrism from 'prismjs';
+import 'prismjs/components/prism-bash';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+
+Prism.languages.bash = ShellPrism.languages.bash;
+Prism.languages.shell = ShellPrism.languages.bash;
+Prism.languages.sh = ShellPrism.languages.bash;
 
 const cn = (...values: (string | false | undefined)[]) => values.filter(Boolean).join(' ');
 
@@ -115,7 +121,7 @@ const hsl = (h: number, s: number, l: number, a = 1) => {
     : `hsl(${hue.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}% / ${a})`;
 };
 
-function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark') {
+function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark', shell = false) {
   const [h, s, l] = hexToHsl(accent);
   const tint = (lightness: number, sat = s) => hsl(h, sat, lightness);
   const dark = mode !== 'light';
@@ -182,6 +188,20 @@ function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark') {
       { types: ['regex'], style: { color: tint(ramp(72), s * 0.6) } },
     ],
   };
+
+  if (shell) {
+    theme.styles = [
+      { types: ['comment'], style: { color: dark ? '#9ca3af' : '#6b7280' } },
+      { types: ['function', 'builtin', 'keyword'], style: { color: dark ? '#93c5fd' : '#1d4ed8' } },
+      { types: ['string', 'url'], style: { color: dark ? '#86efac' : '#15803d' } },
+      {
+        types: ['variable', 'assign-left', 'environment'],
+        style: { color: dark ? '#c4b5fd' : '#7e22ce' },
+      },
+      { types: ['parameter', 'number', 'boolean'], style: { color: dark ? '#fcd34d' : '#92400e' } },
+      { types: ['operator', 'punctuation'], style: { color: dark ? '#d1d5db' : '#4b5563' } },
+    ];
+  }
 
   return { colors, theme };
 }
@@ -318,7 +338,11 @@ export function CodeBlock({
   const safeLanguage = typeof language === 'string' ? language : 'tsx';
   const pageMode = useSyncExternalStore(subscribeToPageMode, resolvePageMode, serverMode);
   const safeMode = mode === 'light' || mode === 'dark' ? mode : pageMode;
-  const { colors, theme } = useMemo(() => buildTheme(accent, safeMode), [accent, safeMode]);
+  const shell = ['bash', 'shell', 'sh'].includes(safeLanguage);
+  const { colors, theme } = useMemo(
+    () => buildTheme(accent, safeMode, shell),
+    [accent, safeMode, shell],
+  );
   const trimmed = useMemo(() => {
     const source = typeof code === 'string' ? code : String(code ?? '');
     return source
