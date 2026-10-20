@@ -118,36 +118,99 @@ export function Landing() {
               </article>
             </div>
           </section>
-          <section className="landing-section local-section" id="local">
-            <div>
-              <p className="landing-kicker">Local setup</p>
-              <h2>
-                Start the runner.
-                <br />
-                Open the lab.
+          <section
+            className="landing-section grid! grid-cols-1! items-start! gap-8! py-12! min-[1000px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]! min-[1000px]:gap-12!"
+            id="local"
+            aria-labelledby="local-title"
+          >
+            <div className="min-w-0 max-w-[440px]">
+              <p className="landing-kicker mb-3!">Local setup</p>
+              <h2
+                id="local-title"
+                className="mb-4! text-[clamp(28px,3.4vw,40px)]! font-medium! leading-[1.15]! tracking-[-0.035em]!"
+              >
+                Run Go on your machine.
               </h2>
-              <p>
-                Run the commands below, then open <code>localhost:7070</code> to edit and run a Go
-                example.
+              <p className="mb-6! text-[15px]! leading-[1.7]!">
+                Build the runner, then open the browser lab to edit examples and capture their
+                execution. Your computer compiles and runs the code.
               </p>
-              <p>
-                To use the hosted lab, open Runner settings and follow the connection steps. Your
-                local runner compiles and executes the code on your computer.
-              </p>
-              <a className="landing-text-link" href={`${repository}#readme`}>
-                Read the setup guide <ArrowUpRight size={16} />
+              <ol className="m-0 mb-6 list-none space-y-5 p-0 text-[14px] text-neutral-600">
+                <li className="flex gap-3">
+                  <span
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-[11px] text-neutral-500"
+                    aria-hidden="true"
+                  >
+                    1
+                  </span>
+                  <div>
+                    <span className="block font-medium text-neutral-900">
+                      Install the prerequisites
+                    </span>
+                    <span className="mt-1 block leading-relaxed">
+                      Use Go 1.26.5 or later and Bun.
+                    </span>
+                  </div>
+                </li>
+                <li className="flex gap-3">
+                  <span
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-[11px] text-neutral-500"
+                    aria-hidden="true"
+                  >
+                    2
+                  </span>
+                  <div>
+                    <span className="block font-medium text-neutral-900">
+                      Start the browser lab
+                    </span>
+                    <span className="mt-1 block leading-relaxed">
+                      Run the commands, then open{' '}
+                      <code className="text-[12px]">http://127.0.0.1:7070</code>.
+                    </span>
+                  </div>
+                </li>
+              </ol>
+              <a className="landing-text-link text-[14px]!" href={`${repository}#readme`}>
+                Read the setup guide <ArrowUpRight size={15} />
               </a>
+              <p className="mt-5! mb-0! text-[12px]! leading-relaxed! text-neutral-500!">
+                Using the hosted lab? Open Runner settings there to connect your local runner.
+              </p>
             </div>
-            <div className="landing-terminal">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50/60 p-2 sm:p-3">
+              <div className="flex items-center justify-between gap-3 px-2 pb-3 pt-1 text-[12px] text-neutral-500">
+                <span className="inline-flex items-center gap-2">
+                  <Terminal size={14} aria-hidden="true" /> From source
+                </span>
+                <span>Browser lab</span>
+              </div>
               <CodeBlock
                 code={commands}
                 language="bash"
-                filename="Terminal"
+                filename="Install and run"
                 mode="light"
                 accent="#171717"
-                className="setup-codeblock"
+                showLineNumbers={false}
+                className="w-full min-w-0 shadow-none! [&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre]:text-[12px]! [&_pre]:leading-[1.9]! [&_pre>div>span]:min-w-0 [&_pre>div>span]:[overflow-wrap:anywhere]"
               />
-              <p>Requires Go 1.26.5+ and Bun. Low-memory build enabled.</p>
+              <p className="m-0! px-2 py-3 text-[12px]! leading-relaxed! text-neutral-500!">
+                The low-memory build compiles one Go package at a time.
+              </p>
+              <div className="border-t border-neutral-200 px-2 pt-4 pb-2">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="m-0! text-[14px]! font-medium!">Prefer the terminal?</h3>
+                  <span className="text-[11px] text-neutral-500">From the same checkout</span>
+                </div>
+                <CodeBlock
+                  code="make LOW_MEMORY=1 tui"
+                  language="bash"
+                  filename="Launch the TUI"
+                  mode="light"
+                  accent="#171717"
+                  showLineNumbers={false}
+                  className="min-w-0 shadow-none! [&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre]:text-[12px]! [&_pre>div>span]:min-w-0 [&_pre>div>span]:[overflow-wrap:anywhere]"
+                />
+              </div>
             </div>
           </section>
           <LandingFAQ />
