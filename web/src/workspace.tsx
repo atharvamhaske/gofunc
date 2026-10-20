@@ -62,12 +62,22 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
+.app-shell .trace-toolbar { flex-wrap: wrap; gap: 12px; }
+.app-shell .trace-toolbar > input { flex: 1 1 160px; min-width: 120px; min-height: 36px; font-size: 13px; }
+.app-shell .timeline-guide { margin-bottom: 18px; }
+.app-shell .timeline-guide h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; color: #171717; }
+.app-shell .timeline-guide p, .app-shell .interval-detail p { margin: 0; font-size: 13px; line-height: 1.65; color: #525252; }
+.app-shell .interval-detail { margin-top: 12px; padding: 12px; border: 1px solid #dbeafe; border-radius: 8px; background: #f8fbff; }
+.app-shell .interval-detail strong { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; }
+.app-shell .timeline-footer input[type="range"] { flex: 1 1 120px; min-width: 100px; accent-color: #2563eb; }
+.app-shell .timeline-footer .legend { flex-basis: 100%; gap: 12px; }
+
 .app-shell .waterfall { overflow: auto; max-height: 360px; border: 1px solid #e5e7eb; border-radius: 8px; }
 .app-shell .waterfall-line { display: grid; grid-template-columns: 140px minmax(0,1fr); min-height: 48px; align-items: center; }
 .app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fafafa; min-height: 36px; border-bottom: 1px solid #e5e7eb; }
 .app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; background: #fff; border-right: 1px solid #e5e7eb; overflow: hidden; }
 .app-shell .waterfall-label strong { font-size: 12px; font-weight: 500; }
-.app-shell .waterfall-label small { font-size: 12px; color: #525252; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .waterfall-label small { font-size: 12px; line-height: 1.5; color: #525252; overflow-wrap: anywhere; }
 .app-shell .waterfall-axis .waterfall-label { background: #fafafa; }
 .app-shell .waterfall-line[data-selected="true"] .waterfall-label { background: #eff6ff; }
 .app-shell .waterfall-track { position: relative; height: 48px; margin-right: 12px; background: repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 25%); }
@@ -303,7 +313,7 @@ export default function App() {
     [command, setCommand] = useState('["go", "test", "."]'),
     [entry, setEntry] = useState('.');
   const [filter, setFilter] = useState(''),
-    [runtimeRows, setRuntimeRows] = useState(true),
+    [runtimeRows, setRuntimeRows] = useState(false),
     [progress, setProgress] = useState(100),
     [playing, setPlaying] = useState(false),
     [runs, setRuns] = useState<Report[]>([]);
@@ -604,12 +614,19 @@ export default function App() {
       trace?.goroutines.filter(
         (g) =>
           (runtimeRows ||
-            g.name.startsWith('main.') ||
-            g.name.includes('experiment.') ||
-            g.parent >= 0) &&
+            !(g.name.startsWith('runtime.') || g.name.startsWith('internal/runtime/'))) &&
           (!filter || `${g.id} ${g.name}`.toLowerCase().includes(filter.toLowerCase())),
       ) ?? [],
     [trace, runtimeRows, filter],
+  );
+  const selectedInterval = useMemo(
+    () =>
+      event
+        ? trace?.goroutines
+            .find((g) => g.id === event.g)
+            ?.segments.find((segment) => segment.event === event.id)
+        : undefined,
+    [trace, event],
   );
   const metricEvents = trace?.events.filter((e) => e.kind === 'Metric') ?? [];
   const annotations = distributed.flatMap((p, index) =>
@@ -1200,6 +1217,14 @@ export default function App() {
                   {view === 'Timeline' &&
                     (trace ? (
                       <>
+                        <div className="timeline-guide">
+                          <h3>Goroutine activity</h3>
+                          <p>
+                            Read left to right to follow this capture. Each row is a goroutine;
+                            colored intervals show its recorded state. Select an interval to inspect
+                            its duration, reason, and stack.
+                          </p>
+                        </div>
                         <div className="trace-toolbar">
                           <span className="live-label">
                             <span />
@@ -1217,7 +1242,7 @@ export default function App() {
                               checked={runtimeRows}
                               onChange={(e) => setRuntimeRows(e.target.checked)}
                             />
-                            runtime
+                            Include runtime rows
                           </label>
                         </div>
                         <div className="waterfall-controls">
@@ -1347,13 +1372,35 @@ export default function App() {
                             </p>
                           )}
                         </section>
-                        {event && (
-                          <p className="mt-3 text-[13px] leading-relaxed text-neutral-600">
-                            Selected G{event.g} at {ns(event.time)}: {event.to ?? event.kind}
-                            {event.reason ? ` · ${event.reason}` : ''}. Recorded details and stacks
-                            appear in the event inspector below.
-                          </p>
-                        )}
+                        <div className="interval-detail">
+                          {event && selectedInterval ? (
+                            <>
+                              <strong>
+                                G{event.g} · {selectedInterval.state} ·{' '}
+                                {ns(selectedInterval.end - selectedInterval.start)}
+                              </strong>
+                              <p>
+                                {ns(selectedInterval.start)} to {ns(selectedInterval.end)}
+                                {selectedInterval.open ? ' · Ends at the capture boundary' : ''}
+                              </p>
+                              <p>
+                                {event.reason ||
+                                  event.explanation ||
+                                  'No additional reason was recorded.'}
+                              </p>
+                              <p>
+                                {event.stack.length || event.resourceStack?.length
+                                  ? 'Recorded stacks are in the event inspector below. Select an available source frame to inspect the code.'
+                                  : 'No stack was recorded for this event.'}
+                              </p>
+                            </>
+                          ) : (
+                            <p>
+                              Select a colored interval for details. Zoom in to inspect short
+                              intervals; use playback to reveal the capture over time.
+                            </p>
+                          )}
+                        </div>
                         <div className="timeline-footer">
                           <div className="legend">
                             {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
@@ -1398,8 +1445,13 @@ export default function App() {
                           <Metric label="GOROUTINES" value={String(trace.goroutines.length)} />
                           <Metric label="TRACE DURATION" value={ns(trace.duration)} />
                           <Metric label="EVENTS" value={trace.events.length.toLocaleString()} />
-                          <Metric label="WAITING · SUM" value={ns(waitingTime(trace))} />
+                          <Metric label="COMBINED WAITING" value={ns(waitingTime(trace))} />
                         </div>
+                        <p className="mt-2 text-[12px] leading-[1.6] text-neutral-600">
+                          Totals cover the full capture, including hidden rows. Combined waiting
+                          adds each goroutine's waiting intervals, so overlapping waits can exceed
+                          the capture duration. Waiting alone does not indicate a leak.
+                        </p>
                         {trace.incomplete && (
                           <div className="notice error">
                             Partial capture. Missing intervals cannot be reconstructed reliably.
