@@ -118,7 +118,18 @@ export default function App() {
   const navigate = useNavigate();
   const isHome = slug === '';
   const view = views.find((item) => viewPaths[item] === slug) ?? 'Timeline';
-  const setView = (next: View) => navigate(viewURL(next));
+  const setView = (next: View) => {
+    setMobileNavigationOpen(false);
+    navigate(viewURL(next));
+  };
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousSlug = useRef(slug);
+  useEffect(() => {
+    if (previousSlug.current !== slug) {
+      heading.current?.focus({ preventScroll: true });
+      previousSlug.current = slug;
+    }
+  }, [slug]);
   const [report, setReport] = useState<Report>(),
     [previous, setPrevious] = useState<Report>(),
     [event, setEvent] = useState<Event>(),
@@ -254,6 +265,18 @@ export default function App() {
     setReport(undefined);
     setEvent(undefined);
     setPlaying(false);
+  }
+  function startExperiment() {
+    clearCapture();
+    setLab(undefined);
+    setSource(starter);
+    setMode('trace');
+    setError('');
+    setFilter('');
+    setPrediction('');
+    setShowAnswer(false);
+    setProgress(100);
+    setView('Timeline');
   }
   function choose(item: Lab, version = 'minimal') {
     if (isHome) setView('Timeline');
@@ -457,10 +480,10 @@ export default function App() {
 
   if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
-    <div className="app-shell [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
+    <div className="app-shell [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
         aria-label="Workspace navigation"
-        className={`sidebar pt-4! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
+        className={`sidebar bg-white! pt-4! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
           sidebarCollapsed
             ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
             : ''
@@ -537,12 +560,7 @@ export default function App() {
             aria-label="Scratch experiment"
             title="Scratch experiment"
             className={`nav-item ${!isHome && !lab && view !== 'Challenges' ? 'active' : ''}`}
-            onClick={() => {
-              clearCapture();
-              setLab(undefined);
-              setSource(starter);
-              setView('Timeline');
-            }}
+            onClick={startExperiment}
           >
             <FlaskConical size={16} />
             <span className="sidebar-label">Scratch experiment</span>
@@ -651,7 +669,11 @@ export default function App() {
       >
         <header className="topbar mb-5! min-h-16! py-3!">
           <div className="flex min-w-0 items-center gap-3">
-            <h1 className="m-0 truncate text-base font-medium tracking-normal">
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className="m-0 truncate text-base font-medium tracking-normal focus:outline-none"
+            >
               {isHome
                 ? 'Home'
                 : view === 'Challenges'
@@ -676,12 +698,7 @@ export default function App() {
             runs={runs}
             local={local}
             error={error}
-            onStart={() => {
-              clearCapture();
-              setLab(undefined);
-              setSource(starter);
-              setView('Timeline');
-            }}
+            onStart={startExperiment}
             onImport={() => {
               importTarget.current = 'main';
               file.current?.click();
@@ -1975,7 +1992,7 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
+            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-sm font-medium text-white! shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
           >
             <FlaskConical size={16} />
             Start an experiment
