@@ -736,22 +736,24 @@ export default function App() {
           />
         ) : (
           <>
-            <div className="control-bar" hidden={view === 'Challenges'}>
-              <div className="variant-group">
-                {lab
-                  ? ['minimal', 'production', 'broken'].map((v) => (
-                      <button
-                        type="button"
-                        className={variant === v ? 'current' : ''}
-                        key={v}
-                        onClick={() => choose(lab, v)}
-                      >
-                        <FlaskConical size={14} aria-hidden="true" />
-                        {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
-                      </button>
-                    ))
-                  : null}
-              </div>
+            <div
+              className={`control-bar justify-start! border-0! px-0! pt-0! pb-3! ${view === 'Challenges' ? 'hidden!' : ''}`}
+            >
+              {lab && (
+                <div className="variant-group">
+                  {['minimal', 'production', 'broken'].map((v) => (
+                    <button
+                      type="button"
+                      className={variant === v ? 'current' : ''}
+                      key={v}
+                      onClick={() => choose(lab, v)}
+                    >
+                      <FlaskConical size={14} aria-hidden="true" />
+                      {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="run-controls gap-3! [&>label]:gap-2! [&>label]:font-sans! [&>label]:text-[11px]! [&>label]:tracking-normal! [&>label]:text-neutral-500! [&>label_button]:min-h-[32px] [&>label_button]:rounded-md [&>label_button]:px-2 [&>label_button]:py-1 [&>label_button]:font-sans! [&>label_button]:text-[12px]! [&>label_button]:shadow-none [&>label_button]:gap-2">
                 <label htmlFor="runner-tool">
                   Tool{' '}
@@ -835,12 +837,12 @@ export default function App() {
               </div>
             )}
             <section
-              className={`workbench min-w-0 min-h-0! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
             >
               <div
                 className={`source-pane ${editorSize === 'compact' ? '[&>.cm-theme]:h-[180px]!' : editorSize === 'expanded' ? '[&>.cm-theme]:h-[65dvh]!' : ''}`}
               >
-                <div className="panel-heading flex-wrap! gap-2">
+                <div className="panel-heading min-h-[40px]! flex-wrap! gap-2 border-b-0! px-3! py-1! font-normal! tracking-normal! [&>span:first-child]:font-medium!">
                   <span>
                     <Braces size={14} />
                     main.go
