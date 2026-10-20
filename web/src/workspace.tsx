@@ -457,21 +457,34 @@ export default function App() {
 
   if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
-    <div className="app-shell [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
+    <div className="app-shell [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
         aria-label="Workspace navigation"
-        className={`sidebar min-[601px]:transition-[width] min-[601px]:duration-200 motion-reduce:transition-none ${
+        className={`sidebar pt-4! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
           sidebarCollapsed
             ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
             : ''
         }`}
       >
-        <div className="flex items-start justify-between gap-2 min-[601px]:mb-5 max-[600px]:items-center">
+        <div className="flex h-9 shrink-0 items-center justify-between gap-2 min-[601px]:mb-6">
           <div className="sidebar-label">
-            <Link className="brand mb-0!" to="/">
-              <span className="wordmark">gofunc</span>
+            <Link className="brand mb-0! px-2!" to="/">
+              <span className="wordmark font-sans! text-[21px]! font-semibold! tracking-[-0.7px]!">
+                gofunc
+              </span>
             </Link>
           </div>
+          <button
+            type="button"
+            className="icon-button hidden! min-[601px]:inline-flex! hover:bg-neutral-100"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="workspace-navigation"
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
           <button
             type="button"
             className="icon-button min-[601px]:hidden!"
@@ -518,7 +531,7 @@ export default function App() {
             <House size={16} />
             <span className="sidebar-label">Home</span>
           </Link>
-          <div className="workspace-label sidebar-detail mt-5">WORKSPACE</div>
+          <div className="workspace-label sidebar-detail mt-5">Workspace</div>
           <button
             type="button"
             aria-label="Scratch experiment"
@@ -533,7 +546,6 @@ export default function App() {
           >
             <FlaskConical size={16} />
             <span className="sidebar-label">Scratch experiment</span>
-            <ChevronRight className="sidebar-detail" size={14} />
           </button>
           <button
             type="button"
@@ -570,7 +582,7 @@ export default function App() {
           )}
           <div className="sidebar-divider sidebar-detail" />
           <div className="section-label sidebar-detail">
-            CONCURRENCY PATTERNS <span>{catalog.length}</span>
+            Patterns <span>{catalog.length}</span>
           </div>
           <div className="catalog-scroll sidebar-detail">
             {categories.map((category, index) => {
@@ -635,21 +647,10 @@ export default function App() {
         </div>
       </aside>
       <main
-        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[601px]:transition-[margin,width] min-[601px]:duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'min-[601px]:ml-[52px]! min-[601px]:w-[calc(100%-52px)]!' : ''}`}
+        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! ${sidebarCollapsed ? 'min-[601px]:ml-[52px]! min-[601px]:w-[calc(100%-52px)]!' : ''}`}
       >
         <header className="topbar mb-5! min-h-16! py-3!">
           <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              className="icon-button hidden! min-[601px]:inline-flex! hover:bg-neutral-100"
-              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-expanded={!sidebarCollapsed}
-              aria-controls="workspace-navigation"
-              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
-            >
-              {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-            </button>
             <h1 className="m-0 truncate text-base font-medium tracking-normal">
               {isHome
                 ? 'Home'
@@ -1974,7 +1975,7 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_2px_1px_#ffffff40,inset_0_-3px_1px_#00000018,0_0_0_4px_#23232308,0_2px_3px_#17213a20,0_5px_10px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
+            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
           >
             <FlaskConical size={16} />
             Start an experiment
