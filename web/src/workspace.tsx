@@ -2035,7 +2035,6 @@ export default function App() {
                   }}
                 >
                   Done
-                  <Check size={15} />
                 </button>
               )}
               {paired && (
