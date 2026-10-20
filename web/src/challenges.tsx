@@ -1,8 +1,10 @@
+import { Autocomplete } from '@base-ui/react/autocomplete';
+import { Dialog } from '@base-ui/react/dialog';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { ArrowUpRight } from 'lucide-react';
 import { IconMagnifierOutline18 as Search } from 'nucleo-ui-essential-outline-18';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import challenges from './challenges.json';
 import { CodeBlock } from './ui/code-block';
 
@@ -18,12 +20,29 @@ export function Challenges({
   onPrepare: (path: string, trace: boolean) => void;
 }) {
   const [track, setTrack] = useState('Fly.io'),
-    [query, setQuery] = useState(''),
+    [searchOpen, setSearchOpen] = useState(false),
     [selected, setSelected] = useState(challenges[0].id);
-  const visible = challenges.filter(
-    (c) =>
-      c.track === track && `${c.title} ${c.category}`.toLowerCase().includes(query.toLowerCase()),
-  );
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const [shortcut, setShortcut] = useState('Ctrl K');
+  useEffect(() => {
+    setShortcut(navigator.platform.startsWith('Mac') ? '⌘ K' : 'Ctrl K');
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === 'k' &&
+        !event.altKey &&
+        !event.repeat &&
+        !event.isComposing
+      ) {
+        event.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+  const visible = challenges.filter((c) => c.track === track);
   const current = visible.find((c) => c.id === selected) ?? visible[0];
   return (
     <div className="challenges min-w-0 [&_.button]:min-h-[36px]! [&_.button]:rounded-md! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:shadow-none!">
@@ -59,16 +78,85 @@ export function Challenges({
             </Toggle>
           ))}
         </ToggleGroup>
-        <label className="relative flex min-h-[36px] w-full items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 text-neutral-400 focus-within:border-blue-500 sm:w-[240px]">
-          <Search size={16} />
-          <input
-            className="m-0! min-w-0 w-full border-0! bg-transparent! p-0! text-[13px]! outline-none! shadow-none!"
-            aria-label="Search challenges"
-            placeholder="Search exercises"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <Dialog.Root open={searchOpen} onOpenChange={setSearchOpen}>
+          <Dialog.Trigger
+            ref={searchTrigger}
+            className="flex min-h-[38px] w-full items-center gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50/60 px-3 text-[13px] text-neutral-500 transition-colors hover:border-neutral-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-blue-600 sm:w-[260px]"
+          >
+            <Search size={16} aria-hidden="true" />
+            <span>Find an exercise</span>
+            <kbd className="ml-auto rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-sans text-[11px] text-neutral-400">
+              {shortcut}
+            </kbd>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="fixed inset-0 z-[100] bg-black/20 backdrop-blur-[2px]" />
+            <Dialog.Popup
+              initialFocus={searchInput}
+              finalFocus={searchTrigger}
+              className="fixed top-[min(18vh,120px)] left-1/2 z-[101] w-[calc(100%-32px)] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-xl outline-none"
+            >
+              <Dialog.Title className="sr-only">Find an exercise</Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Search both challenge tracks by title, category, or exercise number.
+              </Dialog.Description>
+              <Autocomplete.Root
+                items={challenges}
+                inline
+                open
+                autoHighlight
+                itemToStringValue={(item) =>
+                  `${item.title} ${item.category} ${item.track} ${item.id}`
+                }
+              >
+                <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3">
+                  <Search size={18} aria-hidden="true" />
+                  <Autocomplete.Input
+                    ref={searchInput}
+                    aria-label="Search all exercises"
+                    placeholder="Search all exercises..."
+                    className="m-0! min-w-0 flex-1 border-0! bg-transparent! p-0! text-[15px]! shadow-none! outline-none!"
+                  />
+                  <Dialog.Close
+                    className="rounded border border-neutral-200 bg-white px-1.5 py-1 text-[10px] text-neutral-500 hover:bg-neutral-50"
+                    aria-label="Close exercise search"
+                  >
+                    Esc
+                  </Dialog.Close>
+                </div>
+                <Autocomplete.Empty className="px-4 py-8 text-center text-[13px] text-neutral-500 empty:hidden">
+                  No exercises found. Try a title, track, or category.
+                </Autocomplete.Empty>
+                <Autocomplete.List className="max-h-[min(360px,50dvh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent]">
+                  {(item: (typeof challenges)[number]) => (
+                    <Autocomplete.Item
+                      key={item.id}
+                      value={item}
+                      onClick={() => {
+                        setTrack(item.track);
+                        setSelected(item.id);
+                        setSearchOpen(false);
+                      }}
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-highlighted:bg-blue-50 data-highlighted:text-blue-700"
+                    >
+                      <span className="min-w-0">
+                        <span className="block font-medium">{item.title}</span>
+                        <span className="block text-[11px] text-neutral-500">{item.category}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] text-neutral-500">
+                        {item.track} · {item.id.split('-').slice(1).join('-')}
+                      </span>
+                    </Autocomplete.Item>
+                  )}
+                </Autocomplete.List>
+              </Autocomplete.Root>
+              <div className="flex gap-4 border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-[11px] text-neutral-500">
+                <span>↑ ↓ Navigate</span>
+                <span>Enter Open exercise</span>
+              </div>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
       <p className="my-4 text-[12px] leading-relaxed text-neutral-500 [&_a]:underline [&_a]:underline-offset-2">
         {track === 'Fly.io' ? (
