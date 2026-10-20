@@ -2549,14 +2549,14 @@ function WorkspaceSelect({
           alignItemWithTrigger={false}
           className="z-[60] outline-none"
         >
-          <Select.Popup className="max-h-[min(320px,var(--available-height))] min-w-[var(--anchor-width)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_#17171712,0_2px_6px_#17171708] outline-none">
+          <Select.Popup className="max-h-[min(280px,var(--available-height))] overscroll-contain [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-300 min-w-[var(--anchor-width)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_#17171712,0_2px_6px_#17171708] outline-none">
             <Select.List>
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="flex min-h-[36px] cursor-default items-center gap-2 rounded-md px-3 py-2 text-[13px] text-neutral-700 outline-none select-none data-highlighted:bg-blue-50 data-highlighted:text-blue-800 data-disabled:text-neutral-400 data-disabled:cursor-not-allowed"
+                  className="flex min-h-[30px] cursor-default items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-neutral-700 outline-none select-none data-highlighted:bg-blue-50 data-highlighted:text-blue-800 data-disabled:text-neutral-400 data-disabled:cursor-not-allowed"
                 >
                   <span className="flex w-4 shrink-0">
                     <Select.ItemIndicator>
