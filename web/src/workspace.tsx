@@ -493,7 +493,11 @@ export default function App() {
       >
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 min-[601px]:mb-6">
           <div className="sidebar-label">
-            <Link className="brand mb-0! flex-row! items-center! gap-2! px-2!" to="/">
+            <Link
+              className="brand mb-0! flex-row! items-center! gap-2! px-2!"
+              to="/"
+              aria-label="gofunc home"
+            >
               <img
                 src="/landing/stovepipe-hat.svg"
                 alt=""
@@ -501,9 +505,6 @@ export default function App() {
                 height={30}
                 className="h-[30px] w-[20px] shrink-0 object-contain"
               />
-              <span className="wordmark font-sans! text-[21px]! font-semibold! tracking-[-0.7px]!">
-                gofunc
-              </span>
             </Link>
           </div>
           <button
