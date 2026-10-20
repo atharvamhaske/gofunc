@@ -23,32 +23,48 @@ export function Challenges({
   );
   const current = visible.find((c) => c.id === selected) ?? visible[0];
   return (
-    <div className="challenges">
-      <div className="challenge-toolbar">
-        <fieldset className="variant-group" aria-label="Challenge track">
+    <div className="challenges min-w-0 [&_.button]:min-h-[36px]! [&_.button]:rounded-md! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:shadow-none!">
+      <header className="mb-6 max-w-[640px]">
+        <h2 className="m-0! text-[22px]! font-medium! tracking-[-0.02em] text-neutral-900">
+          Practice with Go challenges
+        </h2>
+        <p className="mb-0 mt-2 text-[14px] leading-relaxed text-neutral-600">
+          Choose an exercise, work on it locally, then inspect its runtime behavior in gofunc.
+          Fly.io covers distributed systems. Go Katas focuses on Go language exercises.
+        </p>
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+        <fieldset
+          className="m-0 flex min-w-0 gap-1 rounded-lg border-0 bg-neutral-100 p-1"
+          aria-label="Challenge track"
+        >
           {['Fly.io', 'go-kata'].map((t) => (
             <button
               type="button"
               key={t}
               aria-pressed={track === t}
-              className={track === t ? 'current' : ''}
+              className={`inline-flex min-h-[36px] items-center gap-2 rounded-md border-0 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${track === t ? 'bg-white text-neutral-900 shadow-sm' : 'bg-transparent text-neutral-600 hover:bg-white/60 hover:text-neutral-900'}`}
               onClick={() => setTrack(t)}
             >
-              {t} <span>{challenges.filter((c) => c.track === t).length}</span>
+              {t}{' '}
+              <span className="text-[11px] tabular-nums text-neutral-500">
+                {challenges.filter((c) => c.track === t).length}
+              </span>
             </button>
           ))}
         </fieldset>
-        <label className="search-box">
+        <label className="relative flex min-h-[36px] w-full items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 text-neutral-400 focus-within:border-blue-500 sm:w-[240px]">
           <Search size={16} />
           <input
+            className="m-0! min-w-0 w-full border-0! bg-transparent! p-0! text-[13px]! outline-none! shadow-none!"
             aria-label="Search challenges"
-            placeholder="Find an exercise…"
+            placeholder="Search exercises"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       </div>
-      <p className="challenge-attribution">
+      <p className="my-4 text-[12px] leading-relaxed text-neutral-500 [&_a]:underline [&_a]:underline-offset-2">
         {track === 'Fly.io' ? (
           <>Gossip Glomers by Fly.io and Kyle Kingsbury. Validate Go nodes with Maelstrom.</>
         ) : (
@@ -61,29 +77,45 @@ export function Challenges({
           </>
         )}
       </p>
-      <div className="challenge-layout">
-        <nav aria-label="Exercises" className="challenge-list">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 min-[1101px]:grid-cols-[minmax(180px,260px)_minmax(0,1fr)]">
+        <nav
+          aria-label="Exercises"
+          className="flex max-h-[260px] min-w-0 flex-col gap-1 overflow-y-auto rounded-lg border border-neutral-200 p-1.5 min-[1101px]:max-h-[620px]"
+        >
           {visible.map((c) => (
             <button
               type="button"
               key={c.id}
+              className={`flex w-full flex-col gap-1 rounded-md border-0 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 ${current?.id === c.id ? 'bg-blue-50 text-blue-700' : 'bg-transparent text-neutral-700 hover:bg-neutral-50'}`}
               aria-current={current?.id === c.id ? 'true' : undefined}
               onClick={() => setSelected(c.id)}
             >
-              <small>
+              <small className="text-[11px] leading-relaxed text-neutral-500">
                 {c.id.replace('fly-', '').replace('kata-', '')} · {c.category}
               </small>
-              <span>{c.title}</span>
+              <span className="text-[13px] font-medium leading-normal">{c.title}</span>
             </button>
           ))}
-          {!visible.length && <p>No matching exercises. Try another search.</p>}
+          {!visible.length && (
+            <p role="status" className="m-0 px-3 py-6 text-[13px] leading-relaxed text-neutral-500">
+              No matching exercises. Try a different title or category.
+            </p>
+          )}
         </nav>
         {current && (
-          <article className="challenge-detail" key={current.id}>
-            <span className="tag">
+          <article
+            className="challenge-detail min-w-0 rounded-lg border border-neutral-200 p-4 sm:p-6 [&_h2]:my-2! [&_h2]:text-[22px]! [&_h2]:font-medium! [&_h3]:text-[14px]! [&_h3]:font-medium! [&_p]:text-[13px]! [&_li]:text-[13px]! [&_p]:text-neutral-600 [&_li]:text-neutral-600 [&_.callout]:rounded-md [&_.callout]:border-0! [&_.callout]:bg-neutral-50!"
+            key={current.id}
+          >
+            <span className="text-[11px] font-medium tracking-wide text-neutral-500">
               {current.track} / {current.id.split('-')[1]}
             </span>
             <h2>{current.title}</h2>
+            <p className="mt-0 mb-4">
+              {track === 'Fly.io'
+                ? `Practice ${current.category.toLowerCase()} by implementing a Go node. Read the specification for the required behavior and validation command.`
+                : `Practice ${current.category.toLowerCase()} in your local checkout. Read the exercise requirements, implement your solution, and run its tests.`}
+            </p>
             <a className="button" href={current.url} target="_blank" rel="noreferrer">
               Read the original challenge
               <ArrowUpRight size={16} />
@@ -100,12 +132,12 @@ export function Challenges({
                     stderr.
                   </li>
                   <li>
-                    Build your node and run the evaluation command from this challenge’s
+                    Build your node and run the evaluation command from this challenge's
                     specification.
                   </li>
                   <li>
-                    Inspect Maelstrom’s results for failures, consistency violations, and the
-                    stage’s performance targets.
+                    Inspect Maelstrom's results for failures, consistency violations, and the
+                    stage's performance targets.
                   </li>
                 </ol>
                 <a
@@ -124,7 +156,7 @@ export function Challenges({
                   IDs.
                 </p>
                 <p className="callout">
-                  These are local Maelstrom exercises. The editor’s Run button does not launch a
+                  These are local Maelstrom exercises. The editor's Run button does not launch a
                   cluster or grade these challenges. Maelstrom result files are not Go runtime
                   traces.
                 </p>
@@ -140,7 +172,7 @@ export function Challenges({
                     below.
                   </li>
                 </ol>
-                <pre className="tool-output">
+                <pre className="tool-output max-w-full whitespace-pre-wrap! rounded-md border-neutral-200! bg-neutral-50! p-3! text-[12px]! leading-relaxed! [overflow-wrap:anywhere]">
                   git clone https://github.com/MedUnes/go-kata.git{'\n'}cd go-kata{'\n'}go test
                   -race ./{current.path}
                 </pre>
@@ -154,7 +186,7 @@ export function Challenges({
                     />
                   </label>
                 </div>
-                <div className="button-row">
+                <div className="button-row flex-wrap gap-2">
                   <button
                     type="button"
                     className="button"
