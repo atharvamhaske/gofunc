@@ -102,7 +102,7 @@ const viewPaths: Record<View, string> = {
 };
 const viewURL = (view: View) => `/lab${viewPaths[view] ? `/${viewPaths[view]}` : ''}`;
 const editorTheme = EditorView.theme({
-  '&': { fontSize: '13px', backgroundColor: '#fff' },
+  '&': { fontSize: '14px', backgroundColor: '#fff' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.7' },
   '.cm-gutters': { backgroundColor: '#fff', color: '#737373', border: 'none' },
   '.cm-activeLine': { backgroundColor: '#f5f5f5' },
@@ -111,6 +111,8 @@ const editorTheme = EditorView.theme({
 });
 
 export default function App() {
+  const [editorShare, setEditorShare] = useState(58);
+  const splitBounds = useRef<{ left: number; width: number } | null>(null);
   const [editorSize, setEditorSize] = useState<'compact' | 'default' | 'expanded'>('default');
   const [commandCopy, setCommandCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -837,10 +839,15 @@ export default function App() {
               </div>
             )}
             <section
-              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+              style={
+                {
+                  '--editor-columns': `minmax(0, ${editorShare}fr) 6px minmax(0, ${100 - editorShare}fr)`,
+                } as React.CSSProperties
+              }
+              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[var(--editor-columns)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
             >
               <div
-                className={`source-pane ${editorSize === 'compact' ? '[&>.cm-theme]:h-[180px]!' : editorSize === 'expanded' ? '[&>.cm-theme]:h-[65dvh]!' : ''}`}
+                className={`source-pane border-r-0! ${editorSize === 'compact' ? '[&>.cm-theme]:h-[180px]!' : editorSize === 'expanded' ? '[&>.cm-theme]:h-[65dvh]!' : '[&>.cm-theme]:h-[clamp(300px,calc(100dvh-290px),760px)]!'}`}
               >
                 <div className="panel-heading min-h-[40px]! flex-wrap! gap-2 border-b-0! px-3! py-1! font-normal! tracking-normal! [&>span:first-child]:font-medium!">
                   <span>
@@ -934,6 +941,63 @@ export default function App() {
                   />
                 </details>
               </div>
+              {editorSize !== 'expanded' && view !== 'Challenges' && (
+                <hr
+                  tabIndex={0}
+                  aria-label="Resize code editor"
+                  aria-orientation="vertical"
+                  aria-valuemin={30}
+                  aria-valuemax={75}
+                  aria-valuenow={Math.round(editorShare)}
+                  aria-valuetext={`Code editor ${Math.round(editorShare)} percent`}
+                  title="Drag to resize. Arrow keys adjust width; double-click resets."
+                  className="relative m-0! h-auto! w-full! self-stretch border-0! hidden touch-none cursor-col-resize select-none bg-neutral-50 min-[1000px]:block before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-neutral-200 hover:bg-blue-50 hover:before:bg-blue-500 focus-visible:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  onDoubleClick={() => setEditorShare(58)}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return;
+                    const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
+                    if (!bounds) return;
+                    event.preventDefault();
+                    splitBounds.current = { left: bounds.left, width: bounds.width };
+                    event.currentTarget.focus();
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                  }}
+                  onPointerMove={(event) => {
+                    if (
+                      !event.currentTarget.hasPointerCapture(event.pointerId) ||
+                      !splitBounds.current
+                    )
+                      return;
+                    const { left, width } = splitBounds.current;
+                    if (width > 0)
+                      setEditorShare(
+                        Math.max(30, Math.min(75, ((event.clientX - left) / width) * 100)),
+                      );
+                  }}
+                  onPointerUp={(event) => {
+                    if (event.currentTarget.hasPointerCapture(event.pointerId))
+                      event.currentTarget.releasePointerCapture(event.pointerId);
+                    splitBounds.current = null;
+                  }}
+                  onLostPointerCapture={() => {
+                    splitBounds.current = null;
+                  }}
+                  onKeyDown={(event) => {
+                    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                    event.preventDefault();
+                    setEditorShare((value) =>
+                      event.key === 'Home'
+                        ? 30
+                        : event.key === 'End'
+                          ? 75
+                          : Math.max(
+                              30,
+                              Math.min(75, value + (event.key === 'ArrowRight' ? 2 : -2)),
+                            ),
+                    );
+                  }}
+                />
+              )}
               <div className="observation-pane">
                 <div className="view-tabs">
                   {views.slice(0, 4).map((v) => (
