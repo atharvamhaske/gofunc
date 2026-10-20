@@ -889,7 +889,28 @@ export default function App() {
               >
                 <div className="panel-heading min-h-[40px]! flex-wrap! gap-2 border-b-0! px-3! py-1! font-normal! tracking-normal! [&>span:first-child]:font-medium!">
                   <span>
-                    <Braces size={14} />
+                    <svg
+                      width="22"
+                      height="16"
+                      viewBox="0 0 36 24"
+                      fill="none"
+                      aria-hidden="true"
+                      className="shrink-0 text-[#00add8]"
+                    >
+                      <path
+                        d="M2 8h6M0 12h6M2 16h4"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M19 7a6 6 0 1 0 0 10v-5h-5M28 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                     main.go
                   </span>
                   <div className="source-actions flex-wrap!">
