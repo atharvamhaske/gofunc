@@ -1,4 +1,5 @@
 import '@fontsource-variable/geist';
+import { Menu as DropdownMenu } from '@base-ui/react/menu';
 import { go } from '@codemirror/lang-go';
 import { EditorView } from '@codemirror/view';
 import CodeMirror from '@uiw/react-codemirror';
@@ -457,7 +458,7 @@ export default function App() {
         aria-label="Workspace navigation"
         className={`sidebar min-[601px]:transition-[width] min-[601px]:duration-200 motion-reduce:transition-none ${
           sidebarCollapsed
-            ? 'min-[601px]:w-[72px]! min-[601px]:px-3! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
+            ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
             : ''
         }`}
       >
@@ -621,7 +622,7 @@ export default function App() {
         </div>
       </aside>
       <main
-        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[601px]:transition-[margin,width] min-[601px]:duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'min-[601px]:ml-[72px]! min-[601px]:w-[calc(100%-72px)]!' : ''}`}
+        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[601px]:transition-[margin,width] min-[601px]:duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'min-[601px]:ml-[52px]! min-[601px]:w-[calc(100%-52px)]!' : ''}`}
       >
         <header className="topbar mb-5! min-h-16! py-3!">
           <div className="flex min-w-0 items-center gap-3">
@@ -824,21 +825,7 @@ export default function App() {
                   {v}
                 </Link>
               ))}
-              <select
-                aria-label="More workspace views"
-                className="m-2 max-w-40 border-0! py-1! text-sm"
-                value={views.slice(4).some((item) => item === view) ? view : ''}
-                onChange={(e) => setView(e.target.value as View)}
-              >
-                <option value="" disabled>
-                  More views
-                </option>
-                {views.slice(4).map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+              <WorkspaceViewMenu view={view} onSelect={setView} />
             </div>
             <div className="view-content">
               {view === 'Challenges' && (
@@ -1881,6 +1868,61 @@ export default function App() {
         </section>
       </MotionPresence>
     </div>
+  );
+}
+
+function WorkspaceViewMenu({ view, onSelect }: { view: View; onSelect: (view: View) => void }) {
+  const secondaryViews = views.slice(4);
+  const selected = secondaryViews.some((item) => item === view);
+  const icons = {
+    Compiler: Braces,
+    Learn: BookOpen,
+    Compare: GitBranch,
+    Interview: CircleHelp,
+    Repository: FileCode2,
+    Distributed: Boxes,
+    Challenges: FlaskConical,
+    Tools: Settings2,
+  };
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        className={`group inline-flex shrink-0 items-center gap-2 outline-offset-4 hover:text-neutral-900! ${selected ? 'active' : ''}`}
+        aria-label={selected ? `More workspace views, ${view} selected` : 'More workspace views'}
+      >
+        {selected ? view : 'More views'}
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          className="transition-transform duration-150 group-data-[popup-open]:rotate-180 motion-reduce:transition-none"
+        />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Positioner sideOffset={8} align="end" className="z-50">
+          <DropdownMenu.Popup className="max-h-[var(--available-height)] w-56 max-w-[calc(100vw-24px)] origin-[var(--transform-origin)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-sm text-neutral-700 shadow-lg shadow-black/10 outline-none transition-[opacity,transform] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none">
+            <DropdownMenu.RadioGroup value={view} onValueChange={(value: View) => onSelect(value)}>
+              {secondaryViews.map((item) => {
+                const Icon = icons[item as keyof typeof icons];
+                return (
+                  <DropdownMenu.RadioItem
+                    key={item}
+                    value={item}
+                    closeOnClick
+                    className="flex min-h-9 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none select-none data-[highlighted]:bg-neutral-100 data-[highlighted]:text-neutral-950 data-[checked]:font-medium"
+                  >
+                    <Icon size={16} aria-hidden="true" className="shrink-0 text-neutral-500" />
+                    <span className="flex-1">{item}</span>
+                    <DropdownMenu.RadioItemIndicator>
+                      <Check size={14} aria-hidden="true" />
+                    </DropdownMenu.RadioItemIndicator>
+                  </DropdownMenu.RadioItem>
+                );
+              })}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.Popup>
+        </DropdownMenu.Positioner>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
 
