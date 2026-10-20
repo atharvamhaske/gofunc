@@ -1,4 +1,5 @@
 import '@fontsource-variable/geist';
+import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
 import { go } from '@codemirror/lang-go';
 import { EditorView } from '@codemirror/view';
@@ -107,6 +108,7 @@ const editorTheme = EditorView.theme({
 });
 
 export default function App() {
+  const [commandCopy, setCommandCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
@@ -1804,148 +1806,188 @@ export default function App() {
           if (f) void loadFile(f);
         }}
       />
-      <MotionPresence
-        present={settings}
-        kind="dialog"
-        className="modal-backdrop"
-        onClick={() => setSettings(false)}
+      <Dialog.Root
+        open={settings}
+        onOpenChange={(open) => {
+          setSettings(open);
+          setCommandCopy('idle');
+        }}
       >
-        <section
-          className="modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Runner settings"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setSettings(false);
-          }}
-        >
-          <button
-            type="button"
-            aria-label="Close runner settings"
-            className="icon-button close"
-            onClick={() => setSettings(false)}
-          >
-            <X size={18} />
-          </button>
-          <span className="eyebrow">EXECUTION CONNECTION</span>
-          <h2>Choose where code runs.</h2>
-          <div className="variant-group">
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px]" />
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[460px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-6 text-[14px] text-neutral-700 shadow-xl outline-none [&_input]:w-full [&_input]:min-h-[40px] [&_input]:text-[14px] [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white!">
             <button
               type="button"
-              className={runnerKind === 'local' ? 'current' : ''}
-              onClick={() => setRunnerKind('local')}
+              aria-label="Close runner settings"
+              className="icon-button close"
+              onClick={() => setSettings(false)}
             >
-              <Monitor size={15} aria-hidden="true" />
-              My computer
+              <X size={18} />
             </button>
-            <button
-              type="button"
-              className={runnerKind === 'hosted' ? 'current' : ''}
-              onClick={() => setRunnerKind('hosted')}
-            >
-              <Cloud size={15} aria-hidden="true" />
-              Invited runner
-            </button>
-          </div>
-          {runnerKind === 'local' ? (
-            <>
-              <p>
-                Your browser sends code directly to your local runner. Vercel serves the website and
-                does not execute your programs.
-              </p>
-              <div className="callout">
-                <strong>Start the local runner</strong>
-                <code>
-                  {window.location.protocol === 'https:'
-                    ? `./bin/gofunc serve -allow-origin ${window.location.origin}`
-                    : './bin/gofunc serve'}
-                </code>
-                <span>
-                  {sameOriginLocal
-                    ? 'This page is already connected to its local server.'
-                    : 'Paste the session token printed in your terminal. Stopping the runner revokes it.'}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p>Invited hosted runners accept only curated labs and their parameters.</p>
-          )}
-          {(!sameOriginLocal || runnerKind === 'hosted') && (
-            <div className="form-stack">
-              <label>
-                {runnerKind === 'local' ? 'Local runner URL' : 'Invited runner URL'}
-                <input
-                  value={endpoint}
-                  placeholder={
-                    runnerKind === 'local' ? 'http://127.0.0.1:7070' : 'https://your-runner.example'
-                  }
-                  onChange={(e) => setEndpoint(e.target.value)}
-                />
-              </label>
-              <label>
-                {runnerKind === 'local' ? 'Session token' : 'Invitation token'}
-                <input
-                  type="password"
-                  autoComplete="off"
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                />
-              </label>
-            </div>
-          )}
-          <p>
-            Credentials stay in this page’s memory. Connect only a website you trust: the paired
-            site can execute code with your local user permissions.
-          </p>
-          {error && (
-            <p role="alert" className="notice error">
-              {error}
-            </p>
-          )}
-          <div className="button-row">
-            {runnerKind === 'local' && !sameOriginLocal ? (
+            <Dialog.Title className="mb-2 text-[20px] font-semibold tracking-tight text-neutral-950">
+              Connect a runner
+            </Dialog.Title>
+            <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500">
+              Run Go on your computer, or use an invited lab runner.
+            </Dialog.Description>
+            <div className="variant-group mb-5">
               <button
                 type="button"
-                className="button primary"
-                disabled={connecting || busy}
-                onClick={() => void connectLocal()}
-              >
-                {connecting ? <Loader2 size={15} className="spin" /> : <Monitor size={15} />}
-                {connecting ? 'Connecting…' : 'Connect local runner'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="button primary"
+                className={runnerKind === 'local' ? 'current' : ''}
+                aria-pressed={runnerKind === 'local'}
                 onClick={() => {
-                  if (runnerKind === 'hosted') setPaired(undefined);
-                  setSettings(false);
-                }}
-              >
-                Done
-                <Check size={15} />
-              </button>
-            )}
-            {paired && (
-              <button
-                type="button"
-                className="button"
-                disabled={busy}
-                onClick={() => {
-                  setPaired(undefined);
-                  setToken('');
-                  setEndpoint('');
+                  setRunnerKind('local');
                   setError('');
                 }}
               >
-                <Unplug size={15} aria-hidden="true" />
-                Disconnect
+                <Monitor size={15} aria-hidden="true" />
+                My computer
               </button>
+              <button
+                type="button"
+                className={runnerKind === 'hosted' ? 'current' : ''}
+                aria-pressed={runnerKind === 'hosted'}
+                onClick={() => {
+                  setRunnerKind('hosted');
+                  setError('');
+                }}
+              >
+                <Cloud size={15} aria-hidden="true" />
+                Invited runner
+              </button>
+            </div>
+            {runnerKind === 'local' ? (
+              sameOriginLocal ? (
+                <p className="mb-5 flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-blue-700">
+                  <Check size={16} />
+                  Already connected to this computer.
+                </p>
+              ) : (
+                <div className="mb-5">
+                  <p className="mb-2 font-medium text-neutral-900">
+                    1. Start the runner in your terminal
+                  </p>
+                  <div className="flex items-start gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+                    <code className="min-w-0 flex-1 break-all text-[12px] leading-6">{`./bin/gofunc serve -allow-origin ${window.location.origin}`}</code>
+                    <button
+                      type="button"
+                      className="shrink-0 rounded border border-neutral-200 bg-white px-2 py-1 text-[12px] hover:bg-neutral-100"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            `./bin/gofunc serve -allow-origin ${window.location.origin}`,
+                          );
+                          setCommandCopy('copied');
+                        } catch {
+                          setCommandCopy('failed');
+                        }
+                      }}
+                    >
+                      {commandCopy === 'copied' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <span role="status" className="text-[12px] text-neutral-500">
+                    {commandCopy === 'failed'
+                      ? 'Could not copy. Select the command and copy it manually.'
+                      : commandCopy === 'copied'
+                        ? 'Command copied.'
+                        : 'Run from your gofunc checkout after building.'}
+                  </span>
+                </div>
+              )
+            ) : (
+              <p className="mb-5 text-[14px] leading-6 text-neutral-500">
+                Use the URL and invitation token from your host. Hosted runners support curated
+                labs.
+              </p>
             )}
-          </div>
-        </section>
-      </MotionPresence>
+            {(!sameOriginLocal || runnerKind === 'hosted') && (
+              <div className="form-stack">
+                <details
+                  open={runnerKind === 'hosted'}
+                  className="order-2 text-[13px] text-neutral-500"
+                >
+                  <summary className="mb-2 cursor-pointer">
+                    {runnerKind === 'local' ? 'Runner address (optional)' : 'Runner address'}
+                  </summary>
+                  <label>
+                    {runnerKind === 'local' ? 'Local runner URL' : 'Invited runner URL'}
+                    <input
+                      value={endpoint}
+                      placeholder={
+                        runnerKind === 'local'
+                          ? 'http://127.0.0.1:7070'
+                          : 'https://your-runner.example'
+                      }
+                      onChange={(e) => setEndpoint(e.target.value)}
+                    />
+                  </label>
+                </details>
+                <label>
+                  {runnerKind === 'local' ? '2. Paste your session token' : 'Invitation token'}
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    placeholder="Token from your terminal"
+                    value={token}
+                    onChange={(e) => setToken(e.target.value)}
+                  />
+                </label>
+              </div>
+            )}
+            <p className="my-4 text-[12px] leading-5 text-neutral-500">
+              The token stays in this tab. A connected local runner executes code with your user
+              permissions.
+            </p>
+            {error && (
+              <p role="alert" className="notice error">
+                {error}
+              </p>
+            )}
+            <div className="button-row">
+              {runnerKind === 'local' && !sameOriginLocal ? (
+                <button
+                  type="button"
+                  className="button primary"
+                  disabled={connecting || busy || token.trim().length < 24}
+                  onClick={() => void connectLocal()}
+                >
+                  {connecting ? <Loader2 size={15} className="spin" /> : <Monitor size={15} />}
+                  {connecting ? 'Connecting…' : 'Connect local runner'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => {
+                    if (runnerKind === 'hosted') setPaired(undefined);
+                    setSettings(false);
+                  }}
+                >
+                  Done
+                  <Check size={15} />
+                </button>
+              )}
+              {paired && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setPaired(undefined);
+                    setToken('');
+                    setEndpoint('');
+                    setError('');
+                  }}
+                >
+                  <Unplug size={15} aria-hidden="true" />
+                  Disconnect
+                </button>
+              )}
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }
@@ -1978,19 +2020,12 @@ function WorkspaceHome({
     .filter((item): item is Lab => Boolean(item));
   const suggestions = featured.length ? featured : catalog.slice(0, 3);
   return (
-    <section className="@container min-h-[calc(100dvh-100px)] rounded-2xl border border-neutral-200 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(32px,6vh,80px)]">
-      <div className="mx-auto w-full max-w-[1200px]">
-        <img
-          src={gopherLogo}
-          alt="gofunc gopher"
-          width={64}
-          height={64}
-          className="mb-7 size-16 rounded-xl"
-        />
-        <h2 className="mb-5 max-w-[900px] text-[clamp(30px,3.2vw,48px)] leading-[1.15] font-semibold tracking-[-0.035em] text-neutral-950 text-balance">
+    <section className="@container min-h-[calc(100dvh-100px)] rounded-2xl border border-neutral-200 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
+      <div className="mx-auto w-full max-w-[1040px]">
+        <h2 className="mb-5 max-w-[900px] text-[clamp(26px,2.3vw,34px)] leading-[1.15] font-semibold tracking-[-0.035em] text-neutral-950 text-balance">
           Understand how your Go code runs.
         </h2>
-        <p className="max-w-[780px] text-[clamp(17px,1.3vw,20px)] leading-[1.7] text-neutral-600">
+        <p className="max-w-[780px] text-[15px] leading-[1.7] text-neutral-600">
           Follow goroutines as they run, wait, and wake. Explore concurrency patterns, inspect
           traces and profiles, or investigate your own code locally.
         </p>
@@ -1998,7 +2033,7 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-[16px] font-medium text-white! shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
+            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-[15px] font-medium text-white! shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
           >
             <FlaskConical size={16} />
             Start an experiment
@@ -2007,13 +2042,13 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onImport}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-[16px] font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-[15px] font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
           >
             <Upload size={16} />
             Import a capture
           </button>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-[16px]">
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-[15px]">
           <Monitor size={16} className={local ? 'text-blue-600' : 'text-neutral-500'} />
           <p className="m-0! flex-1 basis-64 leading-[1.6] text-neutral-600">
             {local
@@ -2030,13 +2065,13 @@ function WorkspaceHome({
           </button>
         </div>
         {error && (
-          <p role="alert" className="mt-4 text-[16px] text-red-700">
+          <p role="alert" className="mt-4 text-[15px] text-red-700">
             {error}
           </p>
         )}
         <div className="mt-12 grid grid-cols-1 gap-9 @min-[800px]:mt-16 @min-[800px]:grid-cols-3 @min-[800px]:gap-10 [&>section]:min-w-0">
           <section>
-            <h3 className="mb-5 text-[18px] font-semibold text-neutral-900">Recent experiments</h3>
+            <h3 className="mb-5 text-[15px] font-semibold text-neutral-900">Recent experiments</h3>
             {runs.length ? (
               <div className="space-y-2">
                 {runs
@@ -2047,7 +2082,7 @@ function WorkspaceHome({
                       key={runs.length - index}
                       type="button"
                       onClick={() => onOpenRun(capture)}
-                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-[16px] leading-[1.5] hover:bg-neutral-50"
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-[15px] leading-[1.5] hover:bg-neutral-50"
                     >
                       <Activity size={16} className="text-blue-600" />
                       <span className="flex-1">
@@ -2062,14 +2097,14 @@ function WorkspaceHome({
                   ))}
               </div>
             ) : (
-              <p className="text-[16px] leading-[1.65] text-neutral-500">
+              <p className="text-[15px] leading-[1.65] text-neutral-500">
                 Your captures from this session will appear here after your first run.
               </p>
             )}
           </section>
           <section>
-            <h3 className="mb-3 text-[18px] font-semibold text-neutral-900">Explore a pattern</h3>
-            <p className="mb-4 text-[16px] leading-[1.65] text-neutral-500">
+            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">Explore a pattern</h3>
+            <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500">
               Start small. Change a parameter and see what happens.
             </p>
             <div className="space-y-1">
@@ -2078,7 +2113,7 @@ function WorkspaceHome({
                   key={item.id}
                   type="button"
                   onClick={() => onChoose(item)}
-                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[16px] leading-[1.5] text-neutral-700 hover:text-blue-600"
+                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
                 >
                   <GitBranch size={16} className="text-blue-600" />
                   {item.title}
@@ -2086,23 +2121,23 @@ function WorkspaceHome({
                 </button>
               ))}
               {!catalog.length && (
-                <p className="text-[16px] text-neutral-500">
+                <p className="text-[15px] text-neutral-500">
                   Patterns will appear when the catalog loads.
                 </p>
               )}
             </div>
           </section>
           <section>
-            <h3 className="mb-3 text-[18px] font-semibold text-neutral-900">
+            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">
               Bring your own evidence
             </h3>
-            <p className="mb-4 text-[16px] leading-[1.65] text-neutral-500">
+            <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500">
               Work with a private repository or inspect a trace you already have.
             </p>
             <button
               type="button"
               onClick={onRepository}
-              className="flex items-center gap-3 py-2 text-left text-[16px] leading-[1.5] text-neutral-700 hover:text-blue-600"
+              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
             >
               <FileCode2 size={16} className="text-blue-600" />
               Open a repository
@@ -2110,7 +2145,7 @@ function WorkspaceHome({
             <button
               type="button"
               onClick={onImport}
-              className="flex items-center gap-3 py-2 text-left text-[16px] leading-[1.5] text-neutral-700 hover:text-blue-600"
+              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
             >
               <Upload size={16} className="text-blue-600" />
               Inspect a trace or profile
