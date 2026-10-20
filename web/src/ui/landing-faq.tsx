@@ -61,7 +61,12 @@ function Question({
       aria-expanded={open}
       aria-controls={open ? ids.answer : undefined}
       onClick={onToggle}
-      style={{ transitionProperty: 'background-color, color' }}
+      style={{
+        transitionProperty: 'background-color, color',
+        transitionDuration: '200ms',
+        fontSize: '15px',
+        lineHeight: 1.4,
+      }}
       // every bubble re-measures when any answer opens, so the ones below slide
       layout="position"
       layoutDependency={openId}
@@ -224,7 +229,6 @@ export function LandingFAQ() {
         <Faq
           items={questions.map((item) => ({ ...item, id: item.question }))}
           accent="#0055ff"
-          className="max-w-none"
           avatar={<img src="/landing/stovepipe-hat.svg" alt="" width={24} height={36} />}
         />
       </div>
