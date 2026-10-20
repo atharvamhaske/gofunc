@@ -1,7 +1,5 @@
-import { PauseIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { decompressFrames, type ParsedFrame, parseGIF } from 'gifuct-js';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -14,14 +12,12 @@ export function LandingFooter() {
   const mascot = useRef<HTMLDivElement>(null);
   const travelTime = useRef(0);
   const [frames, setFrames] = useState<ParsedFrame[]>([]);
-  const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
-  const [failed, setFailed] = useState(false);
-  const running = visible && !hidden && !paused && !reduced && frames.length > 0;
+  const running = visible && !hidden && !reduced && frames.length > 0;
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const motion = () => setReduced(media.matches);
@@ -37,8 +33,8 @@ export function LandingFooter() {
         const decoded = decompressFrames(parseGIF(await response.arrayBuffer()), true);
         if (!abort.signal.aborted) setFrames(decoded);
       })
-      .catch(() => {
-        if (!abort.signal.aborted) setFailed(true);
+      .catch((error: unknown) => {
+        if (!abort.signal.aborted) console.warn('Footer gopher unavailable', error);
       });
     return () => {
       abort.abort();
@@ -51,7 +47,7 @@ export function LandingFooter() {
     if (!frames.length || !canvas.current) return;
     const context = canvas.current.getContext('2d');
     if (!context) {
-      setFailed(true);
+      console.warn('Footer gopher canvas unavailable');
       return;
     }
     const accent = getComputedStyle(canvas.current)
@@ -207,28 +203,6 @@ export function LandingFooter() {
           <span className="footer-note">© {new Date().getFullYear()} All Rights Reserved</span>
         </div>
         <a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a>
-        <button
-          className="footer-motion"
-          type="button"
-          disabled={reduced || failed}
-          onClick={() => setPaused((value) => !value)}
-          aria-label={paused ? 'Play footer gopher' : 'Pause footer gopher'}
-        >
-          {paused || reduced ? (
-            <Play size={14} />
-          ) : (
-            <HugeiconsIcon icon={PauseIcon} size={14} strokeWidth={1.5} aria-hidden="true" />
-          )}{' '}
-          <span className="gopher-control-label">
-            {failed
-              ? 'Animation unavailable'
-              : reduced
-                ? 'Still mode'
-                : paused
-                  ? 'Play gopher'
-                  : 'Pause gopher'}
-          </span>
-        </button>
       </div>
     </footer>
   );
