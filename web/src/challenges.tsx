@@ -1,7 +1,10 @@
+import { Toggle } from '@base-ui/react/toggle';
+import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { ArrowUpRight } from 'lucide-react';
 import { IconMagnifierOutline18 as Search } from 'nucleo-ui-essential-outline-18';
 import { useState } from 'react';
 import challenges from './challenges.json';
+import { CodeBlock } from './ui/code-block';
 
 export function Challenges({
   repo,
@@ -34,25 +37,28 @@ export function Challenges({
         </p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-        <fieldset
+        <ToggleGroup
           className="m-0 flex min-w-0 gap-1 rounded-lg border-0 bg-neutral-100 p-1"
           aria-label="Challenge track"
+          value={[track]}
+          onValueChange={(values) => {
+            if (values[0]) setTrack(values[0]);
+          }}
         >
           {['Fly.io', 'go-kata'].map((t) => (
-            <button
+            <Toggle
               type="button"
               key={t}
-              aria-pressed={track === t}
+              value={t}
               className={`inline-flex min-h-[36px] items-center gap-2 rounded-md border-0 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${track === t ? 'bg-white text-neutral-900 shadow-sm' : 'bg-transparent text-neutral-600 hover:bg-white/60 hover:text-neutral-900'}`}
-              onClick={() => setTrack(t)}
             >
               {t}{' '}
               <span className="text-[11px] tabular-nums text-neutral-500">
                 {challenges.filter((c) => c.track === t).length}
               </span>
-            </button>
+            </Toggle>
           ))}
-        </fieldset>
+        </ToggleGroup>
         <label className="relative flex min-h-[36px] w-full items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 text-neutral-400 focus-within:border-blue-500 sm:w-[240px]">
           <Search size={16} />
           <input
@@ -172,10 +178,23 @@ export function Challenges({
                     below.
                   </li>
                 </ol>
-                <pre className="tool-output max-w-full whitespace-pre-wrap! rounded-md border-neutral-200! bg-neutral-50! p-3! text-[12px]! leading-relaxed! [overflow-wrap:anywhere]">
-                  git clone https://github.com/MedUnes/go-kata.git{'\n'}cd go-kata{'\n'}go test
-                  -race ./{current.path}
-                </pre>
+                <CodeBlock
+                  code={`git clone https://github.com/MedUnes/go-kata.git\ncd go-kata\ngo test -race ./${current.path}`}
+                  language="bash"
+                  filename="Terminal"
+                  mode="light"
+                  accent="#171717"
+                  showLineNumbers={false}
+                  className="my-4 min-w-0 max-w-full [&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre>div>span]:min-w-0 [&_pre>div>span]:[overflow-wrap:anywhere]"
+                />
+                <a
+                  className="mb-4 inline-block text-[11px] text-neutral-500 underline underline-offset-2 hover:text-neutral-800"
+                  href="https://www.rareui.com/components/codeblock"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Code block by Rare UI
+                </a>
                 <div className="form-stack">
                   <label>
                     Local go-kata repository root
