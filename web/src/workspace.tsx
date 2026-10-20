@@ -752,9 +752,9 @@ export default function App() {
                     ))
                   : null}
               </div>
-              <div className="run-controls">
+              <div className="run-controls gap-3! [&>label]:gap-2! [&>label]:font-sans! [&>label]:text-[11px]! [&>label]:tracking-normal! [&>label]:text-neutral-500! [&>label_button]:min-h-[32px] [&>label_button]:rounded-md [&>label_button]:px-2 [&>label_button]:py-1 [&>label_button]:font-sans! [&>label_button]:text-[12px]! [&>label_button]:shadow-none [&>label_button]:gap-2">
                 <label htmlFor="runner-tool">
-                  TOOL{' '}
+                  Tool{' '}
                   <WorkspaceSelect
                     id="runner-tool"
                     label="Tool"
