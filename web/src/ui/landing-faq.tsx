@@ -1,5 +1,5 @@
-import { Accordion } from '@base-ui/react/accordion';
-import { IconPlusOutline18 as Plus } from 'nucleo-ui-essential-outline-18';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Fragment, useId, useState } from 'react';
 
 const questions = [
   {
@@ -20,25 +20,90 @@ const questions = [
 ];
 
 export function LandingFAQ() {
+  const uid = useId();
+  const [open, setOpen] = useState<number | null>(null);
+  const [keyboard, setKeyboard] = useState(false);
+  const reduced = useReducedMotion() || keyboard;
+  const transition = reduced
+    ? { duration: 0 }
+    : { duration: 0.22, ease: [0.23, 1, 0.32, 1] as const };
+
   return (
     <section className="landing-section landing-faq" aria-labelledby="faq-title">
       <p className="landing-kicker">BEFORE YOU START</p>
       <h2 id="faq-title">A few things to know.</h2>
-      <Accordion.Root multiple className="faq-list">
-        {questions.map(({ question, answer }) => (
-          <Accordion.Item key={question} className="faq-item">
-            <Accordion.Header className="faq-heading">
-              <Accordion.Trigger className="faq-trigger">
-                <span>{question}</span>
-                <Plus size={18} aria-hidden="true" />
-              </Accordion.Trigger>
-            </Accordion.Header>
-            <Accordion.Panel className="faq-panel">
-              <p>{answer}</p>
-            </Accordion.Panel>
-          </Accordion.Item>
-        ))}
-      </Accordion.Root>
+      <div className="relative flex w-full max-w-[720px] flex-col gap-4">
+        {questions.map(({ question, answer }, index) => {
+          const expanded = open === index;
+          const questionId = `${uid}-${index}-question`;
+          const answerId = `${uid}-${index}-answer`;
+          return (
+            <Fragment key={question}>
+              <motion.button
+                id={questionId}
+                type="button"
+                data-faq-question
+                aria-expanded={expanded}
+                aria-controls={expanded ? answerId : undefined}
+                layout="position"
+                transition={transition}
+                onPointerDown={() => setKeyboard(false)}
+                onKeyDown={(event) => {
+                  setKeyboard(true);
+                  const steps = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+                  if (!steps.includes(event.key)) return;
+                  event.preventDefault();
+                  const buttons =
+                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                      '[data-faq-question]',
+                    );
+                  const next =
+                    event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? questions.length - 1
+                        : (index + (event.key === 'ArrowDown' ? 1 : -1) + questions.length) %
+                          questions.length;
+                  buttons?.[next]?.focus();
+                }}
+                onClick={() => setOpen(expanded ? null : index)}
+                className={`max-w-[90%] self-start rounded-[18px] rounded-bl-[6px] border px-4 py-3 text-left text-[15px]! leading-[1.5] text-neutral-800! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0055ff] ${expanded ? 'border-blue-200 bg-blue-50' : 'border-transparent bg-neutral-100 hover:bg-neutral-200/70'}`}
+              >
+                {question}
+              </motion.button>
+              <AnimatePresence initial={false} mode="popLayout">
+                {expanded && (
+                  <motion.div
+                    key={answerId}
+                    layout="position"
+                    initial={{ opacity: 0, scale: reduced ? 1 : 0.97, y: reduced ? 0 : 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: reduced ? 1 : 0.97 }}
+                    transition={transition}
+                    style={{ transformOrigin: 'bottom right' }}
+                    className="flex items-end justify-end gap-2"
+                  >
+                    <section
+                      id={answerId}
+                      aria-labelledby={questionId}
+                      className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[#0055ff] px-4 py-3 text-[15px] leading-[1.6] text-white"
+                    >
+                      {answer}
+                    </section>
+                    <img
+                      src="/landing/stovepipe-hat.svg"
+                      alt=""
+                      width={24}
+                      height={36}
+                      className="h-9 w-6 shrink-0 object-contain"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </Fragment>
+          );
+        })}
+      </div>
     </section>
   );
 }
