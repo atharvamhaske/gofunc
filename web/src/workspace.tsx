@@ -489,7 +489,7 @@ export default function App() {
 
   if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
-    <div className="app-shell [&_.view-content_.section-intro]:mb-6! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[22px]! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
+    <div className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.view-content_.section-intro]:mb-6! [&_.view-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[clamp(24px,2.2vw,30px)]! [&_.view-content_.section-intro_h2]:font-semibold! [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
         aria-label="Workspace navigation"
         className={`sidebar border-r-0! bg-white! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
@@ -2431,6 +2431,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 function Empty({
+  icon,
   title,
   text,
   action,
@@ -2441,13 +2442,19 @@ function Empty({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="w-full text-left">
+    <div className="mx-auto flex w-full max-w-[680px] flex-col items-center py-[clamp(32px,6vh,72px)] text-center">
+      <div
+        className="mb-6 flex size-10 items-center justify-center text-[#0055ff]"
+        aria-hidden="true"
+      >
+        {icon}
+      </div>
       <div className="section-intro">
         <h2>{title}</h2>
         <p>{text}</p>
       </div>
       {action && (
-        <div className="mt-6 flex flex-wrap items-center justify-start gap-3">{action}</div>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">{action}</div>
       )}
     </div>
   );
