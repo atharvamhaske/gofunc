@@ -486,7 +486,7 @@ export default function App() {
     <div className="app-shell [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
         aria-label="Workspace navigation"
-        className={`sidebar bg-white! pt-4! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
+        className={`sidebar border-r-0! bg-white! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
           sidebarCollapsed
             ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
             : ''
@@ -602,7 +602,7 @@ export default function App() {
               <Layers size={16} />
             </button>
           )}
-          <div className="sidebar-divider sidebar-detail" />
+          <div className="sidebar-detail h-6 shrink-0" aria-hidden="true" />
           <div className="section-label sidebar-detail">
             Patterns <span>{catalog.length}</span>
           </div>
@@ -671,7 +671,7 @@ export default function App() {
       <main
         className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! ${sidebarCollapsed ? 'min-[601px]:ml-[52px]! min-[601px]:w-[calc(100%-52px)]!' : ''}`}
       >
-        <header className="topbar mb-5! min-h-16! py-3!">
+        <header className="topbar mb-3! min-h-16! border-b-0! py-3!">
           <div className="flex min-w-0 items-center gap-3">
             <h1
               ref={heading}
@@ -2020,7 +2020,7 @@ function WorkspaceHome({
     .filter((item): item is Lab => Boolean(item));
   const suggestions = featured.length ? featured : catalog.slice(0, 3);
   return (
-    <section className="@container min-h-[calc(100dvh-100px)] rounded-2xl border border-neutral-200 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
+    <section className="@container min-h-[calc(100dvh-100px)] rounded-xl border border-neutral-200/70 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
       <div className="mx-auto w-full max-w-[1040px]">
         <h2 className="mb-5 max-w-[900px] text-[clamp(26px,2.3vw,34px)] leading-[1.15] font-semibold tracking-[-0.035em] text-neutral-950 text-balance">
           Understand how your Go code runs.
@@ -2048,7 +2048,7 @@ function WorkspaceHome({
             Import a capture
           </button>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-[15px]">
+        <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 py-2 text-[14px]">
           <Monitor size={16} className={local ? 'text-blue-600' : 'text-neutral-500'} />
           <p className="m-0! flex-1 basis-64 leading-[1.6] text-neutral-600">
             {local
@@ -2152,7 +2152,7 @@ function WorkspaceHome({
             </button>
           </section>
         </div>
-        <p className="mt-14 border-t border-neutral-100 pt-6 text-[14px] leading-[1.65] text-neutral-500">
+        <p className="mt-12 text-[13px] leading-[1.65] text-neutral-500">
           Imported captures are parsed in your browser. Repository execution uses your local runner.
         </p>
       </div>
