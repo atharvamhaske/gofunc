@@ -525,7 +525,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="icon-button min-[601px]:hidden!"
+            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-md border-0 bg-transparent! p-0 text-neutral-600! min-[601px]:hidden! [@media(hover:hover)]:hover:bg-neutral-100! active:bg-neutral-100!"
             aria-label={mobileNavigationOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileNavigationOpen}
             aria-controls="workspace-navigation"
