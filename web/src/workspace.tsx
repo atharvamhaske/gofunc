@@ -754,7 +754,7 @@ export default function App() {
                   ))}
                 </div>
               )}
-              <div className="run-controls gap-3! [&>label]:gap-2! [&>label]:font-sans! [&>label]:text-[11px]! [&>label]:tracking-normal! [&>label]:text-neutral-500! [&>label_button]:min-h-[32px] [&>label_button]:rounded-md [&>label_button]:px-2 [&>label_button]:py-1 [&>label_button]:font-sans! [&>label_button]:text-[12px]! [&>label_button]:shadow-none [&>label_button]:gap-2">
+              <div className="run-controls min-w-0 flex-1! gap-3! [&>button]:ml-auto! [&>label]:gap-2! [&>label]:font-sans! [&>label]:text-[11px]! [&>label]:tracking-normal! [&>label]:text-neutral-500! [&>label_button]:min-h-[32px] [&>label_button]:rounded-md [&>label_button]:px-2 [&>label_button]:py-1 [&>label_button]:font-sans! [&>label_button]:text-[12px]! [&>label_button]:shadow-none [&>label_button]:gap-2">
                 <label htmlFor="runner-tool">
                   Tool{' '}
                   <WorkspaceSelect
@@ -1072,11 +1072,7 @@ export default function App() {
                         title="No execution captured"
                         text="Run your code to capture its real execution. The timeline will show when each goroutine runs, waits, and wakes."
                         action={
-                          <button
-                            type="button"
-                            className="button primary"
-                            onClick={() => void run()}
-                          >
+                          <button type="button" className="button" onClick={() => void run()}>
                             <Play size={14} />
                             Capture your first trace
                           </button>
@@ -1292,7 +1288,7 @@ export default function App() {
                       <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         <button
                           type="button"
-                          className="button primary"
+                          className="button"
                           onClick={() => void run({ mode: 'profile' })}
                         >
                           <Layers size={15} aria-hidden="true" />
@@ -1300,7 +1296,7 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          className="button primary"
+                          className="button"
                           onClick={() => void run({ mode: 'gc' })}
                         >
                           <Activity size={15} aria-hidden="true" />
@@ -1308,7 +1304,7 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          className="button primary"
+                          className="button"
                           onClick={() => {
                             setMode('escape');
                             setView('Compiler');
@@ -1408,7 +1404,7 @@ export default function App() {
                           <button
                             type="button"
                             key={m}
-                            className="button primary"
+                            className="button"
                             onClick={() => void run({ mode: m, function: fn })}
                           >
                             <Braces size={14} aria-hidden="true" />
@@ -1432,7 +1428,7 @@ export default function App() {
                       {report?.artifacts?.['ssa.html'] && (
                         <button
                           type="button"
-                          className="button primary"
+                          className="button"
                           onClick={() =>
                             saveFile('ssa.html', atob(report.artifacts!['ssa.html']), 'text/html')
                           }
@@ -1476,7 +1472,7 @@ export default function App() {
                           />
                           <button
                             type="button"
-                            className="button primary"
+                            className="button"
                             onClick={() => setShowAnswer(!showAnswer)}
                           >
                             {showAnswer ? 'Hide explanation' : 'Reveal explanation'}
@@ -1488,7 +1484,7 @@ export default function App() {
                           <h3>Break this pattern</h3>
                           <button
                             type="button"
-                            className="button primary"
+                            className="button"
                             onClick={() => choose(lab, 'broken')}
                           >
                             Load the broken variant
@@ -1603,7 +1599,7 @@ export default function App() {
                             type="button"
                             key={n}
                             disabled={busy}
-                            className="button primary"
+                            className="button"
                             onClick={() => void run({ gomaxprocs: n })}
                           >
                             <Play size={14} aria-hidden="true" />
@@ -1691,7 +1687,7 @@ export default function App() {
                       </div>
                       <button
                         type="button"
-                        className="button primary"
+                        className="button"
                         onClick={() => {
                           importTarget.current = 'distributed';
                           file.current?.click();
@@ -2410,7 +2406,7 @@ function ProfileView({
         title="No profiles collected"
         text="Collect CPU, heap, allocation, goroutine, mutex, and block profiles. Or import an existing pprof artifact privately."
         action={
-          <button type="button" className="button primary" onClick={onRun}>
+          <button type="button" className="button" onClick={onRun}>
             <Layers size={15} aria-hidden="true" />
             Collect profiles
           </button>
