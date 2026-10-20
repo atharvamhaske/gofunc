@@ -1,6 +1,8 @@
 import '@fontsource-variable/geist';
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
+import { Select } from '@base-ui/react/select';
+import { Tooltip } from '@base-ui/react/tooltip';
 import { go } from '@codemirror/lang-go';
 import { EditorView } from '@codemirror/view';
 import CodeMirror from '@uiw/react-codemirror';
@@ -532,12 +534,12 @@ export default function App() {
             {mobileNavigationOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
-        <select
-          className={`mobile-catalog ${isHome ? 'hidden!' : ''}`}
-          aria-label="Choose a lab"
+        <WorkspaceSelect
+          className={isHome ? 'hidden!' : 'mt-3 w-full min-[601px]:hidden!'}
+          label="Choose a lab"
           value={lab?.id ?? ''}
-          onChange={(e) => {
-            const item = catalog.find((l) => l.id === e.target.value);
+          onChange={(value) => {
+            const item = catalog.find((l) => l.id === value);
             if (item) choose(item);
             else {
               clearCapture();
@@ -546,14 +548,11 @@ export default function App() {
               setView('Timeline');
             }
           }}
-        >
-          <option value="">Scratch experiment</option>
-          {catalog.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.title}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: '', label: 'Scratch experiment' },
+            ...catalog.map((l) => ({ value: l.id, label: l.title })),
+          ]}
+        />
         <div
           id="workspace-navigation"
           className={`min-h-0 flex-1 flex-col min-[601px]:flex ${mobileNavigationOpen ? 'flex max-[600px]:mt-5 [&_.nav-item]:flex! [&_.catalog-scroll]:block! [&_.section-label]:flex! [&_.sidebar-bottom]:flex! [&_.workspace-label]:block! [&_.sidebar-divider]:block! max-[600px]:[&_.catalog-scroll]:max-h-[50dvh]' : 'hidden'}`}
@@ -655,25 +654,34 @@ export default function App() {
           </div>
           <div className="sidebar-bottom mt-auto min-[601px]:gap-2">
             <span className={`status-dot sidebar-detail ${local ? 'online' : ''}`} />
-            <div className="sidebar-label">
+            <div className="sidebar-label min-w-0 flex-1 text-[12px] font-medium leading-5 text-neutral-800 [&>small]:mt-1! [&>small]:text-[11px]! [&>small]:font-normal [&>small]:leading-4 [&>small]:text-neutral-500!">
               {local ? 'Local runtime connected' : 'Browser workspace'}
               <small>
                 {paired
                   ? 'Paired with your machine'
                   : local
                     ? 'Your code runs on your machine'
-                    : 'Artifacts stay on this device'}
+                    : 'Captures stored on this device'}
               </small>
             </div>
-            <button
-              type="button"
-              aria-label="Runner settings"
-              title="Runner settings"
-              className="icon-button"
-              onClick={() => setSettings(true)}
-            >
-              <Settings2 size={16} />
-            </button>
+            <Tooltip.Provider>
+              <Tooltip.Root>
+                <Tooltip.Trigger
+                  aria-label="Runner settings"
+                  className="icon-button shrink-0 hover:bg-blue-50! hover:text-blue-700!"
+                  onClick={() => setSettings(true)}
+                >
+                  <Settings2 size={16} />
+                </Tooltip.Trigger>
+                <Tooltip.Portal>
+                  <Tooltip.Positioner side="top" sideOffset={8} className="z-50">
+                    <Tooltip.Popup className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-[12px] font-medium text-neutral-800 shadow-sm">
+                      Runner settings
+                    </Tooltip.Popup>
+                  </Tooltip.Positioner>
+                </Tooltip.Portal>
+              </Tooltip.Root>
+            </Tooltip.Provider>
           </div>
         </div>
       </aside>
@@ -745,35 +753,40 @@ export default function App() {
                   : null}
               </div>
               <div className="run-controls">
-                <label>
+                <label htmlFor="runner-tool">
                   TOOL{' '}
-                  <select aria-label="Tool" value={mode} onChange={(e) => setMode(e.target.value)}>
-                    {modes.map((m) => (
-                      <option key={m} value={m} disabled={!local && !hostedModes.has(m)}>
-                        {m === 'trace' ? 'Run + trace' : m === 'profile' ? 'Collect profiles' : m}
-                      </option>
-                    ))}
-                  </select>
+                  <WorkspaceSelect
+                    id="runner-tool"
+                    label="Tool"
+                    value={mode}
+                    onChange={setMode}
+                    options={modes.map((m) => ({
+                      value: m,
+                      label:
+                        m === 'trace' ? 'Run + trace' : m === 'profile' ? 'Collect profiles' : m,
+                      disabled: !local && !hostedModes.has(m),
+                    }))}
+                  />
                 </label>
-                <label>
+                <label htmlFor="runner-procs">
                   P{' '}
-                  <select
-                    aria-label="GOMAXPROCS"
-                    value={procs}
-                    onChange={(e) => setProcs(+e.target.value)}
-                  >
-                    {[1, 2, 4, 8].map((n) => (
-                      <option key={n}>{n}</option>
-                    ))}
-                  </select>
+                  <WorkspaceSelect
+                    id="runner-procs"
+                    label="GOMAXPROCS"
+                    value={String(procs)}
+                    onChange={(value) => setProcs(Number(value))}
+                    options={[1, 2, 4, 8].map((n) => ({ value: String(n), label: String(n) }))}
+                  />
                 </label>
-                <label>
+                <label htmlFor="runner-gogc">
                   GOGC{' '}
-                  <select aria-label="GOGC" value={gogc} onChange={(e) => setGogc(+e.target.value)}>
-                    {[20, 100, 500].map((n) => (
-                      <option key={n}>{n}</option>
-                    ))}
-                  </select>
+                  <WorkspaceSelect
+                    id="runner-gogc"
+                    label="GOGC"
+                    value={String(gogc)}
+                    onChange={(value) => setGogc(Number(value))}
+                    options={[20, 100, 500].map((n) => ({ value: String(n), label: String(n) }))}
+                  />
                 </label>
                 {busy ? (
                   <button
@@ -2093,7 +2106,7 @@ function WorkspaceHome({
             gofunc<span className="text-neutral-500">.xyz</span>
           </span>
         </div>
-        <h2 className="mb-5 max-w-[900px] text-[clamp(26px,2.3vw,34px)] leading-[1.15] font-semibold tracking-[-0.035em] text-neutral-950 text-balance">
+        <h2 className="mb-5 max-w-[900px] text-[clamp(26px,2.3vw,34px)] leading-[1.2] font-medium! tracking-[-0.035em] text-neutral-950 text-balance">
           Understand how your Go code runs.
         </h2>
         <p className="max-w-[780px] text-[15px] leading-[1.7] text-neutral-600">
@@ -2415,25 +2428,24 @@ function ProfileView({
         </p>
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-        <select
-          aria-label="Profile"
+        <WorkspaceSelect
+          label="Profile"
           value={chosen || keys[0]}
-          onChange={(e) => {
-            setChosen(e.target.value);
+          onChange={(value) => {
+            setChosen(value);
             setSample(0);
           }}
-        >
-          {keys.map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
-        <select aria-label="Sample type" value={index} onChange={(e) => setSample(+e.target.value)}>
-          {profile.types.map((t, i) => (
-            <option key={i} value={i}>
-              {t} · {profile.units[i]}
-            </option>
-          ))}
-        </select>
+          options={keys.map((k) => ({ value: k, label: k }))}
+        />
+        <WorkspaceSelect
+          label="Sample type"
+          value={String(index)}
+          onChange={(value) => setSample(Number(value))}
+          options={profile.types.map((t, i) => ({
+            value: String(i),
+            label: `${t} · ${profile.units[i]}`,
+          }))}
+        />
         <input
           aria-label="Filter profile functions"
           value={search}
@@ -2495,5 +2507,70 @@ function ProfileView({
         )}
       </div>
     </>
+  );
+}
+
+function WorkspaceSelect({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  className = '',
+}: {
+  id?: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string; disabled?: boolean }[];
+  className?: string;
+}) {
+  return (
+    <Select.Root
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
+      items={options}
+    >
+      <Select.Trigger
+        id={id}
+        aria-label={label}
+        className={`inline-flex min-h-[36px] min-w-0 items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-[13px]! font-normal! tracking-normal! text-neutral-800! shadow-sm hover:bg-neutral-50 data-popup-open:border-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${className}`}
+      >
+        <Select.Value className="truncate" />
+        <Select.Icon>
+          <ChevronDown size={14} />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner
+          sideOffset={6}
+          align="start"
+          alignItemWithTrigger={false}
+          className="z-[60] outline-none"
+        >
+          <Select.Popup className="max-h-[min(320px,var(--available-height))] min-w-[var(--anchor-width)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_#17171712,0_2px_6px_#17171708] outline-none">
+            <Select.List>
+              {options.map((option) => (
+                <Select.Item
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                  className="flex min-h-[36px] cursor-default items-center gap-2 rounded-md px-3 py-2 text-[13px] text-neutral-700 outline-none select-none data-highlighted:bg-blue-50 data-highlighted:text-blue-800 data-disabled:text-neutral-400 data-disabled:cursor-not-allowed"
+                >
+                  <span className="flex w-4 shrink-0">
+                    <Select.ItemIndicator>
+                      <Check size={14} />
+                    </Select.ItemIndicator>
+                  </span>
+                  <Select.ItemText>{option.label}</Select.ItemText>
+                </Select.Item>
+              ))}
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   );
 }
