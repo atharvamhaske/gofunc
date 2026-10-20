@@ -30,79 +30,83 @@ export function LandingFAQ() {
 
   return (
     <section className="landing-section landing-faq" aria-labelledby="faq-title">
-      <p className="landing-kicker">BEFORE YOU START</p>
-      <h2 id="faq-title">A few things to know.</h2>
-      <div className="relative flex w-full max-w-[720px] flex-col gap-4">
-        {questions.map(({ question, answer }, index) => {
-          const expanded = open === index;
-          const questionId = `${uid}-${index}-question`;
-          const answerId = `${uid}-${index}-answer`;
-          return (
-            <Fragment key={question}>
-              <motion.button
-                id={questionId}
-                type="button"
-                data-faq-question
-                aria-expanded={expanded}
-                aria-controls={expanded ? answerId : undefined}
-                layout="position"
-                transition={transition}
-                onPointerDown={() => setKeyboard(false)}
-                onKeyDown={(event) => {
-                  setKeyboard(true);
-                  const steps = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
-                  if (!steps.includes(event.key)) return;
-                  event.preventDefault();
-                  const buttons =
-                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-                      '[data-faq-question]',
-                    );
-                  const next =
-                    event.key === 'Home'
-                      ? 0
-                      : event.key === 'End'
-                        ? questions.length - 1
-                        : (index + (event.key === 'ArrowDown' ? 1 : -1) + questions.length) %
-                          questions.length;
-                  buttons?.[next]?.focus();
-                }}
-                onClick={() => setOpen(expanded ? null : index)}
-                className={`max-w-[90%] self-start rounded-[18px] rounded-bl-[6px] border px-4 py-3 text-left text-[15px]! leading-[1.5] text-neutral-800! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0055ff] ${expanded ? 'border-blue-200 bg-blue-50' : 'border-transparent bg-neutral-100 hover:bg-neutral-200/70'}`}
-              >
-                {question}
-              </motion.button>
-              <AnimatePresence initial={false} mode="popLayout">
-                {expanded && (
-                  <motion.div
-                    key={answerId}
-                    layout="position"
-                    initial={{ opacity: 0, scale: reduced ? 1 : 0.97, y: reduced ? 0 : 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: reduced ? 1 : 0.97 }}
-                    transition={transition}
-                    style={{ transformOrigin: 'bottom right' }}
-                    className="flex items-end justify-end gap-2"
-                  >
-                    <section
-                      id={answerId}
-                      aria-labelledby={questionId}
-                      className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[#0055ff] px-4 py-3 text-[15px] leading-[1.6] text-white"
+      <div className="mx-auto w-full max-w-[640px]">
+        <p className="landing-kicker">BEFORE YOU START</p>
+        <h2 id="faq-title" className="mb-8!">
+          A few things to know.
+        </h2>
+        <div className="relative flex w-full flex-col gap-[16px] sm:gap-[20px]">
+          {questions.map(({ question, answer }, index) => {
+            const expanded = open === index;
+            const questionId = `${uid}-${index}-question`;
+            const answerId = `${uid}-${index}-answer`;
+            return (
+              <Fragment key={question}>
+                <motion.button
+                  id={questionId}
+                  type="button"
+                  data-faq-question
+                  aria-expanded={expanded}
+                  aria-controls={expanded ? answerId : undefined}
+                  layout="position"
+                  transition={transition}
+                  onPointerDown={() => setKeyboard(false)}
+                  onKeyDown={(event) => {
+                    setKeyboard(true);
+                    const steps = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+                    if (!steps.includes(event.key)) return;
+                    event.preventDefault();
+                    const buttons =
+                      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                        '[data-faq-question]',
+                      );
+                    const next =
+                      event.key === 'Home'
+                        ? 0
+                        : event.key === 'End'
+                          ? questions.length - 1
+                          : (index + (event.key === 'ArrowDown' ? 1 : -1) + questions.length) %
+                            questions.length;
+                    buttons?.[next]?.focus();
+                  }}
+                  onClick={() => setOpen(expanded ? null : index)}
+                  className={`max-w-[92%] sm:max-w-[85%] self-start rounded-[18px] rounded-bl-[6px] border px-4 py-3 text-left text-[15px]! leading-[1.5] text-neutral-800! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0055ff] ${expanded ? 'border-blue-200 bg-blue-50' : 'border-transparent bg-neutral-100 hover:bg-neutral-200/70'}`}
+                >
+                  {question}
+                </motion.button>
+                <AnimatePresence initial={false} mode="popLayout">
+                  {expanded && (
+                    <motion.div
+                      key={answerId}
+                      layout="position"
+                      initial={{ opacity: 0, scale: reduced ? 1 : 0.97, y: reduced ? 0 : 6 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: reduced ? 1 : 0.97 }}
+                      transition={transition}
+                      style={{ transformOrigin: 'bottom right' }}
+                      className="flex items-end justify-end gap-2"
                     >
-                      {answer}
-                    </section>
-                    <img
-                      src="/landing/stovepipe-hat.svg"
-                      alt=""
-                      width={24}
-                      height={36}
-                      className="h-9 w-6 shrink-0 object-contain"
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </Fragment>
-          );
-        })}
+                      <section
+                        id={answerId}
+                        aria-labelledby={questionId}
+                        className="max-w-[calc(100%-32px)] sm:max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[#0055ff] px-4 py-3 text-[15px] leading-[1.6] text-white"
+                      >
+                        {answer}
+                      </section>
+                      <img
+                        src="/landing/stovepipe-hat.svg"
+                        alt=""
+                        width={24}
+                        height={36}
+                        className="h-9 w-6 shrink-0 object-contain"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Fragment>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
