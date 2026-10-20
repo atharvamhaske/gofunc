@@ -816,12 +816,44 @@ export default function App() {
               </div>
             </div>
             {error && (
-              <div className="notice error" role="alert">
-                {error}
+              <div
+                role="alert"
+                className="fixed right-4 bottom-4 z-40 flex w-[400px] max-w-[calc(100vw-32px)] items-start gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_4px_20px_#17213a12,0_1px_3px_#17213a08]"
+              >
+                <CircleHelp
+                  size={18}
+                  className="mt-0.5 shrink-0 text-blue-600"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="m-0! text-[13px]! font-medium! leading-5! text-neutral-900!">
+                    {error.startsWith('To execute,')
+                      ? 'Connect a runner to execute Go'
+                      : 'Could not complete this action'}
+                  </p>
+                  <p className="m-0! mt-1! text-[12px]! leading-5! text-neutral-500! [overflow-wrap:anywhere]">
+                    {error.startsWith('To execute,')
+                      ? 'Use your local runner or an invited runner. Imported captures stay in this browser.'
+                      : error}
+                  </p>
+                  {error.startsWith('To execute,') && (
+                    <button
+                      type="button"
+                      className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 py-1 text-[12px]! font-medium! text-blue-600! shadow-sm hover:bg-blue-50"
+                      onClick={() => {
+                        setError('');
+                        setSettings(true);
+                      }}
+                    >
+                      <Monitor size={14} />
+                      Connect runner
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
-                  aria-label="Dismiss error"
-                  className="icon-button"
+                  aria-label="Dismiss notification"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-neutral-500! hover:bg-neutral-100"
                   onClick={() => setError('')}
                 >
                   <X size={14} />
