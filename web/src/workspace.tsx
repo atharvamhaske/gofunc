@@ -24,7 +24,9 @@ import {
   House,
   Layers,
   Loader2,
+  Maximize2,
   Menu,
+  Minimize2,
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
@@ -107,6 +109,7 @@ const editorTheme = EditorView.theme({
 });
 
 export default function App() {
+  const [editorSize, setEditorSize] = useState<'compact' | 'default' | 'expanded'>('default');
   const [commandCopy, setCommandCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
@@ -819,15 +822,45 @@ export default function App() {
               </div>
             )}
             <section
-              className={`workbench min-w-0 min-h-0! ${view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+              className={`workbench min-w-0 min-h-0! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
             >
-              <div className="source-pane">
-                <div className="panel-heading">
+              <div
+                className={`source-pane ${editorSize === 'compact' ? '[&>.cm-theme]:h-[180px]!' : editorSize === 'expanded' ? '[&>.cm-theme]:h-[65dvh]!' : ''}`}
+              >
+                <div className="panel-heading flex-wrap! gap-2">
                   <span>
                     <Braces size={14} />
                     main.go
                   </span>
-                  <div className="source-actions">
+                  <div className="source-actions flex-wrap!">
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label={
+                        editorSize === 'compact' ? 'Restore editor height' : 'Shrink editor'
+                      }
+                      title={editorSize === 'compact' ? 'Restore editor height' : 'Shrink editor'}
+                      aria-pressed={editorSize === 'compact'}
+                      onClick={() =>
+                        setEditorSize((size) => (size === 'compact' ? 'default' : 'compact'))
+                      }
+                    >
+                      <Minimize2 size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label={
+                        editorSize === 'expanded' ? 'Restore split view' : 'Expand editor'
+                      }
+                      title={editorSize === 'expanded' ? 'Restore split view' : 'Expand editor'}
+                      aria-pressed={editorSize === 'expanded'}
+                      onClick={() =>
+                        setEditorSize((size) => (size === 'expanded' ? 'default' : 'expanded'))
+                      }
+                    >
+                      <Maximize2 size={16} />
+                    </button>
                     <button
                       type="button"
                       className="button small copy-button"
@@ -854,7 +887,7 @@ export default function App() {
                   }}
                   onChange={setSource}
                   readOnly={!local && !!lab}
-                  basicSetup={{ foldGutter: false, highlightActiveLine: true }}
+                  basicSetup={{ foldGutter: true, highlightActiveLine: true }}
                 />
                 {lab && (
                   <div className="parameters">
@@ -1873,24 +1906,33 @@ export default function App() {
                   <p className="mb-2 font-medium text-neutral-900">
                     1. Start the runner in your terminal
                   </p>
-                  <div className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-                    <code className="min-w-0 flex-1 overflow-x-auto py-1 text-[12px] leading-6 whitespace-nowrap">{`./bin/gofunc serve -allow-origin ${window.location.origin}`}</code>
-                    <button
-                      type="button"
-                      className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(
-                            `./bin/gofunc serve -allow-origin ${window.location.origin}`,
-                          );
-                          setCommandCopy('copied');
-                        } catch {
-                          setCommandCopy('failed');
-                        }
-                      }}
-                    >
-                      {commandCopy === 'copied' ? 'Copied' : 'Copy'}
-                    </button>
+                  <div className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+                    <div className="flex items-center justify-between gap-3 px-3 pt-2">
+                      <span className="inline-flex items-center gap-2 text-[12px] text-neutral-500">
+                        <Terminal size={14} />
+                        Terminal
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(
+                              `./bin/gofunc serve -allow-origin ${window.location.origin}`,
+                            );
+                            setCommandCopy('copied');
+                          } catch {
+                            setCommandCopy('failed');
+                          }
+                        }}
+                      >
+                        {commandCopy === 'copied' ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                    <pre className="m-0! min-w-0 border-0! bg-transparent! p-3! text-[12px]! leading-6! whitespace-pre-wrap! [overflow-wrap:anywhere]">
+                      <code>{`./bin/gofunc serve \\
+  -allow-origin ${window.location.origin}`}</code>
+                    </pre>
                   </div>
                   <span role="status" className="text-[12px] text-neutral-500">
                     {commandCopy === 'failed'
