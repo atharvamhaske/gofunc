@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import gopherLogo from '../../waitlist/gopher-icon.svg';
 import { Challenges } from './challenges';
 import { Flamegraph } from './flamegraph';
 import type { Event, Lab, Profile, Report } from './model';
@@ -491,7 +492,8 @@ export default function App() {
       >
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 min-[601px]:mb-6">
           <div className="sidebar-label">
-            <Link className="brand mb-0! px-2!" to="/">
+            <Link className="brand mb-0! flex-row! items-center! gap-2! px-2!" to="/">
+              <img src={gopherLogo} alt="" width={28} height={28} className="size-7 shrink-0" />
               <span className="wordmark font-sans! text-[21px]! font-semibold! tracking-[-0.7px]!">
                 gofunc
               </span>
@@ -1976,23 +1978,27 @@ function WorkspaceHome({
     .filter((item): item is Lab => Boolean(item));
   const suggestions = featured.length ? featured : catalog.slice(0, 3);
   return (
-    <section className="min-h-[calc(100dvh-110px)] rounded-2xl border border-neutral-200 bg-white px-6 py-12 sm:px-10 lg:px-16 lg:py-20">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-[#0055ff]">
-          <Boxes size={26} aria-hidden="true" />
-        </div>
-        <h2 className="mb-4 text-3xl leading-tight font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+    <section className="@container min-h-[calc(100dvh-100px)] rounded-2xl border border-neutral-200 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(32px,6vh,80px)]">
+      <div className="mx-auto w-full max-w-[1200px]">
+        <img
+          src={gopherLogo}
+          alt="gofunc gopher"
+          width={64}
+          height={64}
+          className="mb-7 size-16 rounded-xl"
+        />
+        <h2 className="mb-5 max-w-[900px] text-[clamp(30px,3.2vw,48px)] leading-[1.15] font-semibold tracking-[-0.035em] text-neutral-950 text-balance">
           Understand how your Go code runs.
         </h2>
-        <p className="max-w-2xl text-base leading-7 text-neutral-500">
+        <p className="max-w-[780px] text-[clamp(17px,1.3vw,20px)] leading-[1.7] text-neutral-600">
           Follow goroutines as they run, wait, and wake. Explore concurrency patterns, inspect
           traces and profiles, or investigate your own code locally.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="mt-8 flex flex-wrap items-center gap-4 [&>button]:min-h-[48px] [&>button]:w-full @min-[480px]:[&>button]:w-auto">
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-sm font-medium text-white! shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
+            className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-[#0045cf] bg-[#0055ff] px-5 py-3 text-[16px] font-medium text-white! shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20,0_2px_4px_#17213a12] hover:bg-[#004be0] active:translate-y-px motion-reduce:transform-none"
           >
             <FlaskConical size={16} />
             Start an experiment
@@ -2001,15 +2007,15 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onImport}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-[16px] font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
           >
             <Upload size={16} />
             Import a capture
           </button>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm">
-          <Monitor size={16} className={local ? 'text-blue-600' : 'text-neutral-400'} />
-          <p className="m-0! flex-1 basis-48 text-neutral-500">
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-[16px]">
+          <Monitor size={16} className={local ? 'text-blue-600' : 'text-neutral-500'} />
+          <p className="m-0! flex-1 basis-64 leading-[1.6] text-neutral-600">
             {local
               ? 'Local runner connected. Your code runs on this machine.'
               : 'Connect a local runner to execute Go. You can inspect existing captures without one.'}
@@ -2024,13 +2030,13 @@ function WorkspaceHome({
           </button>
         </div>
         {error && (
-          <p role="alert" className="mt-4 text-sm text-red-700">
+          <p role="alert" className="mt-4 text-[16px] text-red-700">
             {error}
           </p>
         )}
-        <div className="mt-14 grid gap-10 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-9 @min-[800px]:mt-16 @min-[800px]:grid-cols-3 @min-[800px]:gap-10 [&>section]:min-w-0">
           <section>
-            <h3 className="mb-5 text-sm font-medium text-neutral-500">Recent experiments</h3>
+            <h3 className="mb-5 text-[18px] font-semibold text-neutral-900">Recent experiments</h3>
             {runs.length ? (
               <div className="space-y-2">
                 {runs
@@ -2041,12 +2047,12 @@ function WorkspaceHome({
                       key={runs.length - index}
                       type="button"
                       onClick={() => onOpenRun(capture)}
-                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-sm hover:bg-neutral-50"
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-[16px] leading-[1.5] hover:bg-neutral-50"
                     >
                       <Activity size={16} className="text-blue-600" />
                       <span className="flex-1">
                         {capture.mode}
-                        <small className="block text-neutral-400">
+                        <small className="block text-neutral-500">
                           {capture.error ? 'Failed' : 'Completed'} · {capture.durationMs.toFixed(1)}{' '}
                           ms
                         </small>
@@ -2056,14 +2062,14 @@ function WorkspaceHome({
                   ))}
               </div>
             ) : (
-              <p className="text-sm leading-6 text-neutral-400">
+              <p className="text-[16px] leading-[1.65] text-neutral-500">
                 Your captures from this session will appear here after your first run.
               </p>
             )}
           </section>
           <section>
-            <h3 className="mb-3 text-sm font-medium text-neutral-500">Explore a pattern</h3>
-            <p className="mb-4 text-sm leading-6 text-neutral-400">
+            <h3 className="mb-3 text-[18px] font-semibold text-neutral-900">Explore a pattern</h3>
+            <p className="mb-4 text-[16px] leading-[1.65] text-neutral-500">
               Start small. Change a parameter and see what happens.
             </p>
             <div className="space-y-1">
@@ -2072,29 +2078,31 @@ function WorkspaceHome({
                   key={item.id}
                   type="button"
                   onClick={() => onChoose(item)}
-                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-sm text-neutral-700 hover:text-blue-600"
+                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[16px] leading-[1.5] text-neutral-700 hover:text-blue-600"
                 >
                   <GitBranch size={16} className="text-blue-600" />
                   {item.title}
-                  <ChevronRight size={14} className="ml-auto text-neutral-400" />
+                  <ChevronRight size={14} className="ml-auto text-neutral-500" />
                 </button>
               ))}
               {!catalog.length && (
-                <p className="text-sm text-neutral-400">
+                <p className="text-[16px] text-neutral-500">
                   Patterns will appear when the catalog loads.
                 </p>
               )}
             </div>
           </section>
           <section>
-            <h3 className="mb-3 text-sm font-medium text-neutral-500">Bring your own evidence</h3>
-            <p className="mb-4 text-sm leading-6 text-neutral-400">
+            <h3 className="mb-3 text-[18px] font-semibold text-neutral-900">
+              Bring your own evidence
+            </h3>
+            <p className="mb-4 text-[16px] leading-[1.65] text-neutral-500">
               Work with a private repository or inspect a trace you already have.
             </p>
             <button
               type="button"
               onClick={onRepository}
-              className="flex items-center gap-3 py-2 text-left text-sm text-neutral-700 hover:text-blue-600"
+              className="flex items-center gap-3 py-2 text-left text-[16px] leading-[1.5] text-neutral-700 hover:text-blue-600"
             >
               <FileCode2 size={16} className="text-blue-600" />
               Open a repository
@@ -2102,14 +2110,14 @@ function WorkspaceHome({
             <button
               type="button"
               onClick={onImport}
-              className="flex items-center gap-3 py-2 text-left text-sm text-neutral-700 hover:text-blue-600"
+              className="flex items-center gap-3 py-2 text-left text-[16px] leading-[1.5] text-neutral-700 hover:text-blue-600"
             >
               <Upload size={16} className="text-blue-600" />
               Inspect a trace or profile
             </button>
           </section>
         </div>
-        <p className="mt-14 border-t border-neutral-100 pt-6 text-xs leading-6 text-neutral-400">
+        <p className="mt-14 border-t border-neutral-100 pt-6 text-[14px] leading-[1.65] text-neutral-500">
           Imported captures are parsed in your browser. Repository execution uses your local runner.
         </p>
       </div>
