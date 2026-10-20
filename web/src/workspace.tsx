@@ -688,7 +688,7 @@ export default function App() {
       <main
         className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! ${sidebarCollapsed ? 'min-[601px]:ml-[52px]! min-[601px]:w-[calc(100%-52px)]!' : ''}`}
       >
-        <header className="topbar mb-3! min-h-16! border-b-0! py-3!">
+        <header className={isHome ? 'sr-only' : 'topbar mb-3! min-h-16! border-b-0! py-3!'}>
           <div className="flex min-w-0 items-center gap-3">
             <h1
               ref={heading}
