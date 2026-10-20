@@ -1,5 +1,10 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, type Transition, useReducedMotion } from 'motion/react';
 import { Fragment, useId, useState } from 'react';
+
+const SEND: Transition = { type: 'spring', visualDuration: 0.42, bounce: 0.28 };
+const SHIFT: Transition = { type: 'spring', visualDuration: 0.4, bounce: 0.1 };
+const LEAVE: Transition = { duration: 0.16, ease: [0.4, 0, 1, 1] };
+const INSTANT: Transition = { duration: 0 };
 
 const questions = [
   {
@@ -24,9 +29,6 @@ export function LandingFAQ() {
   const [open, setOpen] = useState<number | null>(null);
   const [keyboard, setKeyboard] = useState(false);
   const reduced = useReducedMotion() || keyboard;
-  const transition = reduced
-    ? { duration: 0 }
-    : { duration: 0.22, ease: [0.23, 1, 0.32, 1] as const };
 
   return (
     <section className="landing-section landing-faq" aria-labelledby="faq-title">
@@ -49,7 +51,9 @@ export function LandingFAQ() {
                   aria-expanded={expanded}
                   aria-controls={expanded ? answerId : undefined}
                   layout="position"
-                  transition={transition}
+                  layoutDependency={open}
+                  transition={reduced ? INSTANT : SHIFT}
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
                   onPointerDown={() => setKeyboard(false)}
                   onKeyDown={(event) => {
                     setKeyboard(true);
@@ -79,11 +83,16 @@ export function LandingFAQ() {
                     <motion.div
                       key={answerId}
                       layout="position"
-                      initial={{ opacity: 0, scale: reduced ? 1 : 0.97, y: reduced ? 0 : 6 }}
+                      layoutDependency={open}
+                      initial={{ opacity: 0, scale: reduced ? 1 : 0.6, y: reduced ? 0 : 12 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: reduced ? 1 : 0.97 }}
-                      transition={transition}
-                      style={{ transformOrigin: 'bottom right' }}
+                      exit={{
+                        opacity: 0,
+                        scale: reduced ? 1 : 0.9,
+                        transition: reduced ? INSTANT : LEAVE,
+                      }}
+                      transition={reduced ? INSTANT : SEND}
+                      style={{ originX: 1, originY: 1 }}
                       className="flex items-end justify-end gap-2"
                     >
                       <section
