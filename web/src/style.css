@@ -2344,7 +2344,8 @@ textarea::placeholder {
   }
 }
 
-.copy-feedback {
+.copy-feedback,
+.copy-button > .copy-feedback {
   display: inline-grid;
   width: 14px;
   height: 14px;
