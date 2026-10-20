@@ -489,7 +489,7 @@ export default function App() {
 
   if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
-    <div className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.view-content_.section-intro]:mb-6! [&_.view-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[clamp(24px,2.2vw,30px)]! [&_.view-content_.section-intro_h2]:font-semibold! [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
+    <div className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.view-content_.section-intro]:mb-6! [&_.view-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[clamp(20px,4cqi,26px)]! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
         aria-label="Workspace navigation"
         className={`sidebar border-r-0! bg-white! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
@@ -1056,7 +1056,7 @@ export default function App() {
                   }}
                 />
               )}
-              <div className="observation-pane">
+              <div className="observation-pane [container-type:inline-size]">
                 <div className="view-tabs">
                   {views.slice(0, 4).map((v) => (
                     <Link
@@ -1192,11 +1192,15 @@ export default function App() {
                       <Empty
                         icon={<Activity size={30} />}
                         title="No execution captured"
-                        text="Run your code to capture its real execution. The timeline will show when each goroutine runs, waits, and wakes."
+                        text="Run your code with tracing to see when each goroutine runs or waits. Select an interval to inspect its event."
                         action={
-                          <button type="button" className="button" onClick={() => void run()}>
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => void run({ mode: 'trace' })}
+                          >
                             <Play size={14} />
-                            Capture your first trace
+                            Capture a trace
                           </button>
                         }
                       />
@@ -1359,17 +1363,27 @@ export default function App() {
                     ) : (
                       <Empty
                         icon={<Boxes size={30} />}
-                        title="Capture the scheduler’s evidence."
-                        text="G-M-P views use real event context from a trace."
+                        title="See how Go schedules goroutines"
+                        text="Capture a trace to see each goroutine's running and waiting time, plus the threads and processors it ran on."
+                        action={
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => void run({ mode: 'trace' })}
+                          >
+                            <Play size={14} />
+                            Capture a scheduler trace
+                          </button>
+                        }
                       />
                     ))}
                   {view === 'Memory & GC' && (
                     <>
                       <div className="section-intro">
-                        <h2>Allocation is a runtime cost.</h2>
+                        <h2>Inspect memory use and garbage collection</h2>
                         <p>
-                          Collect profiles for heap and allocation samples. Change GOGC and compare
-                          repeated runs. Instrumentation itself contributes overhead.
+                          Collect heap and allocation samples, or run with GC diagnostics. Change
+                          GOGC to compare how often Go collects garbage. Profiling adds overhead.
                         </p>
                       </div>
                       <div className="stats-grid">
@@ -1443,8 +1457,8 @@ export default function App() {
                       <div className="section-intro">
                         <h2>Go engineering tools</h2>
                         <p>
-                          Select a tool, inspect the command and evidence, then compare results.
-                          Availability follows the execution server’s installed Go toolchain.
+                          Choose a Go tool to run against the editor or a local repository.
+                          Available tools depend on the connected runner and its Go version.
                         </p>
                       </div>
                       <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
@@ -1515,10 +1529,10 @@ export default function App() {
                   {view === 'Compiler' && (
                     <>
                       <div className="section-intro">
-                        <h2>Ask the actual compiler.</h2>
+                        <h2>Inspect compiler output</h2>
                         <p>
-                          Escape and inlining decisions depend on toolchain, flags, and context.
-                          Output below is emitted by Go, not inferred from source.
+                          Check escape and inlining decisions, view assembly, or inspect SSA for a
+                          function. Results depend on your Go version and build flags.
                         </p>
                       </div>
                       <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
@@ -1647,14 +1661,26 @@ export default function App() {
                     ) : (
                       <Empty
                         icon={<BookOpen size={30} />}
-                        title="Choose a pattern to investigate."
-                        text="The labs connect working code, failure modes, runtime evidence, and questions worth asking."
+                        title="Try a concurrency pattern"
+                        text="Open an example to read its code and run the suggested experiments. Each pattern includes questions about the results."
+                        action={
+                          catalog[0] && (
+                            <button
+                              type="button"
+                              className="button"
+                              onClick={() => choose(catalog[0])}
+                            >
+                              <FileCode2 size={14} />
+                              Open the first example
+                            </button>
+                          )
+                        }
                       />
                     ))}
                   {view === 'Compare' && (
                     <>
                       <div className="section-intro">
-                        <h2>Change one variable. Observe again.</h2>
+                        <h2>Compare experiment results</h2>
                         <p>
                           Compare the current and previous capture. Timing includes instrumentation
                           and is not a controlled benchmark. Waiting times sum across goroutines.
@@ -1754,11 +1780,11 @@ export default function App() {
                   {view === 'Repository' && (
                     <>
                       <div className="section-intro">
-                        <h2>Bring your own codebase.</h2>
+                        <h2>Run a local Go project</h2>
                         <p>
-                          Supply the repository, command, dependencies, and workload. Execution uses
-                          a disposable copy. This is trusted local execution with your user
-                          permissions.
+                          Enter your repository path and a Go command. The runner executes a
+                          disposable copy with your user permissions. Start any required services
+                          first.
                         </p>
                       </div>
                       <div className="form-stack">
@@ -1799,7 +1825,7 @@ export default function App() {
                   {view === 'Distributed' && (
                     <>
                       <div className="section-intro">
-                        <h2>Follow a request across processes.</h2>
+                        <h2>Compare traces across processes</h2>
                         <p>
                           Import one trace or report per process. Matching{' '}
                           <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations form
@@ -2526,7 +2552,7 @@ function ProfileView({
       <Empty
         icon={<Layers size={30} />}
         title="No profiles collected"
-        text="Collect CPU, heap, allocation, goroutine, mutex, and block profiles. Or import an existing pprof artifact privately."
+        text="Collect profiles to find functions that use CPU time or allocate memory. You can also import an existing pprof file."
         action={
           <button type="button" className="button" onClick={onRun}>
             <Layers size={15} aria-hidden="true" />
@@ -2542,7 +2568,7 @@ function ProfileView({
   return (
     <>
       <div className="section-intro">
-        <h2>Measured work, sampled stacks.</h2>
+        <h2>Inspect function samples</h2>
         <p>
           Flat counts work attributed to the function itself. Cumulative includes its callees;
           cumulative rows overlap and must not be summed.
