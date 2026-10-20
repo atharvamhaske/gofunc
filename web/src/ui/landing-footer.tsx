@@ -153,7 +153,7 @@ export function LandingFooter() {
     };
   }, [running, reduced]);
   return (
-    <footer id="footer" ref={footer} className="landing-footer" data-running={running}>
+    <footer id="footer" ref={footer} className="landing-footer pb-4!" data-running={running}>
       <div className="footer-top">
         <div>
           <p className="footer-invitation">
@@ -194,12 +194,12 @@ export function LandingFooter() {
           <canvas ref={canvas} width="12" height="14" />
         </div>
       </div>
-      <div className="footer-bottom">
-        <div className="footer-maker">
+      <div className="footer-bottom pt-3!">
+        <div className="footer-maker gap-0!">
           <span>
-            Made by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a>
+            Curated by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a>
           </span>
-          <span className="footer-note">© {new Date().getFullYear()} Atharva Mhaske</span>
+          <span className="footer-note">© {new Date().getFullYear()} All Rights Reserved</span>
         </div>
         <a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a>
         <button
