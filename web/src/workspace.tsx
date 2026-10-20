@@ -1,6 +1,7 @@
 import '@fontsource-variable/geist';
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
+import { ScrollArea } from '@base-ui/react/scroll-area';
 import { Select } from '@base-ui/react/select';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { go } from '@codemirror/lang-go';
@@ -52,6 +53,25 @@ import { PatternList } from './ui/pattern-list';
 import './style.css';
 
 const labFeedbackStyles = `
+.app-shell * { scrollbar-width: thin; scrollbar-color: #c4c8ce transparent; }
+.app-shell *::-webkit-scrollbar { width: 8px; height: 8px; }
+.app-shell *::-webkit-scrollbar-track, .app-shell *::-webkit-scrollbar-corner { background: transparent; }
+.app-shell *::-webkit-scrollbar-thumb { background: #c4c8ce; border: 2px solid transparent; background-clip: padding-box; border-radius: 999px; }
+.app-shell *::-webkit-scrollbar-thumb:hover { background-color: #9299a3; }
+.app-shell .lab-scroll-area { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; max-height: 580px; }
+@media (max-width: 1100px) { .app-shell .lab-scroll-area { max-height: 600px; } }
+.app-shell .challenge-workbench .lab-scroll-area { max-height: none; }
+.app-shell .lab-scroll-viewport { min-width: 0; width: 100%; scrollbar-width: none; }
+.app-shell .lab-scroll-viewport::-webkit-scrollbar { display: none; }
+.app-shell .lab-scrollbar { position: absolute; z-index: 2; display: flex; padding: 3px; border-radius: 999px; opacity: .6; touch-action: none; user-select: none; }
+.app-shell .lab-scrollbar[data-orientation="vertical"] { top: 3px; bottom: 3px; right: 1px; width: 12px; }
+.app-shell .lab-scrollbar[data-orientation="horizontal"] { bottom: 1px; left: 3px; right: 3px; height: 12px; }
+.app-shell .lab-scrollbar:hover, .app-shell .lab-scrollbar[data-scrolling], .app-shell .lab-scroll-area:focus-within .lab-scrollbar { opacity: 1; }
+.app-shell .lab-scroll-thumb { flex: 1; border-radius: 999px; background: #aeb4bd; }
+.app-shell .lab-scroll-thumb:active { background: #858d98; }
+@media (prefers-reduced-motion: no-preference) { .app-shell .lab-scrollbar { transition: opacity 120ms ease-out; } }
+@media (forced-colors: active) { .app-shell .lab-scroll-thumb { background: CanvasText; } }
+
 .app-shell .run-controls > .button { min-width: 190px; margin-left: auto; }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   html[data-motion-input="pointer"] .app-shell :is(.button, .icon-button) {
@@ -85,6 +105,25 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
   .app-shell :is(.button, .icon-button):active { transform: none !important; }
 }
 `;
+
+function LabScrollArea({ children }: { children: React.ReactNode }) {
+  return (
+    <ScrollArea.Root className="lab-scroll-area">
+      <ScrollArea.Viewport
+        className="view-content lab-scroll-viewport"
+        aria-label="Experiment results"
+      >
+        {children}
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar className="lab-scrollbar" orientation="vertical">
+        <ScrollArea.Thumb className="lab-scroll-thumb" />
+      </ScrollArea.Scrollbar>
+      <ScrollArea.Scrollbar className="lab-scrollbar" orientation="horizontal">
+        <ScrollArea.Thumb className="lab-scroll-thumb" />
+      </ScrollArea.Scrollbar>
+    </ScrollArea.Root>
+  );
+}
 
 const starter = `package main
 
@@ -1105,7 +1144,7 @@ export default function App() {
                   ))}
                   <WorkspaceViewMenu view={view} onSelect={setView} />
                 </div>
-                <div className="view-content">
+                <LabScrollArea>
                   {view === 'Challenges' && (
                     <Challenges
                       repo={repo}
@@ -1936,7 +1975,7 @@ export default function App() {
                       ))}
                     </>
                   )}
-                </div>
+                </LabScrollArea>
                 <div className="inspector" hidden={!event}>
                   <div className="panel-heading">
                     <span>
