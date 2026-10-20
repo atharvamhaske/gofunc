@@ -62,6 +62,10 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
+.app-shell .source-pane > .cm-theme { min-width: 0; max-width: 100%; }
+.app-shell .source-pane .cm-editor { min-height: 0; max-height: 100%; }
+.app-shell .source-pane .cm-scroller { min-height: 0; overflow: auto; overscroll-behavior: auto; }
+
 .app-shell .observation-pane[data-has-results="true"] .section-intro > p,
 .app-shell .observation-pane[data-has-results="true"] .timeline-guide > p { display: none; }
 .app-shell .observation-pane[data-has-results="true"] .section-intro { margin-bottom: 16px !important; text-align: left; max-width: none; }
@@ -252,6 +256,9 @@ const editorTheme = EditorView.theme({
   '.cm-activeLineGutter': { backgroundColor: '#f5f5f5' },
   '.cm-content': { padding: '14px 0' },
 });
+
+const editorExtensions = [go(), editorTheme, EditorView.lineWrapping];
+const editorSetup = { foldGutter: true, highlightActiveLine: true };
 
 export default function App() {
   const [editorShare, setEditorShare] = useState(58);
@@ -1142,15 +1149,16 @@ export default function App() {
                   </div>
                 </div>
                 <CodeMirror
+                  className="cm-theme"
                   value={source}
                   height="100%"
-                  extensions={[go(), editorTheme, EditorView.lineWrapping]}
+                  extensions={editorExtensions}
                   onCreateEditor={(v) => {
                     editor.current = v;
                   }}
                   onChange={setSource}
                   readOnly={!local && !!lab}
-                  basicSetup={{ foldGutter: true, highlightActiveLine: true }}
+                  basicSetup={editorSetup}
                 />
                 {lab && (
                   <div className="parameters">
