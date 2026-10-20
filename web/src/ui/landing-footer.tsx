@@ -163,7 +163,7 @@ export function LandingFooter() {
           </p>
           <p className="footer-description">A small laboratory for big Go questions.</p>
         </div>
-        <nav aria-label="Footer navigation">
+        <nav aria-label="Footer navigation" className="flex-wrap gap-x-8! gap-y-6">
           <div>
             <span>Explore</span>
             <Link to="/lab">Laboratory</Link>
@@ -179,6 +179,11 @@ export function LandingFooter() {
             <a href={repository}>
               GitHub <ArrowUpRight size={13} />
             </a>
+          </div>
+          <div>
+            <span>Legal</span>
+            <Link to="/terms">Terms of use</Link>
+            <Link to="/data-policy">Data policy</Link>
           </div>
         </nav>
       </div>

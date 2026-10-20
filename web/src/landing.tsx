@@ -1,5 +1,4 @@
-import { ArrowUpRight, ChevronDown, GitBranch, ScanLine, Terminal } from 'lucide-react';
-import { useEffect } from 'react';
+import { ArrowUpRight, GitBranch, ScanLine, Terminal } from 'lucide-react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
 import { GopherDither } from './ui/gopher-dither';
@@ -19,18 +18,6 @@ import './landing.css';
 const repository = 'https://github.com/atharvamhaske/gofunc';
 const commands = `git clone ${repository}.git\ncd gofunc\nbun install --frozen-lockfile\nmake LOW_MEMORY=1 dev`;
 export function Landing() {
-  useEffect(() => {
-    const revealPolicy = () => {
-      const id = window.location.hash.slice(1);
-      if (id !== 'data-policy') return;
-      const policy = document.getElementById(id);
-      policy?.setAttribute('open', '');
-      policy?.scrollIntoView({ block: 'start' });
-    };
-    revealPolicy();
-    window.addEventListener('hashchange', revealPolicy);
-    return () => window.removeEventListener('hashchange', revealPolicy);
-  }, []);
   return (
     <div className="landing-page">
       <div className="landing-frame">
@@ -164,27 +151,90 @@ export function Landing() {
             </div>
           </section>
           <LandingFAQ />
-          <section className="landing-section" aria-label="Data policy">
-            <div className="mx-auto max-w-[640px] text-[14px] leading-[1.7] text-neutral-600 [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-blue-600 [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-[15px] [&_h3]:font-medium [&_h3]:text-neutral-900 [&_p]:text-[14px]! [&_p]:leading-[1.7]!">
-              <nav
-                aria-label="Data policy"
-                className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-blue-600"
-              >
-                <a href="#data-policy">Data policy</a>
-              </nav>
-              <details
-                id="data-policy"
-                className="group scroll-mt-6 border-t border-neutral-200 py-5"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[18px] font-medium text-neutral-900 [&::-webkit-details-marker]:hidden">
-                  Data policy
-                  <ChevronDown size={16} className="group-open:rotate-180" aria-hidden="true" />
-                </summary>
+        </main>
+        <LandingFooter />
+      </div>
+    </div>
+  );
+}
+
+export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
+  const title = kind === 'terms' ? 'Terms of use' : 'Data policy';
+  return (
+    <div className="landing-page">
+      <div className="landing-frame">
+        <header className="landing-nav">
+          <Link className="landing-brand" to="/inside" aria-label="gofunc.xyz home">
+            <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
+            <span>gofunc.xyz</span>
+          </Link>
+          <Link to="/lab">Open laboratory</Link>
+        </header>
+        <main className="mx-auto w-full max-w-[760px] px-5 py-10 sm:px-8 sm:py-16">
+          <nav aria-label="Policies" className="mb-8 flex gap-5 text-[13px] text-neutral-500">
+            <Link
+              to="/terms"
+              aria-current={kind === 'terms' ? 'page' : undefined}
+              className="aria-[current=page]:text-blue-600"
+            >
+              Terms of use
+            </Link>
+            <Link
+              to="/data-policy"
+              aria-current={kind === 'data-policy' ? 'page' : undefined}
+              className="aria-[current=page]:text-blue-600"
+            >
+              Data policy
+            </Link>
+          </nav>
+          <h1 className="mb-6 text-[clamp(28px,4vw,38px)] font-medium tracking-tight text-neutral-900">
+            {title}
+          </h1>
+          <article className="text-[15px] leading-[1.8] text-neutral-600 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-[18px] [&_h2]:font-medium [&_h2]:text-neutral-900 [&_p]:mb-4">
+            {kind === 'terms' ? (
+              <>
+                <p className="mt-3">
+                  Updated 20 October 2026. gofunc is maintained by Atharva Mhaske as a tool for
+                  learning about and investigating Go programs.
+                </p>
+                <h2>Use code you are authorized to run</h2>
+                <p>
+                  You are responsible for the code, commands, repositories, and captures you use. Do
+                  not use the service to access systems without permission or disrupt another
+                  person's service. A local runner executes with your user permissions; only pair it
+                  with websites and run programs you trust.
+                </p>
+                <h2>Understand the results</h2>
+                <p>
+                  Traces and profiles describe a particular run. Instrumentation adds overhead, and
+                  results depend on your environment. Verify findings before relying on them for
+                  production decisions. Availability and features may change; uninterrupted
+                  operation and error-free results are not guaranteed.
+                </p>
+                <h2>Your work and third-party services</h2>
+                <p>
+                  You retain your rights in your code and captures. Using gofunc does not transfer
+                  those rights. Third-party tools, runner hosts, and linked services have their own
+                  terms. These website terms do not grant a separate software license.
+                </p>
+                <p>
+                  For questions, contact the maintainer through{' '}
+                  <a
+                    className="text-blue-600 underline underline-offset-4"
+                    href="https://github.com/atharvamhaske"
+                  >
+                    Atharva's GitHub profile
+                  </a>
+                  . Do not post confidential information in public issues.
+                </p>
+              </>
+            ) : (
+              <>
                 <p className="mt-3">
                   Updated 20 October 2026. This describes the current gofunc website and browser
                   workspace.
                 </p>
-                <h3>Code, captures, and runner tokens</h3>
+                <h2>Code, captures, and runner tokens</h2>
                 <p>
                   Imported captures are processed in your browser. When you run an experiment, the
                   browser sends the execution request to the selected runner. Local execution sends
@@ -198,7 +248,7 @@ export function Landing() {
                   files remain on your device until you remove them. Captures can contain source
                   paths and other sensitive information, so review them before sharing.
                 </p>
-                <h3>Waitlist and analytics</h3>
+                <h2>Waitlist and analytics</h2>
                 <p>
                   If an email signup form is enabled, it sends your email to the deployment's
                   configured signup service for launch updates. That service controls storage and
@@ -218,7 +268,7 @@ export function Landing() {
                   . Website and runner hosting providers may also process connection metadata and
                   operational logs.
                 </p>
-                <h3>Questions and deletion requests</h3>
+                <h2>Questions and deletion requests</h2>
                 <p>
                   Contact the maintainer through{' '}
                   <a
@@ -231,9 +281,9 @@ export function Landing() {
                   or sensitive captures in a public issue. For a separately operated runner, contact
                   its operator about retained data.
                 </p>
-              </details>
-            </div>
-          </section>
+              </>
+            )}
+          </article>
         </main>
         <LandingFooter />
       </div>

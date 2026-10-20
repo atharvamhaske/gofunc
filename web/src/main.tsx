@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Waitlist } from '../../waitlist/waitlist';
-import { Landing } from './landing';
+import { Landing, PolicyPage } from './landing';
 import './style.css';
 
 const landingSections: Record<string, string> = {
@@ -71,6 +71,8 @@ function AppRoutes() {
             path="/wt"
             element={<Waitlist endpoint={import.meta.env.VITE_WAITLIST_ENDPOINT} />}
           />
+          <Route path="/terms" element={<PolicyPage kind="terms" />} />
+          <Route path="/data-policy" element={<PolicyPage kind="data-policy" />} />
           <Route path="/lab/:view?" element={<Workspace />} />
           <Route
             path="*"
