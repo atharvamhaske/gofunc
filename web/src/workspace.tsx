@@ -31,6 +31,7 @@ import {
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
+  Pause,
   Play,
   Plus,
   Search,
@@ -52,7 +53,34 @@ import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-mot
 import { PatternList } from './ui/pattern-list';
 import './style.css';
 
+const waterfallColors: Record<string, string> = {
+  Running: '#2563eb',
+  Runnable: '#b45309',
+  Waiting: '#94a3b8',
+  Syscall: '#7c3aed',
+};
+const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
+
 const labFeedbackStyles = `
+.app-shell .waterfall { overflow: auto; max-height: 360px; border: 1px solid #e5e7eb; border-radius: 8px; }
+.app-shell .waterfall-line { display: grid; grid-template-columns: 140px minmax(0,1fr); min-height: 48px; align-items: center; }
+.app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fafafa; min-height: 36px; border-bottom: 1px solid #e5e7eb; }
+.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; background: #fff; border-right: 1px solid #e5e7eb; overflow: hidden; }
+.app-shell .waterfall-label strong { font-size: 12px; font-weight: 500; }
+.app-shell .waterfall-label small { font-size: 12px; color: #525252; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .waterfall-axis .waterfall-label { background: #fafafa; }
+.app-shell .waterfall-line[data-selected="true"] .waterfall-label { background: #eff6ff; }
+.app-shell .waterfall-track { position: relative; height: 48px; margin-right: 12px; background: repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 25%); }
+.app-shell .waterfall-track .segment { top: 14px; height: 20px; min-width: 1px; opacity: 1; }
+.app-shell .waterfall-track .segment.chosen { outline: 2px solid #172554; outline-offset: 2px; box-shadow: none; z-index: 2; }
+.app-shell .waterfall-track .segment:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
+.app-shell .waterfall-ticks { position: relative; height: 36px; margin-right: 12px; }
+.app-shell .waterfall-ticks small { position: absolute; top: 10px; font-size: 11px; color: #525252; font-variant-numeric: tabular-nums; }
+.app-shell .waterfall-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.app-shell .waterfall-controls button { min-height: 32px; }
+.app-shell .waterfall-playhead { position: absolute; top: 0; bottom: 0; border-left: 1px solid #172554; pointer-events: none; z-index: 2; }
+.app-shell .timeline-footer { flex-wrap: wrap; }
+
 .app-shell * { scrollbar-width: thin; scrollbar-color: #c4c8ce transparent; }
 .app-shell *::-webkit-scrollbar { width: 8px; height: 8px; }
 .app-shell *::-webkit-scrollbar-track, .app-shell *::-webkit-scrollbar-corner { background: transparent; }
@@ -279,6 +307,8 @@ export default function App() {
     [progress, setProgress] = useState(100),
     [playing, setPlaying] = useState(false),
     [runs, setRuns] = useState<Report[]>([]);
+  const [timelineZoom, setTimelineZoom] = useState(1);
+  const waterfallViewport = useRef<HTMLDivElement>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   // biome-ignore lint/correctness/useExhaustiveDependencies: Reset feedback whenever the copied source changes.
   useEffect(() => {
@@ -561,6 +591,13 @@ export default function App() {
 
   const categories = [...new Set(catalog.map((l) => l.category))];
   const trace = report?.trace;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: A new capture resets timeline navigation.
+  useEffect(() => {
+    setTimelineZoom(1);
+    setPlaying(false);
+    setProgress(100);
+    if (waterfallViewport.current) waterfallViewport.current.scrollLeft = 0;
+  }, [trace]);
   const eventsById = useMemo(() => new Map(trace?.events.map((item) => [item.id, item])), [trace]);
   const visible = useMemo(
     () =>
@@ -1183,49 +1220,145 @@ export default function App() {
                             runtime
                           </label>
                         </div>
-                        <div className="timeline-ruler">
-                          <span>GOROUTINE</span>
-                          {[0, 0.25, 0.5, 0.75, 1].map((n) => (
-                            <small key={n}>{ns(trace.duration * n)}</small>
-                          ))}
+                        <div className="waterfall-controls">
+                          <span className="mr-auto text-[12px] text-neutral-600">
+                            {visible.length} of {trace.goroutines.length} goroutines
+                          </span>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label="Zoom out timeline"
+                            disabled={timelineZoom === 1}
+                            onClick={() => setTimelineZoom((z) => Math.max(1, z / 2))}
+                          >
+                            −
+                          </button>
+                          <output
+                            className="min-w-10 text-center text-[12px] tabular-nums"
+                            aria-label="Timeline zoom level"
+                          >
+                            {timelineZoom}×
+                          </output>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label="Zoom in timeline"
+                            disabled={timelineZoom === 8}
+                            onClick={() => setTimelineZoom((z) => Math.min(8, z * 2))}
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-button px-2! text-[12px]"
+                            onClick={() => {
+                              setTimelineZoom(1);
+                              if (waterfallViewport.current)
+                                waterfallViewport.current.scrollLeft = 0;
+                            }}
+                          >
+                            Reset zoom
+                          </button>
                         </div>
-                        <div className="timeline-scroll">
-                          {visible.map((g) => (
-                            <div className="timeline-row" key={g.id}>
-                              <div className="row-name" title={g.name}>
-                                <strong>G{g.id}</strong>
-                                <small>{g.name.replace('main.', '')}</small>
-                              </div>
-                              <div className="timeline-track">
-                                {g.segments
-                                  .filter(
-                                    (s) =>
-                                      s.start <= (trace.duration * progress) / 100 &&
-                                      s.state !== 'NotExist',
-                                  )
-                                  .map((s, i) => (
-                                    <button
-                                      type="button"
-                                      key={i}
-                                      className={`segment ${event?.id === s.event ? 'chosen' : ''}`}
-                                      style={{
-                                        left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
-                                        width: `${Math.max(0.25, ((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100)}%`,
-                                        background: stateColor(s.state),
-                                      }}
-                                      title={`G${g.id}: ${s.state} · ${ns(s.end - s.start)}${s.open ? ' · capture boundary' : ''}`}
-                                      onClick={() => selectEvent(trace.events[s.event])}
-                                    />
-                                  ))}
+                        <section
+                          className="waterfall"
+                          ref={waterfallViewport}
+                          aria-label="Goroutine waterfall"
+                          // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable waterfall needs keyboard access.
+                          tabIndex={0}
+                        >
+                          <div
+                            style={{
+                              width: `calc(140px + (100% - 140px) * ${timelineZoom})`,
+                              minWidth: 360,
+                            }}
+                          >
+                            <div className="waterfall-line waterfall-axis">
+                              <span className="waterfall-label text-[12px]">Goroutine</span>
+                              <div className="waterfall-ticks">
+                                {[0, 0.25, 0.5, 0.75, 1].map((n) => (
+                                  <small
+                                    key={n}
+                                    style={{
+                                      left: `${n * 100}%`,
+                                      transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
+                                    }}
+                                  >
+                                    {ns(trace.duration * n)}
+                                  </small>
+                                ))}
                               </div>
                             </div>
-                          ))}
-                        </div>
+                            {visible.map((g) => (
+                              <div
+                                className="waterfall-line"
+                                key={g.id}
+                                data-selected={event?.g === g.id}
+                              >
+                                <div className="waterfall-label" title={g.name}>
+                                  <strong>G{g.id}</strong>
+                                  <small>{g.name || 'Unnamed goroutine'}</small>
+                                </div>
+                                <div className="waterfall-track">
+                                  {g.segments
+                                    .filter(
+                                      (s) =>
+                                        s.start < (trace.duration * progress) / 100 &&
+                                        s.end > s.start &&
+                                        s.state !== 'NotExist',
+                                    )
+                                    .map((s, i) => {
+                                      const recorded = eventsById.get(s.event);
+                                      const label = `G${g.id}: ${s.state}, ${ns(s.start)} to ${ns(s.end)}, duration ${ns(s.end - s.start)}${s.open ? ', capture boundary' : ''}`;
+                                      return (
+                                        <button
+                                          type="button"
+                                          key={i}
+                                          className={`segment ${event?.id === s.event ? 'chosen' : ''}`}
+                                          style={{
+                                            left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
+                                            width: `${((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100}%`,
+                                            background: waterfallColor(s.state),
+                                          }}
+                                          title={label}
+                                          aria-label={label}
+                                          aria-pressed={event?.id === s.event}
+                                          disabled={!recorded}
+                                          onClick={() => {
+                                            setPlaying(false);
+                                            if (recorded) selectEvent(recorded);
+                                          }}
+                                        />
+                                      );
+                                    })}
+                                  {progress < 100 && (
+                                    <span
+                                      className="waterfall-playhead"
+                                      style={{ left: `${progress}%` }}
+                                    />
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          {!visible.length && (
+                            <p className="p-4 text-[13px] text-neutral-600">
+                              No goroutines match these filters.
+                            </p>
+                          )}
+                        </section>
+                        {event && (
+                          <p className="mt-3 text-[13px] leading-relaxed text-neutral-600">
+                            Selected G{event.g} at {ns(event.time)}: {event.to ?? event.kind}
+                            {event.reason ? ` · ${event.reason}` : ''}. Recorded details and stacks
+                            appear in the event inspector below.
+                          </p>
+                        )}
                         <div className="timeline-footer">
                           <div className="legend">
                             {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
                               <span key={s}>
-                                <i style={{ background: stateColor(s) }} />
+                                <i style={{ background: waterfallColor(s) }} />
                                 {s}
                               </span>
                             ))}
@@ -1233,13 +1366,17 @@ export default function App() {
                           <button
                             type="button"
                             className="icon-button"
-                            title="Play captured timeline"
+                            title={playing ? 'Pause captured timeline' : 'Play captured timeline'}
+                            aria-label={
+                              playing ? 'Pause captured timeline' : 'Play captured timeline'
+                            }
+                            aria-pressed={playing}
                             onClick={() => {
                               if (progress >= 100) setProgress(0);
                               setPlaying(!playing);
                             }}
                           >
-                            <Play size={14} />
+                            {playing ? <Pause size={14} /> : <Play size={14} />}
                           </button>
                           <input
                             aria-label="Playback position"
@@ -1247,8 +1384,15 @@ export default function App() {
                             min="0"
                             max="100"
                             value={progress}
-                            onChange={(e) => setProgress(+e.target.value)}
+                            onChange={(e) => {
+                              setPlaying(false);
+                              setProgress(+e.target.value);
+                            }}
+                            aria-valuetext={ns((trace.duration * progress) / 100)}
                           />
+                          <output className="text-[12px] tabular-nums text-neutral-600">
+                            {ns((trace.duration * progress) / 100)} / {ns(trace.duration)}
+                          </output>
                         </div>
                         <div className="stats-strip">
                           <Metric label="GOROUTINES" value={String(trace.goroutines.length)} />
