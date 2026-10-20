@@ -2380,7 +2380,7 @@ function WorkspaceHome({
             {error}
           </p>
         )}
-        <div className="mt-12 grid grid-cols-1 gap-9 @min-[800px]:mt-16 @min-[800px]:grid-cols-3 @min-[800px]:gap-10 [&>section]:min-w-0">
+        <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-9 @min-[800px]:mt-16 [&>section]:min-w-0 [&_h3]:mb-3! [&_h3]:text-[16px]! [&_h3]:leading-[1.4]! [&_h3]:font-medium! [&_h3]:tracking-[-0.01em] [&_p]:max-w-[45ch] [&_p]:text-[15px]! [&_p]:leading-[1.65]! [&_p]:text-neutral-600! [&_button]:min-h-[44px] [&_button]:rounded-lg [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0">
           <section>
             <h3 className="mb-5 text-[15px] font-semibold text-neutral-900">Recent experiments</h3>
             {runs.length ? (
@@ -2396,9 +2396,9 @@ function WorkspaceHome({
                       className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-[15px] leading-[1.5] hover:bg-neutral-50"
                     >
                       <Activity size={16} className="text-blue-600" />
-                      <span className="flex-1">
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         {capture.mode}
-                        <small className="block text-neutral-500">
+                        <small className="block text-[13px] leading-[1.6] text-neutral-600">
                           {capture.error ? 'Failed' : 'Completed'} · {capture.durationMs.toFixed(1)}{' '}
                           ms
                         </small>
@@ -2416,7 +2416,8 @@ function WorkspaceHome({
           <section>
             <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">Explore a pattern</h3>
             <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500">
-              Start small. Change a parameter and see what happens.
+              Open a Go example, change its code or parameters, and run it to inspect goroutine
+              activity.
             </p>
             <div className="space-y-1">
               {suggestions.map((item) => (
@@ -2427,7 +2428,7 @@ function WorkspaceHome({
                   className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
                 >
                   <GitBranch size={16} className="text-blue-600" />
-                  {item.title}
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.title}</span>
                   <ChevronRight size={14} className="ml-auto text-neutral-500" />
                 </button>
               ))}
@@ -2439,9 +2440,7 @@ function WorkspaceHome({
             </div>
           </section>
           <section>
-            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">
-              Bring your own evidence
-            </h3>
+            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">Use your own code</h3>
             <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500">
               Work with a private repository or inspect a trace you already have.
             </p>
