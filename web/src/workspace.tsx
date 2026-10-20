@@ -1072,7 +1072,11 @@ export default function App() {
                         title="No execution captured"
                         text="Run your code to capture its real execution. The timeline will show when each goroutine runs, waits, and wakes."
                         action={
-                          <button type="button" className="button" onClick={() => void run()}>
+                          <button
+                            type="button"
+                            className="button primary"
+                            onClick={() => void run()}
+                          >
                             <Play size={14} />
                             Capture your first trace
                           </button>
@@ -1285,10 +1289,10 @@ export default function App() {
                           />
                         </>
                       )}
-                      <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         <button
                           type="button"
-                          className="button"
+                          className="button primary"
                           onClick={() => void run({ mode: 'profile' })}
                         >
                           <Layers size={15} aria-hidden="true" />
@@ -1296,7 +1300,7 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          className="button"
+                          className="button primary"
                           onClick={() => void run({ mode: 'gc' })}
                         >
                           <Activity size={15} aria-hidden="true" />
@@ -1304,7 +1308,7 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          className="button"
+                          className="button primary"
                           onClick={() => {
                             setMode('escape');
                             setView('Compiler');
@@ -1325,7 +1329,7 @@ export default function App() {
                           Availability follows the execution server’s installed Go toolchain.
                         </p>
                       </div>
-                      <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         {modes.map((m) => (
                           <button
                             type="button"
@@ -1399,12 +1403,12 @@ export default function App() {
                           Output below is emitted by Go, not inferred from source.
                         </p>
                       </div>
-                      <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         {['escape', 'asm', 'ssa'].map((m) => (
                           <button
                             type="button"
                             key={m}
-                            className="button"
+                            className="button primary"
                             onClick={() => void run({ mode: m, function: fn })}
                           >
                             <Braces size={14} aria-hidden="true" />
@@ -1428,7 +1432,7 @@ export default function App() {
                       {report?.artifacts?.['ssa.html'] && (
                         <button
                           type="button"
-                          className="button"
+                          className="button primary"
                           onClick={() =>
                             saveFile('ssa.html', atob(report.artifacts!['ssa.html']), 'text/html')
                           }
@@ -1472,7 +1476,7 @@ export default function App() {
                           />
                           <button
                             type="button"
-                            className="button"
+                            className="button primary"
                             onClick={() => setShowAnswer(!showAnswer)}
                           >
                             {showAnswer ? 'Hide explanation' : 'Reveal explanation'}
@@ -1484,14 +1488,14 @@ export default function App() {
                           <h3>Break this pattern</h3>
                           <button
                             type="button"
-                            className="button"
+                            className="button primary"
                             onClick={() => choose(lab, 'broken')}
                           >
                             Load the broken variant
                             <ArrowUpRight size={14} />
                           </button>
                           <h3>Prerequisites</h3>
-                          <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                             {lab.prerequisites.map((id) => (
                               <button
                                 type="button"
@@ -1593,13 +1597,13 @@ export default function App() {
                           Run at least two experiments or import a second report.
                         </p>
                       )}
-                      <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         {[1, 2, 4, 8].map((n) => (
                           <button
                             type="button"
                             key={n}
                             disabled={busy}
-                            className="button"
+                            className="button primary"
                             onClick={() => void run({ gomaxprocs: n })}
                           >
                             <Play size={14} aria-hidden="true" />
@@ -1687,7 +1691,7 @@ export default function App() {
                       </div>
                       <button
                         type="button"
-                        className="button"
+                        className="button primary"
                         onClick={() => {
                           importTarget.current = 'distributed';
                           file.current?.click();
@@ -1825,7 +1829,7 @@ export default function App() {
                   <p key={i}>{w}</p>
                 ))}
                 {report.artifacts && (
-                  <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                  <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                     {Object.entries(report.artifacts).map(([name, data]) => (
                       <button
                         type="button"
@@ -2359,7 +2363,7 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
         ))}
       </div>
       {pages > 1 && (
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+        <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
           <button
             type="button"
             className="button small"
@@ -2406,7 +2410,7 @@ function ProfileView({
         title="No profiles collected"
         text="Collect CPU, heap, allocation, goroutine, mutex, and block profiles. Or import an existing pprof artifact privately."
         action={
-          <button type="button" className="button" onClick={onRun}>
+          <button type="button" className="button primary" onClick={onRun}>
             <Layers size={15} aria-hidden="true" />
             Collect profiles
           </button>
@@ -2426,7 +2430,7 @@ function ProfileView({
           cumulative rows overlap and must not be summed.
         </p>
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
         <WorkspaceSelect
           label="Profile"
           value={chosen || keys[0]}
