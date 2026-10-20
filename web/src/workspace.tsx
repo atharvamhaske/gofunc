@@ -148,6 +148,24 @@ const labFeedbackStyles = `
 @media (forced-colors: active) { .app-shell .lab-scroll-thumb { background: CanvasText; } }
 
 .app-shell .run-controls > .button { min-width: 190px; margin-left: auto; }
+@media (max-width: 999px) {
+  .app-shell .control-bar { flex-direction: column; align-items: stretch; }
+  .app-shell .variant-group { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; min-width: 0; }
+  .app-shell .variant-group button { min-width: 0; min-height: 44px; justify-content: center; padding: 6px; }
+  .app-shell .run-controls { width: 100%; min-width: 0; justify-content: flex-start; }
+  .app-shell .run-controls label { display: flex; flex-wrap: wrap; min-width: 0; }
+}
+@media (max-width: 600px) {
+  .app-shell .run-controls > .button { flex-basis: 100%; width: 100%; min-width: 0; min-height: 44px; justify-content: center; }
+  .app-shell .run-controls .shortcut { display: none; }
+  .app-shell .source-pane > .cm-theme { height: clamp(240px,55dvh,440px) !important; }
+  .app-shell .source-pane .panel-heading { column-gap: 8px; }
+  .app-shell .source-actions { min-width: 0; margin-left: auto; }
+}
+@media (max-width: 380px) {
+  .app-shell .variant-group button > svg { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   html[data-motion-input="pointer"] .app-shell :is(.button, .icon-button) {
     transition: transform 110ms cubic-bezier(.23,1,.32,1), background-color 100ms ease, border-color 120ms ease;
