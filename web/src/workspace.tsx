@@ -489,7 +489,7 @@ export default function App() {
 
   if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
-    <div className="app-shell [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
+    <div className="app-shell [&_.view-content_.section-intro]:mb-6! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[22px]! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
       <aside
         aria-label="Workspace navigation"
         className={`sidebar border-r-0! bg-white! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
@@ -890,26 +890,25 @@ export default function App() {
                 <div className="panel-heading min-h-[40px]! flex-wrap! gap-2 border-b-0! px-3! py-1! font-normal! tracking-normal! [&>span:first-child]:font-medium!">
                   <span>
                     <svg
-                      width="22"
-                      height="16"
-                      viewBox="0 0 36 24"
-                      fill="none"
                       aria-hidden="true"
-                      className="shrink-0 text-[#00add8]"
+                      className="shrink-0"
+                      height="16"
+                      viewBox="0 0 207 78"
+                      width="28"
+                      xmlns="http://www.w3.org/2000/svg"
                     >
-                      <path
-                        d="M2 8h6M0 12h6M2 16h4"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M19 7a6 6 0 1 0 0 10v-5h-5M28 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                      <g fill="#00acd7" fillRule="evenodd">
+                        <path d="m16.2 24.1c-.4 0-.5-.2-.3-.5l2.1-2.7c.2-.3.7-.5 1.1-.5h35.7c.4 0 .5.3.3.6l-1.7 2.6c-.2.3-.7.6-1 .6z" />
+                        <path d="m1.1 33.3c-.4 0-.5-.2-.3-.5l2.1-2.7c.2-.3.7-.5 1.1-.5h45.6c.4 0 .6.3.5.6l-.8 2.4c-.1.4-.5.6-.9.6z" />
+                        <path d="m25.3 42.5c-.4 0-.5-.3-.3-.6l1.4-2.5c.2-.3.6-.6 1-.6h20c.4 0 .6.3.6.7l-.2 2.4c0 .4-.4.7-.7.7z" />
+                        <g transform="translate(55)">
+                          <path d="m74.1 22.3c-6.3 1.6-10.6 2.8-16.8 4.4-1.5.4-1.6.5-2.9-1-1.5-1.7-2.6-2.8-4.7-3.8-6.3-3.1-12.4-2.2-18.1 1.5-6.8 4.4-10.3 10.9-10.2 19 .1 8 5.6 14.6 13.5 15.7 6.8.9 12.5-1.5 17-6.6.9-1.1 1.7-2.3 2.7-3.7-3.6 0-8.1 0-19.3 0-2.1 0-2.6-1.3-1.9-3 1.3-3.1 3.7-8.3 5.1-10.9.3-.6 1-1.6 2.5-1.6h36.4c-.2 2.7-.2 5.4-.6 8.1-1.1 7.2-3.8 13.8-8.2 19.6-7.2 9.5-16.6 15.4-28.5 17-9.8 1.3-18.9-.6-26.9-6.6-7.4-5.6-11.6-13-12.7-22.2-1.3-10.9 1.9-20.7 8.5-29.3 7.1-9.3 16.5-15.2 28-17.3 9.4-1.7 18.4-.6 26.5 4.9 5.3 3.5 9.1 8.3 11.6 14.1.6.9.2 1.4-1 1.7z" />
+                          <path
+                            d="m107.2 77.6c-9.1-.2-17.4-2.8-24.4-8.8-5.9-5.1-9.6-11.6-10.8-19.3-1.8-11.3 1.3-21.3 8.1-30.2 7.3-9.6 16.1-14.6 28-16.7 10.2-1.8 19.8-.8 28.5 5.1 7.9 5.4 12.8 12.7 14.1 22.3 1.7 13.5-2.2 24.5-11.5 33.9-6.6 6.7-14.7 10.9-24 12.8-2.7.5-5.4.6-8 .9zm23.8-40.4c-.1-1.3-.1-2.3-.3-3.3-1.8-9.9-10.9-15.5-20.4-13.3-9.3 2.1-15.3 8-17.5 17.4-1.8 7.8 2 15.7 9.2 18.9 5.5 2.4 11 2.1 16.3-.6 7.9-4.1 12.2-10.5 12.7-19.1z"
+                            fillRule="nonzero"
+                          />
+                        </g>
+                      </g>
                     </svg>
                     main.go
                   </span>
@@ -2432,7 +2431,6 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 function Empty({
-  icon,
   title,
   text,
   action,
@@ -2443,20 +2441,14 @@ function Empty({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto flex min-h-[320px] w-full max-w-[480px] flex-col items-center justify-center px-5 py-10 text-center [&>.button]:min-h-[40px] [&>.button]:border-[#0045cf]! [&>.button]:bg-[#0055ff]! [&>.button]:px-4! [&>.button]:text-white! [&>.button]:shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20]! [&>.button]:hover:bg-[#004be0]!">
-      <div
-        className="mb-5 flex h-10 w-10 items-center justify-center text-[#0055ff] [&>svg]:h-7 [&>svg]:w-7"
-        aria-hidden="true"
-      >
-        {icon}
+    <div className="w-full text-left">
+      <div className="section-intro">
+        <h2>{title}</h2>
+        <p>{text}</p>
       </div>
-      <h2 className="m-0! mb-3! text-[24px]! leading-[1.25]! font-medium! tracking-[-0.025em]! text-neutral-950!">
-        {title}
-      </h2>
-      <p className="m-0! mb-6! text-[15px]! leading-[1.7]! font-normal! text-neutral-600!">
-        {text}
-      </p>
-      {action}
+      {action && (
+        <div className="mt-6 flex flex-wrap items-center justify-start gap-3">{action}</div>
+      )}
     </div>
   );
 }
