@@ -26,9 +26,7 @@ import {
   House,
   Layers,
   Loader2,
-  Maximize2,
   Menu,
-  Minimize2,
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
@@ -113,7 +111,6 @@ const editorTheme = EditorView.theme({
 export default function App() {
   const [editorShare, setEditorShare] = useState(58);
   const splitBounds = useRef<{ left: number; width: number } | null>(null);
-  const [editorSize, setEditorSize] = useState<'compact' | 'default' | 'expanded'>('default');
   const [commandCopy, setCommandCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
@@ -882,11 +879,9 @@ export default function App() {
                   '--editor-columns': `minmax(0, ${editorShare}fr) 6px minmax(0, ${100 - editorShare}fr)`,
                 } as React.CSSProperties
               }
-              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${editorSize === 'expanded' ? 'grid-cols-1!' : view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[var(--editor-columns)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[var(--editor-columns)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
             >
-              <div
-                className={`source-pane border-r-0! ${editorSize === 'compact' ? '[&>.cm-theme]:h-[180px]!' : editorSize === 'expanded' ? '[&>.cm-theme]:h-[65dvh]!' : '[&>.cm-theme]:h-[clamp(300px,calc(100dvh-290px),760px)]!'}`}
-              >
+              <div className="source-pane border-r-0! [&>.cm-theme]:h-[clamp(300px,calc(100dvh-290px),760px)]!">
                 <div className="panel-heading min-h-[40px]! flex-wrap! gap-2 border-b-0! px-3! py-1! font-normal! tracking-normal! [&>span:first-child]:font-medium!">
                   <span>
                     <svg
@@ -913,34 +908,6 @@ export default function App() {
                     main.go
                   </span>
                   <div className="source-actions flex-wrap!">
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={
-                        editorSize === 'compact' ? 'Restore editor height' : 'Shrink editor'
-                      }
-                      title={editorSize === 'compact' ? 'Restore editor height' : 'Shrink editor'}
-                      aria-pressed={editorSize === 'compact'}
-                      onClick={() =>
-                        setEditorSize((size) => (size === 'compact' ? 'default' : 'compact'))
-                      }
-                    >
-                      <Minimize2 size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={
-                        editorSize === 'expanded' ? 'Restore split view' : 'Expand editor'
-                      }
-                      title={editorSize === 'expanded' ? 'Restore split view' : 'Expand editor'}
-                      aria-pressed={editorSize === 'expanded'}
-                      onClick={() =>
-                        setEditorSize((size) => (size === 'expanded' ? 'default' : 'expanded'))
-                      }
-                    >
-                      <Maximize2 size={16} />
-                    </button>
                     <button
                       type="button"
                       className="button small copy-button"
@@ -999,7 +966,7 @@ export default function App() {
                   />
                 </details>
               </div>
-              {editorSize !== 'expanded' && view !== 'Challenges' && (
+              {view !== 'Challenges' && (
                 <hr
                   tabIndex={0}
                   aria-label="Resize code editor"
