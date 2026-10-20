@@ -4,32 +4,37 @@ import { EditorView } from '@codemirror/view';
 import CodeMirror from '@uiw/react-codemirror';
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
   Boxes,
   Braces,
+  Check,
+  ChevronDown,
+  ChevronRight,
   CircleHelp,
+  Cloud,
   Download,
   FileCode2,
   FlaskConical,
   GitBranch,
+  Layers,
+  Loader2,
+  Menu,
+  Monitor,
+  PanelLeftClose,
+  PanelLeftOpen,
   Play,
+  Plus,
+  Search,
+  Settings2,
   Square,
   Terminal,
+  Unplug,
   Upload,
+  X,
 } from 'lucide-react';
-import {
-  IconBookOpenOutline18 as BookOpen,
-  IconCheckOutline18 as Check,
-  IconChevronDownOutline18 as ChevronDown,
-  IconChevronRightOutline18 as ChevronRight,
-  IconLayers3Outline18 as Layers,
-  IconLoaderOutline18 as Loader2,
-  IconPlusOutline18 as Plus,
-  IconMagnifierOutline18 as Search,
-  IconSlidersOutline18 as Settings2,
-  IconXmarkOutline18 as X,
-} from 'nucleo-ui-essential-outline-18';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
@@ -99,6 +104,8 @@ const editorTheme = EditorView.theme({
 });
 
 export default function App() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [catalog, setCatalog] = useState<Lab[]>([]),
     [lab, setLab] = useState<Lab>(),
@@ -444,12 +451,44 @@ export default function App() {
 
   if (!Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <Link className="brand" to="/">
-          <span className="wordmark">gofunc</span>
-          <span className="brand-caption">Runtime laboratory</span>
-        </Link>
+    <div className="app-shell [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2">
+      <aside
+        aria-label="Workspace navigation"
+        className={`sidebar min-[601px]:transition-[width] min-[601px]:duration-200 motion-reduce:transition-none ${
+          sidebarCollapsed
+            ? 'min-[601px]:w-[72px]! min-[601px]:px-3! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
+            : ''
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2 min-[601px]:mb-5 max-[600px]:items-center">
+          <div className="sidebar-label">
+            <Link className="brand mb-0!" to="/">
+              <span className="wordmark">gofunc</span>
+              <span className="brand-caption">Runtime laboratory</span>
+            </Link>
+          </div>
+          <button
+            type="button"
+            className="icon-button hidden! min-[601px]:inline-flex! hover:bg-neutral-200/60"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="workspace-navigation"
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+          <button
+            type="button"
+            className="icon-button min-[601px]:hidden!"
+            aria-label={mobileNavigationOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={mobileNavigationOpen}
+            aria-controls="workspace-navigation"
+            onClick={() => setMobileNavigationOpen((open) => !open)}
+          >
+            {mobileNavigationOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
         <select
           className="mobile-catalog"
           aria-label="Choose a lab"
@@ -472,98 +511,129 @@ export default function App() {
             </option>
           ))}
         </select>
-        <div className="workspace-label">YOUR WORKSPACE</div>
-        <button
-          type="button"
-          className={`nav-item ${!lab && view !== 'Challenges' ? 'active' : ''}`}
-          onClick={() => {
-            clearCapture();
-            setLab(undefined);
-            setSource(starter);
-            setView('Timeline');
-          }}
+        <div
+          id="workspace-navigation"
+          className={`min-h-0 flex-1 flex-col min-[601px]:flex ${mobileNavigationOpen ? 'flex max-[600px]:mt-5 [&_.nav-item]:flex! [&_.catalog-scroll]:block! [&_.section-label]:flex! [&_.sidebar-bottom]:flex! [&_.workspace-label]:block! [&_.sidebar-divider]:block! max-[600px]:[&_.catalog-scroll]:max-h-[50dvh]' : 'hidden'}`}
         >
-          <FlaskConical size={16} />
-          Scratch experiment
-          <ChevronRight size={14} />
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => {
-            importTarget.current = 'main';
-            file.current?.click();
-          }}
-        >
-          <Upload size={16} />
-          Import artifact<span className="key-hint">↥</span>
-        </button>
-        <Link
-          className={`nav-item challenge-nav ${view === 'Challenges' ? 'active' : ''}`}
-          to={viewURL('Challenges')}
-        >
-          <BookOpen size={16} />
-          Challenges
-        </Link>
-        <div className="sidebar-divider" />
-        <div className="section-label">
-          CONCURRENCY PATTERNS <span>{catalog.length}</span>
-        </div>
-        <div className="catalog-scroll">
-          {categories.map((category, index) => {
-            const items = catalog.filter((l) => l.category === category);
-            const expanded = expandedCategories.includes(category);
-            if (!items.length) return null;
-            return (
-              <div className="pattern-category" key={category}>
-                <button
-                  type="button"
-                  className={`category-toggle${expanded ? ' expanded' : ''}`}
-                  aria-expanded={expanded}
-                  aria-controls={`pattern-category-${index}`}
-                  onClick={() =>
-                    setExpandedCategories((current) =>
-                      current.includes(category)
-                        ? current.filter((value) => value !== category)
-                        : [...current, category],
-                    )
-                  }
-                >
-                  <span>{category}</span>
-                  <span className="category-count">{items.length}</span>
-                </button>
-                {expanded && (
-                  <div id={`pattern-category-${index}`}>
-                    <PatternList items={items} selected={lab?.id} onSelect={choose} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="sidebar-bottom">
-          <span className={`status-dot ${local ? 'online' : ''}`} />
-          <div>
-            {local ? 'Local runtime connected' : 'Browser workspace'}
-            <small>
-              {paired
-                ? 'Paired with your machine'
-                : local
-                  ? 'Your code runs on your machine'
-                  : 'Artifacts stay on this device'}
-            </small>
-          </div>
+          <div className="workspace-label sidebar-detail">YOUR WORKSPACE</div>
           <button
             type="button"
-            title="Runner settings"
-            className="icon-button"
-            onClick={() => setSettings(true)}
+            aria-label="Scratch experiment"
+            title="Scratch experiment"
+            className={`nav-item ${!lab && view !== 'Challenges' ? 'active' : ''}`}
+            onClick={() => {
+              clearCapture();
+              setLab(undefined);
+              setSource(starter);
+              setView('Timeline');
+            }}
           >
-            <Settings2 size={16} />
+            <FlaskConical size={16} />
+            <span className="sidebar-label">Scratch experiment</span>
+            <ChevronRight className="sidebar-detail" size={14} />
           </button>
+          <button
+            type="button"
+            aria-label="Import artifact"
+            title="Import artifact"
+            className="nav-item"
+            onClick={() => {
+              importTarget.current = 'main';
+              file.current?.click();
+            }}
+          >
+            <Upload size={16} />
+            <span className="sidebar-label">Import artifact</span>
+          </button>
+          <Link
+            className={`nav-item challenge-nav ${view === 'Challenges' ? 'active' : ''}`}
+            aria-label="Challenges"
+            title="Challenges"
+            to={viewURL('Challenges')}
+          >
+            <BookOpen size={16} />
+            <span className="sidebar-label">Challenges</span>
+          </Link>
+          {sidebarCollapsed && (
+            <button
+              type="button"
+              className="nav-item hidden! min-[601px]:flex!"
+              aria-label="Expand concurrency patterns"
+              title="Concurrency patterns"
+              onClick={() => setSidebarCollapsed(false)}
+            >
+              <Layers size={16} />
+            </button>
+          )}
+          <div className="sidebar-divider sidebar-detail" />
+          <div className="section-label sidebar-detail">
+            CONCURRENCY PATTERNS <span>{catalog.length}</span>
+          </div>
+          <div className="catalog-scroll sidebar-detail">
+            {categories.map((category, index) => {
+              const items = catalog.filter((l) => l.category === category);
+              const expanded = expandedCategories.includes(category);
+              if (!items.length) return null;
+              return (
+                <div className="pattern-category" key={category}>
+                  <button
+                    type="button"
+                    className={`category-toggle gap-2! hover:bg-neutral-100${expanded ? ' expanded' : ''}`}
+                    aria-expanded={expanded}
+                    aria-controls={`pattern-category-${index}`}
+                    onClick={() =>
+                      setExpandedCategories((current) =>
+                        current.includes(category)
+                          ? current.filter((value) => value !== category)
+                          : [...current, category],
+                      )
+                    }
+                  >
+                    <Layers size={15} className="text-neutral-500" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-left">{category}</span>
+                    <span className="category-count">{items.length}</span>
+                    <ChevronRight
+                      size={14}
+                      aria-hidden="true"
+                      className={`text-neutral-400 transition-transform duration-150 motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`}
+                    />
+                  </button>
+                  {expanded && (
+                    <div id={`pattern-category-${index}`}>
+                      <PatternList items={items} selected={lab?.id} onSelect={choose} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="sidebar-bottom mt-auto min-[601px]:gap-2">
+            <span className={`status-dot sidebar-detail ${local ? 'online' : ''}`} />
+            <div className="sidebar-label">
+              {local ? 'Local runtime connected' : 'Browser workspace'}
+              <small>
+                {paired
+                  ? 'Paired with your machine'
+                  : local
+                    ? 'Your code runs on your machine'
+                    : 'Artifacts stay on this device'}
+              </small>
+            </div>
+            <button
+              type="button"
+              aria-label="Runner settings"
+              title="Runner settings"
+              className="icon-button"
+              onClick={() => setSettings(true)}
+            >
+              <Settings2 size={16} />
+            </button>
+          </div>
         </div>
       </aside>
-      <main className="main-shell">
+      <main
+        className={`main-shell min-[601px]:transition-[margin,width] min-[601px]:duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'min-[601px]:ml-[72px]! min-[601px]:w-[calc(100%-72px)]!' : ''}`}
+      >
         <header className="topbar">
           <div className="breadcrumb">
             <FlaskConical size={15} />
@@ -619,6 +689,7 @@ export default function App() {
                   key={v}
                   onClick={() => choose(lab, v)}
                 >
+                  <FlaskConical size={14} aria-hidden="true" />
                   {v === 'production' ? 'Realistic' : v[0].toUpperCase() + v.slice(1)}
                 </button>
               ))
@@ -680,7 +751,12 @@ export default function App() {
         {error && (
           <div className="notice error" role="alert">
             {error}
-            <button type="button" className="icon-button" onClick={() => setError('')}>
+            <button
+              type="button"
+              aria-label="Dismiss error"
+              className="icon-button"
+              onClick={() => setError('')}
+            >
               <X size={14} />
             </button>
           </div>
@@ -1023,6 +1099,7 @@ export default function App() {
                       className="button"
                       onClick={() => void run({ mode: 'profile' })}
                     >
+                      <Layers size={15} aria-hidden="true" />
                       Collect memory profiles
                     </button>
                     <button
@@ -1030,6 +1107,7 @@ export default function App() {
                       className="button"
                       onClick={() => void run({ mode: 'gc' })}
                     >
+                      <Activity size={15} aria-hidden="true" />
                       Run with GC diagnostics
                     </button>
                     <button
@@ -1040,6 +1118,7 @@ export default function App() {
                         setView('Compiler');
                       }}
                     >
+                      <Braces size={15} aria-hidden="true" />
                       Inspect escape analysis
                     </button>
                   </div>
@@ -1063,6 +1142,7 @@ export default function App() {
                         disabled={!local && !hostedModes.has(m)}
                         onClick={() => setMode(m)}
                       >
+                        <Settings2 size={14} aria-hidden="true" />
                         {m}
                       </button>
                     ))}
@@ -1106,6 +1186,7 @@ export default function App() {
                     disabled={busy}
                     onClick={() => void run()}
                   >
+                    <Play size={15} aria-hidden="true" />
                     Run {mode}
                   </button>
                   <ToolEvidence report={report} />
@@ -1134,6 +1215,7 @@ export default function App() {
                         className="button"
                         onClick={() => void run({ mode: m, function: fn })}
                       >
+                        <Braces size={14} aria-hidden="true" />
                         {m === 'escape' ? 'Escape + inlining' : m === 'asm' ? 'Assembly' : 'SSA'}
                       </button>
                     ))}
@@ -1216,12 +1298,13 @@ export default function App() {
                           <button
                             type="button"
                             key={id}
-                            className="text-button"
+                            className="text-button inline-flex items-center gap-2"
                             onClick={() => {
                               const l = catalog.find((l) => l.id === id);
                               if (l) choose(l);
                             }}
                           >
+                            <BookOpen size={14} aria-hidden="true" />
                             {catalog.find((l) => l.id === id)?.title ?? id}
                           </button>
                         ))}
@@ -1321,6 +1404,7 @@ export default function App() {
                         className="button"
                         onClick={() => void run({ gomaxprocs: n })}
                       >
+                        <Play size={14} aria-hidden="true" />
                         Run with P={n}
                       </button>
                     ))}
@@ -1337,7 +1421,8 @@ export default function App() {
                       }}
                     >
                       <span>
-                        #{i + 1} · {r.mode}
+                        <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />#
+                        {i + 1} · {r.mode}
                       </span>
                       <span>
                         {r.durationMs.toFixed(1)} ms · {r.error ? 'failed' : 'completed'}
@@ -1421,6 +1506,7 @@ export default function App() {
                         <button
                           type="button"
                           className="icon-button"
+                          aria-label={`Open ${p.name} capture`}
                           onClick={() => {
                             setReport(p.report);
                             setView('Timeline');
@@ -1489,7 +1575,10 @@ export default function App() {
                   <div className="stack-list">
                     {event.stack.map((f, i) => (
                       <button type="button" key={i} onClick={() => selectEvent(event)}>
-                        <code>{f.function}</code>
+                        <code>
+                          <Braces size={14} className="mr-2 inline-block" aria-hidden="true" />
+                          {f.function}
+                        </code>
                         <span>
                           {f.file.split('/').at(-1)}:{f.line}
                         </span>
@@ -1612,6 +1701,7 @@ export default function App() {
               className={runnerKind === 'local' ? 'current' : ''}
               onClick={() => setRunnerKind('local')}
             >
+              <Monitor size={15} aria-hidden="true" />
               My computer
             </button>
             <button
@@ -1619,6 +1709,7 @@ export default function App() {
               className={runnerKind === 'hosted' ? 'current' : ''}
               onClick={() => setRunnerKind('hosted')}
             >
+              <Cloud size={15} aria-hidden="true" />
               Invited runner
             </button>
           </div>
@@ -1685,6 +1776,7 @@ export default function App() {
                 disabled={connecting || busy}
                 onClick={() => void connectLocal()}
               >
+                {connecting ? <Loader2 size={15} className="spin" /> : <Monitor size={15} />}
                 {connecting ? 'Connecting…' : 'Connect local runner'}
               </button>
             ) : (
@@ -1712,6 +1804,7 @@ export default function App() {
                   setError('');
                 }}
               >
+                <Unplug size={15} aria-hidden="true" />
                 Disconnect
               </button>
             )}
@@ -1769,7 +1862,10 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
       <div className="event-list">
         {events.slice(page * 100, (page + 1) * 100).map((e) => (
           <button type="button" key={e.id} onClick={() => select(e)}>
-            <time>{ns(e.time)}</time>
+            <time>
+              <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />
+              {ns(e.time)}
+            </time>
             <span>G{e.g}</span>
             <strong>{e.to ?? e.kind}</strong>
             <small>{e.reason ?? e.category}</small>
@@ -1787,6 +1883,7 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
           >
+            <ArrowLeft size={15} aria-hidden="true" />
             Previous
           </button>
           <span>
@@ -1798,6 +1895,7 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
             disabled={page + 1 >= pages}
             onClick={() => setPage(page + 1)}
           >
+            <ArrowRight size={15} aria-hidden="true" />
             Next
           </button>
         </div>
@@ -1826,6 +1924,7 @@ function ProfileView({
         text="Collect CPU, heap, allocation, goroutine, mutex, and block profiles. Or import an existing pprof artifact privately."
         action={
           <button type="button" className="button" onClick={onRun}>
+            <Layers size={15} aria-hidden="true" />
             Collect profiles
           </button>
         }
