@@ -64,8 +64,11 @@ const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
 .app-shell .source-pane > .cm-theme { min-width: 0; max-width: 100%; }
-.app-shell .source-pane .cm-editor { min-height: 0; max-height: 100%; }
-.app-shell .source-pane .cm-scroller { min-height: 0; overflow: auto; overscroll-behavior: auto; }
+.app-shell .source-pane .cm-editor { min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }
+.app-shell .source-pane .cm-scroller { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: auto; scrollbar-width: auto; scrollbar-color: #94a3b8 #f8fafc; scrollbar-gutter: stable; }
+.app-shell .source-pane .cm-scroller::-webkit-scrollbar { width: 12px; height: 12px; }
+.app-shell .source-pane .cm-scroller::-webkit-scrollbar-track { background: #f8fafc; }
+.app-shell .source-pane .cm-scroller::-webkit-scrollbar-thumb { background-color: #94a3b8; }
 
 .app-shell .observation-pane[data-has-results="true"] .memory-intro-icon,
 .app-shell .observation-pane[data-has-results="true"] .section-intro > p,
@@ -277,7 +280,7 @@ const editorTheme = EditorView.theme({
   '.cm-content': { padding: '14px 0' },
 });
 
-const editorExtensions = [go(), editorTheme, EditorView.lineWrapping];
+const editorExtensions = [go(), editorTheme];
 const editorSetup = { foldGutter: true, highlightActiveLine: true };
 
 export default function App() {
