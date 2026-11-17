@@ -95,6 +95,17 @@ Open either image for a closer look. Hover or focus a flamegraph frame for a too
 
 ## CLI And Terminal UI
 
+Both use the same Go collection engine. Choose the interface that fits the task:
+
+| Interface | Use It For |
+| --- | --- |
+| CLI | One-shot commands, shell scripts, and saving captures for later inspection |
+| TUI | Choosing labs, editing source, and inspecting events interactively without leaving the terminal |
+
+<img src="docs/readme/tui.png" alt="gofunc terminal UI showing Worker Pool source, 14 goroutines, captured events, and program output" width="100%">
+
+<sub>OpenTUI render of a real local Worker Pool report, captured at 2× resolution.</sub>
+
 Capture evidence from your own workload or run a bundled lab:
 
 ```sh
