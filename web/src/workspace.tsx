@@ -1,9 +1,9 @@
-import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
+import { NumberField } from '@base-ui/react/number-field';
 import { ScrollArea } from '@base-ui/react/scroll-area';
 import { Select } from '@base-ui/react/select';
-import { Slider } from '@base-ui/react/slider';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { go } from '@codemirror/lang-go';
 import { EditorView } from '@codemirror/view';
@@ -64,6 +64,23 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
+.app-shell { --font-sans: 'Inter Variable', sans-serif; font-family: var(--font-sans); }
+.app-shell .run-experiment-action { width: 220px; max-width: 100%; justify-content: center; }
+.app-shell .run-experiment-action.stop { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; box-shadow: 0 1px 2px #0f172a0a; }
+@container (max-width: 400px) { .app-shell .trace-transport output { flex-basis: 100%; text-align: right; } }
+.app-shell .trace-transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%; }
+.app-shell .trace-transport button { min-height: 36px; }
+.app-shell .trace-transport .transport-step { display: grid; place-items: center; width: 36px; border: 1px solid #dbe2ea; border-radius: 6px; background: white; color: #475569; }
+.app-shell .trace-transport button:disabled { opacity: .4; cursor: default; }
+.app-shell .trace-position { display: flex; align-items: center; gap: 6px; margin-left: auto; color: #64748b; font-size: 12px; }
+.app-shell .trace-position input { width: 86px; height: 36px; padding: 6px 8px; border: 1px solid #dbe2ea; border-radius: 6px; background: white; color: #0f172a; font: 12px var(--font-mono); text-align: right; }
+.app-shell .trace-progress { width: 100%; height: 3px; border: 0; border-radius: 2px; overflow: hidden; background: #e2e8f0; }
+.app-shell .trace-progress::-webkit-progress-bar { background: #e2e8f0; }
+.app-shell .trace-progress::-webkit-progress-value { background: #2563eb; }
+.app-shell .trace-progress::-moz-progress-bar { background: #2563eb; }
+.app-shell .trace-transport button:focus-visible, .app-shell .trace-position input:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+@media (hover: hover) { .app-shell .trace-transport button:not(:disabled):hover { background: #eff6ff; border-color: #93c5fd; } }
+
 .app-shell .source-pane > .cm-theme { min-width: 0; max-width: 100%; }
 .app-shell .source-pane .cm-editor { min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }
 .app-shell .source-pane .cm-scroller { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: auto; scrollbar-width: auto; scrollbar-color: #94a3b8 #f8fafc; scrollbar-gutter: stable; }
@@ -104,14 +121,7 @@ const labFeedbackStyles = `
 .app-shell .timeline-guide p, .app-shell .interval-detail p { margin: 0; font-size: 13px; line-height: 1.65; color: #525252; }
 .app-shell .interval-detail { margin-top: 12px; padding: 12px; border: 1px solid #dbeafe; border-radius: 8px; background: #f8fbff; }
 .app-shell .interval-detail strong { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; }
-.app-shell .playback-slider { flex: 1 1 140px; min-width: 100px; margin-inline: 8px; }
-.app-shell .playback-control { display: flex; align-items: center; height: 36px; touch-action: none; user-select: none; }
-.app-shell .playback-track { position: relative; height: 5px; width: 100%; background: #e2e8f0; border-radius: 99px; }
-.app-shell .playback-indicator { height: 100%; background: #2563eb; border-radius: inherit; }
-.app-shell .playback-thumb { width: 16px; height: 16px; border: 2px solid #2563eb; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px #0f172a26; }
-.app-shell .playback-thumb:focus-within { outline: 3px solid #bfdbfe; outline-offset: 3px; }
-.app-shell .playback-thumb[data-dragging] { box-shadow: 0 0 0 5px #dbeafe; }
-.app-shell .timeline-footer { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; gap: 12px; }
+.app-shell .timeline-footer { padding: 12px 0; border: 0; border-top: 1px solid #e2e8f0; border-radius: 0; background: #fff; gap: 12px; }
 .app-shell .timeline-footer output { font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
 .app-shell .timeline-footer .legend { font-size: 12px; color: #475569; }
 .app-shell .timeline-footer .legend i { width: 7px; height: 7px; border-radius: 50%; }
@@ -124,7 +134,7 @@ const labFeedbackStyles = `
 .app-shell .chart-notes p { margin-top: 6px; }
 .app-shell .memory-series { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .app-shell .memory-series > span { display: grid; grid-template-columns: 16px minmax(0,1fr); align-content: start; gap: 5px 7px; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
-.app-shell .memory-series > span strong { grid-column: 2; color: #0f172a; font: 500 20px var(--font-sans); font-variant-numeric: tabular-nums; }
+.app-shell .memory-series > span strong { grid-column: 2; color: #0f172a; font: 500 18px var(--font-sans); font-variant-numeric: tabular-nums; }
 .app-shell .memory-axis { position: relative; margin: 24px 8px 0 48px; }
 .app-shell .memory-axis-label { position: absolute; right: calc(100% + 10px); font-size: 10px; color: #64748b; white-space: nowrap; transform: translateY(-50%); }
 .app-shell .memory-axis-label:first-child { top: 0; }
@@ -162,14 +172,14 @@ const labFeedbackStyles = `
 .app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
 .app-shell .interval-navigation button:disabled { opacity: 0.35; }
 .app-shell .interval-navigation span { font-size: 11px; color: #475569; font-variant-numeric: tabular-nums; }
-.app-shell .memory-trend { margin: 20px 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.app-shell .memory-trend { margin: 12px 0; padding: 0; border: 0; border-radius: 0; background: #fff; }
 .app-shell .memory-trend h3 { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
 .app-shell .memory-trend p { color: #64748b; font-size: 12px; line-height: 1.6; margin: 0; }
 .app-shell .memory-series { margin: 14px 0; }
 .app-shell .memory-series > span { font-size: 12px; color: #475569; }
 .app-shell .memory-series i { width: 16px; border-top: 2px solid var(--series-color); }
 .app-shell .memory-series .target i { border-top-style: dashed; }
-.app-shell .memory-plot { position: relative; height: 180px; margin: 0; background: repeating-linear-gradient(to top,#f1f5f9 0,#f1f5f9 1px,transparent 1px,transparent 25%); }
+.app-shell .memory-plot { position: relative; height: 160px; margin: 0; background: repeating-linear-gradient(to top,#f1f5f9 0,#f1f5f9 1px,transparent 1px,transparent 25%); }
 .app-shell .memory-plot > svg { width: 100%; height: 100%; overflow: visible; }
 .app-shell .memory-point { position: absolute; width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: transparent; border: 0; }
 .app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--series-color); }
@@ -778,6 +788,22 @@ export default function App() {
 
   const categories = [...new Set(catalog.map((l) => l.category))];
   const trace = report?.trace;
+  const playbackEvents = useMemo(
+    () => [...(trace?.events ?? [])].sort((a, b) => a.time - b.time),
+    [trace],
+  );
+  const playbackTime = Math.round(((trace?.duration ?? 0) * progress) / 100);
+  const previousPlaybackEvent = playbackEvents.reduce<Event | undefined>(
+    (previous, item) => (item.time < playbackTime ? item : previous),
+    undefined,
+  );
+  const nextPlaybackEvent = playbackEvents.find((item) => item.time > playbackTime);
+  const stepPlayback = (item: Event | undefined) => {
+    if (!item || !trace) return;
+    selectEvent(item);
+    setPlaying(false);
+    setProgress(Math.min(100, (item.time / Math.max(1, trace.duration)) * 100));
+  };
   // biome-ignore lint/correctness/useExhaustiveDependencies: A new capture resets timeline navigation.
   useEffect(() => {
     setTimelineZoom(1);
@@ -1153,18 +1179,18 @@ export default function App() {
                 {busy ? (
                   <button
                     type="button"
-                    className="button stop"
+                    className="button stop run-experiment-action"
                     ref={runAction}
                     onClick={() => controller.current?.abort()}
                   >
                     <Square size={13} />
-                    Stop
+                    Stop experiment
                   </button>
                 ) : (
                   <button
                     ref={runAction}
                     type="button"
-                    className="button primary"
+                    className="button primary run-experiment-action"
                     onClick={() => void run()}
                   >
                     <Play size={14} fill="currentColor" />
@@ -1686,53 +1712,81 @@ export default function App() {
                                   </span>
                                 ))}
                               </div>
-                              <button
-                                type="button"
-                                className="playback-button"
-                                title={
-                                  playing ? 'Pause captured timeline' : 'Play captured timeline'
-                                }
-                                aria-label={
-                                  playing ? 'Pause captured timeline' : 'Play captured timeline'
-                                }
-                                aria-pressed={playing}
-                                onClick={() => {
-                                  if (progress >= 100) setProgress(0);
-                                  setPlaying(!playing);
-                                }}
-                              >
-                                {playing ? <Pause size={14} /> : <Play size={14} />}
-                                <span>
-                                  {playing ? 'Pause' : progress >= 100 ? 'Replay' : 'Play'}
-                                </span>
-                              </button>
-                              <Slider.Root
-                                className="playback-slider"
-                                min={0}
-                                max={100}
-                                step={0.1}
-                                value={progress}
-                                onValueChange={(value) => {
-                                  setPlaying(false);
-                                  setProgress(value);
-                                }}
-                              >
-                                <Slider.Control className="playback-control">
-                                  <Slider.Track className="playback-track">
-                                    <Slider.Indicator className="playback-indicator" />
-                                    <Slider.Thumb
-                                      className="playback-thumb"
-                                      aria-label="Playback position"
-                                      getAriaValueText={(_, value) =>
-                                        ns((trace.duration * value) / 100)
-                                      }
-                                    />
-                                  </Slider.Track>
-                                </Slider.Control>
-                              </Slider.Root>
-                              <output className="text-[12px] tabular-nums text-neutral-600">
-                                {ns((trace.duration * progress) / 100)} / {ns(trace.duration)}
-                              </output>
+                              <div className="trace-transport">
+                                <button
+                                  type="button"
+                                  className="transport-step"
+                                  aria-label="Previous recorded event"
+                                  title="Previous recorded event"
+                                  disabled={!previousPlaybackEvent}
+                                  onClick={() => stepPlayback(previousPlaybackEvent)}
+                                >
+                                  <ArrowLeft size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="playback-button"
+                                  title={
+                                    playing ? 'Pause captured timeline' : 'Play captured timeline'
+                                  }
+                                  aria-label={
+                                    playing ? 'Pause captured timeline' : 'Play captured timeline'
+                                  }
+                                  aria-pressed={playing}
+                                  onClick={() => {
+                                    if (progress >= 100) setProgress(0);
+                                    setPlaying(!playing);
+                                  }}
+                                >
+                                  {playing ? <Pause size={14} /> : <Play size={14} />}
+                                  <span>
+                                    {playing ? 'Pause' : progress >= 100 ? 'Replay' : 'Play'}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="transport-step"
+                                  aria-label="Next recorded event"
+                                  title="Next recorded event"
+                                  disabled={!nextPlaybackEvent}
+                                  onClick={() => stepPlayback(nextPlaybackEvent)}
+                                >
+                                  <ArrowRight size={14} />
+                                </button>
+                                <NumberField.Root
+                                  className="trace-position"
+                                  min={0}
+                                  max={trace.duration / 1000}
+                                  step="any"
+                                  value={playbackTime / 1000}
+                                  format={{ maximumFractionDigits: 3, useGrouping: false }}
+                                  onValueChange={(value) => {
+                                    if (value === null) return;
+                                    setPlaying(false);
+                                    setProgress(
+                                      Math.max(
+                                        0,
+                                        Math.min(
+                                          100,
+                                          (value * 100000) / Math.max(1, trace.duration),
+                                        ),
+                                      ),
+                                    );
+                                  }}
+                                >
+                                  <NumberField.Input aria-label="Playback time in microseconds" />
+                                  <span>µs</span>
+                                </NumberField.Root>
+                                <output aria-label="Capture duration">
+                                  of {ns(trace.duration)}
+                                </output>
+                                <progress
+                                  className="trace-progress"
+                                  aria-label="Trace playback progress"
+                                  max={100}
+                                  value={progress}
+                                />
+                              </div>
                             </div>
                             <div className="stats-strip chart-summary">
                               <Metric label="Goroutines" value={String(trace.goroutines.length)} />
@@ -2009,7 +2063,7 @@ export default function App() {
                             >
                               <MemoryStick size={30} />
                             </div>
-                            <h2>Inspect memory use and garbage collection</h2>
+                            <h2>Memory & garbage collection</h2>
                             <p>
                               Collect profiles to find functions that allocate memory, or run with
                               GC diagnostics to inspect collection activity. Change GOGC and repeat
