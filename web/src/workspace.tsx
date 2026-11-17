@@ -3,6 +3,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
 import { ScrollArea } from '@base-ui/react/scroll-area';
 import { Select } from '@base-ui/react/select';
+import { Slider } from '@base-ui/react/slider';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { go } from '@codemirror/lang-go';
 import { EditorView } from '@codemirror/view';
@@ -43,7 +44,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph } from './flamegraph';
@@ -122,7 +123,37 @@ const labFeedbackStyles = `
 .app-shell .timeline-guide p, .app-shell .interval-detail p { margin: 0; font-size: 13px; line-height: 1.65; color: #525252; }
 .app-shell .interval-detail { margin-top: 12px; padding: 12px; border: 1px solid #dbeafe; border-radius: 8px; background: #f8fbff; }
 .app-shell .interval-detail strong { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; }
-.app-shell .timeline-footer input[type="range"] { flex: 1 1 120px; min-width: 100px; accent-color: #2563eb; }
+.app-shell .playback-slider { flex: 1 1 140px; min-width: 100px; margin-inline: 8px; }
+.app-shell .playback-control { display: flex; align-items: center; height: 36px; touch-action: none; user-select: none; }
+.app-shell .playback-track { position: relative; height: 5px; width: 100%; background: #e2e8f0; border-radius: 99px; }
+.app-shell .playback-indicator { height: 100%; background: #2563eb; border-radius: inherit; }
+.app-shell .playback-thumb { width: 16px; height: 16px; border: 2px solid #2563eb; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px #0f172a26; }
+.app-shell .playback-thumb:focus-within { outline: 3px solid #bfdbfe; outline-offset: 3px; }
+.app-shell .playback-thumb[data-dragging] { box-shadow: 0 0 0 5px #dbeafe; }
+.app-shell .timeline-footer { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; gap: 12px; }
+.app-shell .timeline-footer output { font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+.app-shell .timeline-footer .legend { font-size: 12px; color: #475569; }
+.app-shell .timeline-footer .legend i { width: 7px; height: 7px; border-radius: 50%; }
+.app-shell .chart-summary { gap: 8px; border: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.app-shell .chart-summary .metric { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; min-width: 0; }
+.app-shell .chart-summary .metric small { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; color: #64748b; font-size: 12px; }
+.app-shell .chart-summary .metric strong { font-family: var(--font-sans); font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; color: #0f172a; }
+.app-shell .chart-notes { margin: 12px 0; font-size: 12px; line-height: 1.6; color: #64748b; }
+.app-shell .chart-notes summary { cursor: pointer; color: #475569; }
+.app-shell .chart-notes p { margin-top: 6px; }
+.app-shell .memory-series { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.app-shell .memory-series > span { display: grid; grid-template-columns: 16px minmax(0,1fr); align-content: start; gap: 5px 7px; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
+.app-shell .memory-series > span strong { grid-column: 2; color: #0f172a; font: 500 20px var(--font-sans); font-variant-numeric: tabular-nums; }
+.app-shell .memory-axis { position: relative; margin: 24px 8px 0 48px; }
+.app-shell .memory-axis-label { position: absolute; right: calc(100% + 10px); font-size: 10px; color: #64748b; white-space: nowrap; transform: translateY(-50%); }
+.app-shell .memory-axis-label:first-child { top: 0; }
+.app-shell .memory-axis-label:nth-child(2) { top: 50%; }
+.app-shell .memory-axis-label:nth-child(3) { top: 100%; }
+.app-shell .memory-plot { margin: 0; }
+.app-shell .memory-time { margin: 10px 8px 0 48px; }
+.app-shell .memory-reading { font-variant-numeric: tabular-nums; }
+
+.app-shell .trace-toolbar .live-label { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; color: #475569; }
 .app-shell .timeline-footer .legend { flex-basis: 100%; gap: 12px; }
 
 .app-shell .waterfall { overflow: auto; max-height: 360px; border: 1px solid #e5e7eb; border-radius: 8px; }
@@ -153,11 +184,11 @@ const labFeedbackStyles = `
 .app-shell .memory-trend { margin: 20px 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
 .app-shell .memory-trend h3 { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
 .app-shell .memory-trend p { color: #64748b; font-size: 12px; line-height: 1.6; margin: 0; }
-.app-shell .memory-series { display: flex; flex-wrap: wrap; gap: 16px; margin: 14px 0; }
-.app-shell .memory-series span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+.app-shell .memory-series { margin: 14px 0; }
+.app-shell .memory-series > span { font-size: 12px; color: #475569; }
 .app-shell .memory-series i { width: 16px; border-top: 2px solid var(--series-color); }
 .app-shell .memory-series .target i { border-top-style: dashed; }
-.app-shell .memory-plot { position: relative; height: 160px; margin: 8px 0 0; background: repeating-linear-gradient(to top,#f1f5f9 0,#f1f5f9 1px,transparent 1px,transparent 25%); }
+.app-shell .memory-plot { position: relative; height: 180px; margin: 0; background: repeating-linear-gradient(to top,#f1f5f9 0,#f1f5f9 1px,transparent 1px,transparent 25%); }
 .app-shell .memory-plot > svg { width: 100%; height: 100%; overflow: visible; }
 .app-shell .memory-point { position: absolute; width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: transparent; border: 0; }
 .app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--series-color); }
@@ -1393,16 +1424,12 @@ export default function App() {
                       <>
                         <div className="timeline-guide">
                           <h3>Goroutine activity</h3>
-                          <p>
-                            Read left to right to follow this capture. Each row is a goroutine;
-                            colored intervals show its recorded state. Select an interval to inspect
-                            its duration, reason, and stack.
-                          </p>
+                          <p>Select an interval to inspect its state, duration, and stack.</p>
                         </div>
                         <div className="trace-toolbar">
                           <span className="live-label">
                             <span />
-                            CAPTURED EXECUTION
+                            Captured trace
                           </span>
                           <input
                             aria-label="Filter goroutines"
@@ -1578,22 +1605,10 @@ export default function App() {
                                 {ns(selectedInterval.start)} to {ns(selectedInterval.end)}
                                 {selectedInterval.open ? ' · Ends at the capture boundary' : ''}
                               </p>
-                              <p>
-                                {event.reason ||
-                                  event.explanation ||
-                                  'No additional reason was recorded.'}
-                              </p>
-                              <p>
-                                {event.stack.length || event.resourceStack?.length
-                                  ? 'Recorded stacks are in the event inspector below. Select an available source frame to inspect the code.'
-                                  : 'No stack was recorded for this event.'}
-                              </p>
+                              {event.reason && <p>{event.reason}</p>}
                             </>
                           ) : (
-                            <p>
-                              Select a colored interval for details. Zoom in to inspect short
-                              intervals; use playback to reveal the capture over time.
-                            </p>
+                            <p>Select an interval or goroutine to inspect its activity.</p>
                           )}
                           {selectedSegmentIndex >= 0 && (
                             <div className="interval-navigation">
@@ -1658,33 +1673,47 @@ export default function App() {
                           >
                             {playing ? <Pause size={14} /> : <Play size={14} />}
                           </button>
-                          <input
-                            aria-label="Playback position"
-                            type="range"
-                            min="0"
-                            max="100"
+                          <Slider.Root
+                            className="playback-slider"
+                            min={0}
+                            max={100}
+                            step={0.1}
                             value={progress}
-                            onChange={(e) => {
+                            onValueChange={(value) => {
                               setPlaying(false);
-                              setProgress(+e.target.value);
+                              setProgress(value);
                             }}
-                            aria-valuetext={ns((trace.duration * progress) / 100)}
-                          />
+                          >
+                            <Slider.Control className="playback-control">
+                              <Slider.Track className="playback-track">
+                                <Slider.Indicator className="playback-indicator" />
+                                <Slider.Thumb
+                                  className="playback-thumb"
+                                  aria-label="Playback position"
+                                  getAriaValueText={(_, value) =>
+                                    ns((trace.duration * value) / 100)
+                                  }
+                                />
+                              </Slider.Track>
+                            </Slider.Control>
+                          </Slider.Root>
                           <output className="text-[12px] tabular-nums text-neutral-600">
                             {ns((trace.duration * progress) / 100)} / {ns(trace.duration)}
                           </output>
                         </div>
-                        <div className="stats-strip">
-                          <Metric label="GOROUTINES" value={String(trace.goroutines.length)} />
-                          <Metric label="TRACE DURATION" value={ns(trace.duration)} />
-                          <Metric label="EVENTS" value={trace.events.length.toLocaleString()} />
-                          <Metric label="COMBINED WAITING" value={ns(waitingTime(trace))} />
+                        <div className="stats-strip chart-summary">
+                          <Metric label="Goroutines" value={String(trace.goroutines.length)} />
+                          <Metric label="Trace duration" value={ns(trace.duration)} />
+                          <Metric label="Events" value={trace.events.length.toLocaleString()} />
+                          <Metric label="Total waiting" value={ns(waitingTime(trace))} />
                         </div>
-                        <p className="mt-2 text-[12px] leading-[1.6] text-neutral-600">
-                          Totals cover the full capture, including hidden rows. Combined waiting
-                          adds each goroutine's waiting intervals, so overlapping waits can exceed
-                          the capture duration. Waiting alone does not indicate a leak.
-                        </p>
+                        <details className="chart-notes">
+                          <summary>How totals are calculated</summary>
+                          <p>
+                            Totals include hidden rows. Waiting is summed across goroutines and can
+                            exceed the capture duration. Waiting alone does not indicate a leak.
+                          </p>
+                        </details>
                         {trace.incomplete && (
                           <div className="notice error">
                             Partial capture. Missing intervals cannot be reconstructed reliably.
@@ -1938,15 +1967,6 @@ export default function App() {
                           decisions. Profiling adds overhead.
                         </p>
                       </div>
-                      <div className="stats-grid">
-                        {Object.entries(report?.stats ?? {}).map(([key, value]) => (
-                          <Metric
-                            key={key}
-                            label={key}
-                            value={typeof value === 'number' ? value.toLocaleString() : value}
-                          />
-                        ))}
-                      </div>
                       {metricEvents.length > 0 && (
                         <>
                           <MemoryTrend
@@ -1962,6 +1982,20 @@ export default function App() {
                             select={selectEvent}
                           />
                         </>
+                      )}
+                      {report && (
+                        <details className="chart-notes">
+                          <summary>Run statistics</summary>
+                          <div className="stats-grid chart-summary">
+                            {Object.entries(report?.stats ?? {}).map(([key, value]) => (
+                              <Metric
+                                key={key}
+                                label={key}
+                                value={typeof value === 'number' ? value.toLocaleString() : value}
+                              />
+                            ))}
+                          </div>
+                        </details>
                       )}
                       <div className="memory-actions mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                         <button
@@ -3102,6 +3136,7 @@ function MemoryTrend({
   selected?: number;
   onSelect: (event: Event) => void;
 }) {
+  const gradientId = useId();
   const series = memorySeries.map((item) => ({
     ...item,
     points: events.filter(
@@ -3122,8 +3157,8 @@ function MemoryTrend({
   if (!series.some((item) => item.points.length)) return null;
   return (
     <section className="memory-trend" aria-label="Heap usage and GC target over time">
-      <h3>Heap over this capture</h3>
-      <p>Recorded heap samples, with the last observed GC target shown separately.</p>
+      <h3>Heap memory</h3>
+      <p>Heap in use and the last recorded GC target.</p>
       <div className="memory-series">
         {series
           .filter((item) => item.points.length)
@@ -3134,82 +3169,89 @@ function MemoryTrend({
               style={{ '--series-color': item.color } as React.CSSProperties}
             >
               <i aria-hidden="true" />
-              {item.label} · {memorySize(item.points[item.points.length - 1].value ?? 0)}
+              {item.label}
+              <strong>{memorySize(item.points[item.points.length - 1].value ?? 0)}</strong>
             </span>
           ))}
       </div>
-      <div className="memory-scale">
-        <span>{memorySize(maximum)}</span>
-        <span>Heap size</span>
-      </div>
-      <div className="memory-plot">
-        <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
-          {series.map((item, index) => {
-            if (!item.points.length) return null;
-            const points = item.points.map((point) => [
-              x(point.time) * 1000,
-              y(point.value ?? 0) * 160,
-            ]);
-            const path =
-              points
-                .map(([left, top], i) =>
-                  i === 0
-                    ? `M ${left} ${top}`
-                    : index === 1
-                      ? `H ${left} V ${top}`
-                      : `L ${left} ${top}`,
-                )
-                .join(' ') + (index === 1 ? ' H 1000' : '');
-            return (
-              <React.Fragment key={item.category}>
-                {index === 0 && (
+      <div className="memory-axis">
+        <span className="memory-axis-label">{(maximum / 1048576).toFixed(1)}</span>
+        <span className="memory-axis-label">{(maximum / 2097152).toFixed(1)}</span>
+        <span className="memory-axis-label">0 MiB</span>
+        <div className="memory-plot">
+          <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#2563eb" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            {series.map((item, index) => {
+              if (!item.points.length) return null;
+              const points = item.points.map((point) => [
+                x(point.time) * 1000,
+                y(point.value ?? 0) * 160,
+              ]);
+              const path =
+                points
+                  .map(([left, top], i) =>
+                    i === 0
+                      ? `M ${left} ${top}`
+                      : index === 1
+                        ? `H ${left} V ${top}`
+                        : `L ${left} ${top}`,
+                  )
+                  .join(' ') + (index === 1 ? ' H 1000' : '');
+              return (
+                <React.Fragment key={item.category}>
+                  {index === 0 && (
+                    <path
+                      d={`${path} L ${points[points.length - 1][0]} 160 L ${points[0][0]} 160 Z`}
+                      fill={`url(#${gradientId})`}
+                    />
+                  )}
                   <path
-                    d={`${path} L ${points[points.length - 1][0]} 160 L ${points[0][0]} 160 Z`}
-                    fill={item.color}
-                    fillOpacity="0.08"
+                    d={path}
+                    fill="none"
+                    stroke={item.color}
+                    strokeWidth="2"
+                    strokeDasharray={index === 1 ? '5 4' : undefined}
+                    vectorEffect="non-scaling-stroke"
                   />
-                )}
-                <path
-                  d={path}
-                  fill="none"
-                  stroke={item.color}
-                  strokeWidth="2"
-                  strokeDasharray={index === 1 ? '5 4' : undefined}
-                  vectorEffect="non-scaling-stroke"
-                />
-              </React.Fragment>
-            );
-          })}
-        </svg>
-        {series.flatMap((item) =>
-          item.points.map((point) => (
-            <button
-              key={point.id}
-              type="button"
-              className="memory-point"
-              style={
-                {
-                  left: `${x(point.time) * 100}%`,
-                  top: `${y(point.value ?? 0) * 100}%`,
-                  '--series-color': item.color,
-                } as React.CSSProperties
-              }
-              aria-label={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
-              title={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
-              aria-pressed={point.id === selected}
-              onClick={() => onSelect(point)}
-            />
-          )),
-        )}
+                </React.Fragment>
+              );
+            })}
+          </svg>
+          {series.flatMap((item) =>
+            item.points.map((point) => (
+              <button
+                key={point.id}
+                type="button"
+                className="memory-point"
+                style={
+                  {
+                    left: `${x(point.time) * 100}%`,
+                    top: `${y(point.value ?? 0) * 100}%`,
+                    '--series-color': item.color,
+                  } as React.CSSProperties
+                }
+                aria-label={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
+                title={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
+                aria-pressed={point.id === selected}
+                onClick={() => onSelect(point)}
+              />
+            )),
+          )}
+        </div>
       </div>
-      <div className="memory-scale">
+      <div className="memory-scale memory-time">
         <span>{ns(0)}</span>
         <span>{ns(duration)}</span>
       </div>
       <p className="memory-reading">
         {active
           ? `${memorySeries.find((item) => item.category === active.category)?.label}: ${memorySize(active.value ?? 0)} at ${ns(active.time)}`
-          : 'Select a sample for its value and timestamp. Lines connect recorded observations.'}
+          : 'Select a sample to inspect its value and time.'}
       </p>
     </section>
   );
