@@ -27,43 +27,13 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		printError(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
-		fmt.Println(`gofunc
-
-  serve [-addr 127.0.0.1:7070] [-static dist] [-allow-origin https://your-site.vercel.app]
-  labs
-  lab <id> [-variant minimal|production|broken] [-mode trace|profile|race]
-  <mode> [-dir path] [-entry .] [-timeout 120000] [-- go run .]
-  tool [-dir path] -- <tool-name> [arguments]
-  inspect <trace or pprof file>
-  request  (JSON request on stdin)
-
-Runtime: trace, profile (alias pprof), metrics, scheduler, gc, race, checkptr
-Tests: test, bench, coverage, fuzz -function FuzzName
-Build: build, vet, packages, escape, asm, ssa -function main, pgo, toolexec
-Platform-dependent sanitizers: asan, msan
-Inventory: tools
-Explicit command: run
-
-Examples:
-  gofunc bench -dir /path/to/repo -entry ./pkg
-  gofunc toolexec -dir /path/to/repo -timeout 120000
-  gofunc tool -dir /path/to/profiles -- pprof -top cpu.pprof
-  gofunc tool -dir /path/to/repo -- objdump ./app
-
-Tool mode runs the selected installed Go tool; missing tools fail explicitly.
-Toolexec uses the built-in audit wrapper and exports its invocation log.
-Bench uses existing benchmarks, three samples, and 100ms per benchmark.
-Coverage exports coverage.out. Metrics exports runtime/metrics as metrics.json.
-Fuzz runs one existing target for two seconds; use -entry for its package.
-Interactive terminal: bun run tui
-All experiment commands emit a JSON report. Local execution trusts supplied code.`)
-		return nil
+		return printHelp(os.Stdout)
 	}
 	switch args[0] {
 	case "labs":
