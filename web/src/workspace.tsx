@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter';
+import { Collapsible } from '@base-ui/react/collapsible';
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
 import { NumberField } from '@base-ui/react/number-field';
@@ -272,7 +273,7 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 .app-shell .observation-pane[data-has-results="true"] .results-layout .section-intro { margin-bottom: 12px !important; }
 .app-shell .results-layout .gmp-table td:last-child { font-size: 11px; }
 
-.app-shell .results-layout .inspector { min-height: 0; min-width: 0; padding: 0; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafbfc; overflow-wrap: anywhere; }
+.app-shell .results-layout .inspector { min-height: 0; min-width: 0; padding: 0; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; overflow-wrap: anywhere; }
 .app-shell .results-layout .inspector .panel-heading { padding: 10px 12px; margin: 0; font: 500 11px var(--font-sans); letter-spacing: 0; border-bottom: 1px solid #e5e7eb; }
 .app-shell .inspector-toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 4px; background: transparent; color: #64748b; }
 .app-shell .results-layout .inspector .event-title { padding: 12px; margin: 0; gap: 8px; flex-wrap: wrap; font-size: 12px; }
@@ -281,7 +282,28 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 .app-shell .results-layout .inspector details { margin: 12px; font-size: 12px; }
 .app-shell .event-context { margin: 0 12px 12px; padding: 10px 0; border-block: 1px solid #e5e7eb; display: grid; gap: 8px; }
 .app-shell .event-context > div { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
-.app-shell .event-context dt { color: #64748b; }
+.app-shell .event-context dt { color: #475569; display: flex; align-items: center; gap: 8px; }
+.app-shell .context-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: #eff6ff; color: #2563eb; font: 500 11px var(--font-mono); }
+.app-shell [data-context="P"] .context-mark { background: #f5f3ff; color: #7c3aed; }
+.app-shell [data-context="M"] .context-mark { background: #f0fdfa; color: #0f766e; }
+.app-shell .results-layout .inspector .state-chip { border-radius: 5px; font-size: 11px; font-weight: 500; padding: 4px 7px; }
+.app-shell .results-layout .inspector .event-title time { font-size: 11px; color: #64748b; }
+.app-shell .inspector-stack { margin: 16px 12px; min-width: 0; }
+.app-shell .inspector-stack h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 550; }
+.app-shell .inspector-stack h3 span, .app-shell .inspector-stack > p { color: #64748b; font-size: 11px; font-weight: 400; }
+.app-shell .stack-frame { border-top: 1px solid #f1f5f9; }
+.app-shell .stack-frame-trigger { display: flex; align-items: center; width: 100%; gap: 8px; padding: 10px 0; border: 0; background: none; text-align: left; color: #475569; }
+.app-shell .frame-index { color: #94a3b8; font: 10px var(--font-mono); flex-shrink: 0; }
+.app-shell .frame-summary { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.app-shell .frame-summary code { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 11px var(--font-mono); color: #334155; }
+.app-shell .frame-summary > span { font: 11px var(--font-mono); color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-shell .stack-frame-trigger > svg { flex-shrink: 0; }
+.app-shell .stack-frame-trigger[data-panel-open] > svg { transform: rotate(180deg); }
+.app-shell .stack-frame-trigger:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+.app-shell .stack-frame-detail { padding: 8px; background: #f8fafc; border-radius: 5px; font: 11px/1.7 var(--font-mono); overflow-wrap: anywhere; }
+.app-shell .stack-frame-detail code, .app-shell .stack-frame-detail span { display: block; }
+.app-shell .stack-frame-detail span { margin-top: 6px; color: #64748b; }
+@media (hover: hover) { .app-shell .stack-frame-trigger:hover { color: #2563eb; background: #f8fafc; } }
 .app-shell .event-context dd { margin: 0; color: #334155; font-family: var(--font-mono); overflow-wrap: anywhere; }
 .app-shell .results-layout .result-table-scroll { max-height: none; margin: 0; border-radius: 6px; }
 .app-shell .results-layout .gmp-table { min-width: 420px; table-layout: fixed; }
@@ -2593,7 +2615,7 @@ export default function App() {
                       <div className="panel-heading">
                         <span>
                           <Search size={13} />
-                          EVENT INSPECTOR
+                          Event details
                         </span>
                         <button
                           type="button"
@@ -2616,10 +2638,8 @@ export default function App() {
                             <span
                               className="state-chip"
                               style={{
-                                background: waterfallColor(event.to ?? ''),
-                                color: Object.hasOwn(waterfallColors, event.to ?? '')
-                                  ? '#fff'
-                                  : '#171717',
+                                background: `${waterfallColor(event.to ?? '')}14`,
+                                color: waterfallColor(event.to ?? ''),
                               }}
                             >
                               {event.to ?? event.kind}
@@ -2635,8 +2655,13 @@ export default function App() {
                               ['Processor', 'P', event.p],
                               ['OS thread', 'M', event.m],
                             ].map(([label, prefix, id]) => (
-                              <div key={String(label)}>
-                                <dt>{label}</dt>
+                              <div key={String(label)} data-context={prefix}>
+                                <dt>
+                                  <span className="context-mark" aria-hidden="true">
+                                    {prefix}
+                                  </span>
+                                  {label}
+                                </dt>
                                 <dd>
                                   {typeof id === 'number' && id >= 0
                                     ? `${prefix}${id}`
@@ -2646,23 +2671,32 @@ export default function App() {
                             ))}
                           </dl>
                           <p>{event.explanation}</p>
-                          <div className="stack-list">
+                          <section className="inspector-stack" aria-label="Captured stack frames">
+                            <h3>
+                              Call stack <span>{event.stack.length} frames</span>
+                            </h3>
+                            {event.stack.length === 0 && <p>No stack recorded for this event.</p>}
                             {event.stack.map((f, i) => (
-                              <button type="button" key={i} onClick={() => selectEvent(event)}>
-                                <code>
-                                  <Braces
-                                    size={14}
-                                    className="mr-2 inline-block"
-                                    aria-hidden="true"
-                                  />
-                                  {f.function}
-                                </code>
-                                <span>
-                                  {f.file.split('/').at(-1)}:{f.line}
-                                </span>
-                              </button>
+                              <Collapsible.Root key={`${event.id}-${i}`} className="stack-frame">
+                                <Collapsible.Trigger className="stack-frame-trigger">
+                                  <span className="frame-index">{i + 1}</span>
+                                  <span className="frame-summary">
+                                    <code>{f.function}</code>
+                                    <span>
+                                      {f.file.split('/').at(-1)}:{f.line}
+                                    </span>
+                                  </span>
+                                  <ChevronDown size={13} aria-hidden="true" />
+                                </Collapsible.Trigger>
+                                <Collapsible.Panel className="stack-frame-detail">
+                                  <code>{f.function}</code>
+                                  <span>
+                                    {f.file}:{f.line}
+                                  </span>
+                                </Collapsible.Panel>
+                              </Collapsible.Root>
                             ))}
-                          </div>
+                          </section>
                           <details>
                             <summary>Raw event evidence</summary>
                             <pre>{event.detail}</pre>
