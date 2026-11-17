@@ -1,5 +1,7 @@
 <div align="center">
+<img src="waitlist/gopher-icon.svg" alt="gofunc logo" width="64" height="64">
 <h1>gofunc</h1>
+<p>Free and open source under the <a href="LICENSE">MIT license</a>.</p>
 <p>See what your Go code does while it runs.<br>Trace goroutines, inspect memory, and explore profiles.</p>
 <p><a href="#quick-start">Quick start</a> · <a href="docs/RUNBOOK.md">Setup</a> · <a href="docs/REFERENCE.md">Reference</a> · <a href="docs/E2E-RUNBOOK.md">Testing</a></p>
 </div>
@@ -15,26 +17,26 @@
 
 ## Quick Start
 
-Requires Go 1.26.5, Bun 1.3+, and macOS or Linux. From your checkout:
+Start with the CLI. Requires Go 1.26.5 and macOS or Linux. From your checkout:
+
+```sh
+make build
+./bin/gofunc --help
+./bin/gofunc lab worker-pool > capture.gofunc.json
+./bin/gofunc trace -dir /path/to/repo -- go test .
+```
+
+Commands emit JSON reports. No Bun or browser is needed for CLI use.
+
+For the browser dashboard, install Bun 1.3+, then run:
 
 ```sh
 bun install --frozen-lockfile
 make dev
 ```
 
-Open [localhost:7070](http://localhost:7070), choose a pattern, and run an experiment.
-Use `make LOW_MEMORY=1 dev` to reduce build concurrency.
-
-## CLI Or Terminal UI
-
-The CLI runs commands and exports reports. The TUI adds interactive lab selection,
-source editing, and event inspection. Both use the same Go engine.
-
-```sh
-./bin/gofunc lab worker-pool > capture.gofunc.json
-./bin/gofunc trace -dir /path/to/repo -- go test .
-make tui
-```
+Open [localhost:7070](http://localhost:7070). Use `make LOW_MEMORY=1 dev` on
+memory-constrained machines. For the interactive terminal UI, run `make tui`.
 
 <details>
 <summary>See the CLI and terminal UI</summary>
@@ -56,3 +58,8 @@ Imported trace and profile files are parsed in the browser without uploading the
 Profiles are sampled evidence; traces do not infer message flow or missing causality.
 
 [Setup and pairing](docs/RUNBOOK.md) · [Tools, deployment, and limits](docs/REFERENCE.md) · [End-to-end checks](docs/E2E-RUNBOOK.md)
+
+## License
+
+[MIT](LICENSE). Free to use, modify, and distribute. Third-party code, fonts,
+and artwork retain their respective license notices.
