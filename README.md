@@ -1,30 +1,103 @@
-# gofunc
+<div align="center">
 
-A Go runtime laboratory with a white React/Tailwind browser interface, an
-OpenTUI TypeScript terminal interface, and a stock-Go collection engine.
+<h1>gofunc</h1>
+
+<p>See what your Go code does while it runs.<br>
+Follow goroutines, inspect memory use, and find expensive functions in real traces and profiles.</p>
+
+<p>
+<a href="#run-locally">Run locally</a> ·
+<a href="#a-tour-of-the-lab">Take a tour</a> ·
+<a href="docs/RUNBOOK.md">Setup guide</a> ·
+<a href="docs/E2E-RUNBOOK.md">Testing guide</a>
+</p>
+
+<sub>Browser workspace · terminal UI · Go CLI</sub>
+
+</div>
+
+<p align="center">
+<img src="docs/readme/workspace.png" alt="gofunc running the Worker Pool example, with editable Go source beside its captured goroutine timeline" width="100%">
+<br><sub>A real Worker Pool capture. Change the code, run it, and inspect what changed.</sub>
+</p>
+
+## What It Does
+
+gofunc is a Go runtime laboratory for learning concurrency and investigating your own code. Start with a built-in example or run a workload from a local repository. Inspect the resulting trace, profile, and compiler output in one workspace.
+
+Code runs through your local Go toolchain. You can also import existing trace and pprof files into the browser without connecting a runner.
+
+| You Want To | Use |
+| --- | --- |
+| See when goroutines run, wait, or become runnable | A coloured timeline with event stepping, stacks, and source context |
+| Inspect scheduler activity | A filterable G-M-P table and the processor/thread context recorded for an event |
+| Find expensive functions | Profile tables and multicolour flamegraphs with self and cumulative sample weights |
+| Investigate allocations | Heap samples, recorded GC targets, memory profiles, and escape analysis |
+| Learn a concurrency pattern | 46 labs with minimal, realistic, and broken variants, exercises, and explanations |
+| Work with your own repository | Local CLI commands, the terminal UI, or the browser runner |
+
+## Contents
+
+- [Run locally](#run-locally)
+- [A tour of the lab](#a-tour-of-the-lab)
+- [CLI and terminal UI](#cli-and-terminal-ui)
+- [Engineering tools](#engineering-tools)
+- [Website and hosted labs](#website-and-hosted-labs)
+- [Evidence and current limits](#evidence-and-current-limits)
+- [Validation](#validation)
+- [Vercel website with local execution](#vercel-website-with-local-execution)
 
 ## Run Locally
 
-See the [operations runbook](docs/RUNBOOK.md) for both deployment modes, memory
-settings, port checks, smoke tests, troubleshooting, and rollback.
-
-Requires Go 1.26.5, Bun 1.3+, and macOS or Linux.
+Requires Go 1.26.5, Bun 1.3+, and macOS or Linux. From your checkout:
 
 ```sh
 bun install --frozen-lockfile
 make dev
-# Open http://127.0.0.1:7070
 ```
 
-For lower peak memory during Go compilation, use `make LOW_MEMORY=1 dev`
-(or `make LOW_MEMORY=1 build` / `make LOW_MEMORY=1 web`). This builds one package
-at a time with two Go scheduler processors. Cold builds take longer. The setting
-only affects building gofunc and its WASM parser, not experiment execution.
-After building, `./bin/gofunc serve` starts the UI without rebuilding assets.
+Open [127.0.0.1:7070](http://127.0.0.1:7070), choose a pattern, and select Run experiment.
 
-For the terminal interface, run `make tui`. Press `r` to run, `m` to change tool,
-`v` to change variant, Tab to change focus, `e` to edit source, `s` to save a
-report, Escape to cancel, and `q` to quit.
+On a memory-constrained machine, use `make LOW_MEMORY=1 dev`. This limits build concurrency, so cold builds take longer. It does not change experiment execution. After building, `./bin/gofunc serve` starts the UI without rebuilding.
+
+See the [operations runbook](docs/RUNBOOK.md) for runner settings, ports, pairing, and troubleshooting.
+
+## A Tour Of The Lab
+
+Screenshots below are from local runs and imported profiles, not mock data.
+
+### Follow Goroutine Activity
+
+Read each goroutine's state along the time axis. Select an interval to inspect the recorded event, or step through events with the playback controls. Running, runnable, waiting, and syscall states have distinct colours.
+
+<img src="docs/readme/timeline.png" alt="Worker Pool goroutine waterfall showing recorded running and waiting intervals along a shared time axis" width="100%">
+
+### Inspect The Scheduler
+
+Filter goroutines, compare their running and waiting time, and open the event inspector. G, P, and M identify the goroutine, processor, and OS thread observed at that event; they are not permanent assignments.
+
+<img src="docs/readme/scheduler.png" alt="G-M-P table with a selected goroutine and its recorded processor, OS thread, and event details" width="100%">
+
+### Read Memory And Profile Evidence
+
+Heap charts show recorded samples alongside the GC target. Flamegraph width represents sample weight, not elapsed time. Select a frame to read its full name, share of the total, and self weight.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/memory.png" alt="Blue heap memory samples with a violet dashed GC target"></td>
+<td width="50%"><img src="docs/readme/flamegraph.png" alt="Multicolour heap profile flamegraph with function labels and selected-frame sample weights"></td>
+</tr>
+<tr>
+<td><sub>Memory: heap in use and the last recorded GC target.</sub></td>
+<td><sub>Profiles: function stacks with self and cumulative weights.</sub></td>
+</tr>
+</table>
+
+Open either image for a closer look. Hover or focus a flamegraph frame for a tooltip; click or tap to keep its details visible.
+
+## CLI And Terminal UI
+
+Capture evidence from your own workload or run a bundled lab:
 
 ```sh
 make build
@@ -34,27 +107,25 @@ make build
 ./bin/gofunc trace -dir /absolute/path/to/repo -entry ./cmd/service -- go run ./cmd/service
 ./bin/gofunc race -dir /absolute/path/to/repo -- go test ./...
 ./bin/gofunc inspect capture.trace > normalized.json
+```
+
+Repository commands run in disposable copies with your user permissions. Supply your workload and dependencies. Main-package instrumentation needs a package command such as `go run .`, rather than `go run main.go`.
+
+For the terminal UI:
+
+```sh
+make tui
+# Or open a repository workload:
 bun run tui --dir /absolute/path/to/repo --command '["go","test","."]'
 ```
 
-Repository commands run in disposable copies. Supply your own workload and
-dependencies. Main-package instrumentation requires a package command such as
-`go run .`, rather than an individual-file command such as `go run main.go`.
-
-## Included
-
-- Forty-six concurrency, resilience, and design-pattern labs, each with minimal, realistic, and broken variants,
-  predictions, explanations, exercises, interview questions, and references.
-- Real execution traces, goroutine intervals, event stacks, source selection,
-  playback, creation relationships, and observed G-M-P event context.
-- CPU, heap, allocation, block, mutex, thread-creation, and goroutine profile tables and stacks;
-  memory statistics; GC and scheduler diagnostics.
-- Race detector, escape analysis, assembly, and downloadable compiler SSA.
-- Run comparison, local repository commands, browser-only trace/pprof parsing
-  through Go WebAssembly, JSON export/import, and explicit request-ID correlation
-  across imported process captures.
-- Invitation-token hosted lab API with a Docker isolation boundary. The website
-  sends only curated lab IDs, variants, and validated parameters to this API.
+| Key | Action |
+| --- | --- |
+| `r` | Run |
+| `m` / `v` | Change tool / variant |
+| `Tab` / `e` | Change focus / edit source |
+| `s` | Save a report |
+| `Escape` / `q` | Cancel / quit |
 
 ## Engineering Tools
 
@@ -85,9 +156,8 @@ bun run tui --mode metrics
 
 `tool` forwards explicit arguments to an installed Go tool, including native
 pprof, trace, objdump, nm, addr2line, cover, and compiler tools when available.
-This Mac's current Go installation lacks native `go tool pprof`; collection and
-gofunc's profile tables/flamegraphs work independently. Missing tools fail with
-the actual Go error. Nothing silently installs or substitutes another tool.
+Collection and gofunc's profile tables and flamegraphs work independently of
+native `go tool pprof`. Missing tools fail with the actual Go error. Nothing silently installs or substitutes another tool.
 For a custom `-toolexec` executable, use the existing local `run` command with an
 explicit `go build -toolexec=...` argument; automatic auditing uses the built-in
 wrapper. Arbitrary commands remain local-only.
@@ -106,8 +176,7 @@ References: [Go command](https://pkg.go.dev/cmd/go),
 ## Website And Hosted Labs
 
 `make web` produces `dist`, including the browser parser. `vercel.json` configures
-that static build; the build environment needs Go 1.26.5 and Bun. Deployment has
-not been performed or verified on Vercel. The website can inspect imported
+that static build; the build environment needs Go 1.26.5 and Bun. The website can inspect imported
 artifacts without an execution server. Imported files are not uploaded.
 
 For hosted execution, build `make sandbox`, then run the engine on a separate
@@ -151,9 +220,8 @@ not implemented. Detached processes are outside local process-group cleanup.
 
 The broader [specification](SPEC.md) remains the product target. Remaining work
 includes AST views, automated benchmark statistics, richer race and
-deadlock explanations, service/dependency orchestration. The UI uses CodeMirror and custom components;
-ReUI integration and the unnamed “rmx” library are not implemented. Windows and
-GitHub URL execution are outside this release.
+deadlock explanations, service/dependency orchestration. The browser UI uses CodeMirror, Base UI, and custom trace and profile views.
+Windows and GitHub URL execution are outside this release.
 
 ## Validation
 
