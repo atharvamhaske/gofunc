@@ -65,6 +65,13 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
+.app-shell .compact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+.app-shell .compact-actions .button { min-height: 32px; padding: 5px 10px !important; border-radius: 6px !important; font-size: 12px !important; gap: 6px !important; box-shadow: 0 1px 2px #0f172a08 !important; }
+.app-shell .compiler-function { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 12px; color: #64748b; margin-top: 4px; }
+.app-shell .compiler-function input { width: 160px; min-width: 0; height: 32px; padding: 5px 8px; font: 12px var(--font-mono); }
+.app-shell .compiler-output { max-width: 100%; max-height: none; min-height: 120px; margin-top: 12px; padding: 12px; white-space: pre; overflow: auto; overflow-wrap: normal; word-break: normal; font: 11px/1.7 var(--font-mono); tab-size: 4; border: 1px solid #e5e7eb; border-radius: 6px; background: #fafbfc; color: #334155; }
+.app-shell .compiler-output:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
 .app-shell { --font-sans: 'Inter Variable', sans-serif; font-family: var(--font-sans); }
 .app-shell .run-experiment-action { width: 220px; max-width: 100%; justify-content: center; }
 .app-shell .run-experiment-action.stop { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; box-shadow: 0 1px 2px #0f172a0a; }
@@ -893,7 +900,7 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
@@ -2125,7 +2132,7 @@ export default function App() {
                               </div>
                             </details>
                           )}
-                          <div className="memory-actions mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                          <div className="memory-actions compact-actions">
                             <button
                               type="button"
                               className="button"
@@ -2243,7 +2250,7 @@ export default function App() {
                               version and build flags.
                             </p>
                           </div>
-                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                          <div className="compiler-actions compact-actions">
                             {['escape', 'asm', 'ssa'].map((m) => (
                               <button
                                 type="button"
@@ -2259,14 +2266,18 @@ export default function App() {
                                     : 'SSA'}
                               </button>
                             ))}
-                            <input
-                              aria-label="SSA function"
-                              value={fn}
-                              onChange={(e) => setFn(e.target.value)}
-                              placeholder="SSA function"
-                            />
+                            <label className="compiler-function">
+                              SSA function
+                              <input
+                                aria-label="SSA function"
+                                value={fn}
+                                onChange={(e) => setFn(e.target.value)}
+                                placeholder="main"
+                              />
+                            </label>
                           </div>
-                          <pre className="tool-output">
+                          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Horizontal compiler output must be scrollable with the keyboard. */}
+                          <pre className="tool-output compiler-output" tabIndex={0}>
                             {report?.output || 'Run a compiler tool to inspect its output.'}
                           </pre>
                           {report?.artifacts?.['ssa.html'] && (
