@@ -56,7 +56,7 @@ bun install --frozen-lockfile
 make dev
 ```
 
-Open [127.0.0.1:7070](http://127.0.0.1:7070), choose a pattern, and select Run experiment.
+Open [localhost:7070](http://localhost:7070), choose a pattern, and select Run experiment.
 
 On a memory-constrained machine, use `make LOW_MEMORY=1 dev`. This limits build concurrency, so cold builds take longer. It does not change experiment execution. After building, `./bin/gofunc serve` starts the UI without rebuilding.
 
