@@ -1,0 +1,203 @@
+{
+  "local_ui": {
+    "browser": "157.0.8103.79",
+    "checks": [
+      {
+        "name": "Real UI trace execution",
+        "pass": true,
+        "details": {
+          "events": 73,
+          "output": "42\n"
+        }
+      },
+      {
+        "name": "Timeline renders trace segments",
+        "pass": true,
+        "details": {
+          "segments": 12
+        }
+      },
+      {
+        "name": "Timeline selection highlights interval",
+        "pass": true
+      },
+      {
+        "name": "Scheduler renders captured goroutines",
+        "pass": true,
+        "details": {
+          "rows": 10
+        }
+      },
+      {
+        "name": "Memory metrics render after trace",
+        "pass": true,
+        "details": {
+          "bars": 17
+        }
+      },
+      {
+        "name": "Real UI profile execution",
+        "pass": true,
+        "details": {
+          "profiles": [
+            "allocs.pprof",
+            "block.pprof",
+            "cpu.pprof",
+            "goroutine.pprof",
+            "heap.pprof",
+            "mutex.pprof",
+            "threadcreate.pprof"
+          ]
+        }
+      },
+      {
+        "name": "Profile function table populated",
+        "pass": true,
+        "details": {
+          "rows": 19
+        }
+      },
+      {
+        "name": "Profile flamegraph has real sample blocks",
+        "pass": true,
+        "details": {
+          "blocks": 11
+        }
+      }
+    ],
+    "errors": []
+  },
+  "scrolling": [
+    {
+      "width": 360,
+      "vertical": {
+        "top": 6888,
+        "height": 350,
+        "total": 7238
+      },
+      "horizontal": {
+        "left": 4787,
+        "width": 330,
+        "total": 5117
+      },
+      "pageWidth": 360,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "vertical": {
+        "top": 6888,
+        "height": 350,
+        "total": 7238
+      },
+      "horizontal": {
+        "left": 4757,
+        "width": 360,
+        "total": 5117
+      },
+      "pageWidth": 390,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "vertical": {
+        "top": 6888,
+        "height": 350,
+        "total": 7238
+      },
+      "horizontal": {
+        "left": 4599,
+        "width": 518,
+        "total": 5117
+      },
+      "pageWidth": 768,
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "vertical": {
+        "top": 6628,
+        "height": 610,
+        "total": 7238
+      },
+      "horizontal": {
+        "left": 4452,
+        "width": 665,
+        "total": 5117
+      },
+      "pageWidth": 1440,
+      "pass": true
+    }
+  ],
+  "api_errors": [
+    {
+      "case": "compile error",
+      "pass_": true,
+      "status": 200,
+      "exitCode": 1,
+      "error": "execute command: exit status 1",
+      "output": "# experiment\n./main.go:2:13: undefined: missing\n"
+    },
+    {
+      "case": "timeout",
+      "pass_": true,
+      "status": 200,
+      "exitCode": -1,
+      "error": "execute command: signal: killed\ncontext deadline exceeded",
+      "output": ""
+    },
+    {
+      "case": "recovery",
+      "pass_": true,
+      "status": 200,
+      "exitCode": 0,
+      "error": null,
+      "output": "recovered\n"
+    }
+  ],
+  "profile_imports": [
+    {
+      "profile": "cpu.pprof",
+      "rows": 9,
+      "blocks": 10,
+      "pass": true
+    },
+    {
+      "profile": "heap.pprof",
+      "rows": 14,
+      "blocks": 11,
+      "pass": true
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "name": "Real trace report import",
+      "pass": true,
+      "segments": 26
+    },
+    {
+      "name": "Malformed import shows error and preserves capture",
+      "pass": true
+    },
+    {
+      "name": "Import recovery",
+      "pass": true
+    },
+    {
+      "name": "Mobile variant controls",
+      "width": 360,
+      "pass": true,
+      "changed": true,
+      "within": true,
+      "overlaps": false
+    },
+    {
+      "name": "Mobile variant controls",
+      "width": 390,
+      "pass": true,
+      "changed": true,
+      "within": true,
+      "overlaps": false
+    }
+  ]
+}
