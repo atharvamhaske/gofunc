@@ -282,6 +282,8 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 .app-shell .results-layout .gmp-table tr[data-selected=true] td { background: #eff6ff; }
 .app-shell .results-layout .gmp-table tr[data-selected=true] td:first-child { box-shadow: inset 2px 0 #2563eb; }
 .app-shell .goroutine-dot { width: 5px; height: 5px; border-radius: 50%; background: #64748b; }
+.app-shell .mobile-inspector-link { display: none; }
+@container (max-width: 699px) { .app-shell .mobile-inspector-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 0 10px; padding: 0; border: 0; background: none; color: #1d4ed8; font-size: 12px; } }
 .app-shell .scheduler-toolbar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
 .app-shell .scheduler-toolbar input { width: 100%; min-width: 0; height: 32px; padding: 6px 10px; font-size: 12px; border: 1px solid #e5e7eb; border-radius: 6px; }
 .app-shell .scheduler-toolbar > span { flex-shrink: 0; font-size: 11px; color: #64748b; }
@@ -1793,6 +1795,24 @@ export default function App() {
                               />
                               <span>{schedulerRows.length} goroutines</span>
                             </div>
+                            {event && (
+                              <button
+                                type="button"
+                                className="mobile-inspector-link"
+                                onClick={() => {
+                                  setInspectorOpen(true);
+                                  const toggle =
+                                    feedbackRoot.current?.querySelector<HTMLButtonElement>(
+                                      '.inspector-toggle',
+                                    );
+                                  toggle?.focus();
+                                  toggle?.scrollIntoView({ block: 'start', behavior: 'instant' });
+                                }}
+                              >
+                                Inspect selected event <ArrowRight size={14} />
+                              </button>
+                            )}
+
                             <section
                               className="result-table-scroll"
                               aria-label="Goroutine runtime observations"
@@ -1852,9 +1872,13 @@ export default function App() {
                                             .filter((id) => id >= 0),
                                         ),
                                       ];
-                                      const firstRunning = running[0];
-                                      const recorded = firstRunning
-                                        ? eventsById.get(firstRunning.event)
+                                      const firstRecorded =
+                                        running[0] ??
+                                        goroutine.segments.find((segment) =>
+                                          eventsById.has(segment.event),
+                                        );
+                                      const recorded = firstRecorded
+                                        ? eventsById.get(firstRecorded.event)
                                         : undefined;
                                       return (
                                         <tr
