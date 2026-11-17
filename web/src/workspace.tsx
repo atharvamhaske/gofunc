@@ -48,7 +48,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph } from './flamegraph';
 import type { Event, Lab, Profile, Report } from './model';
-import { importJSON, modes, ns, saveFile, stateColor, waitingTime } from './model';
+import { importJSON, modes, ns, saveFile, waitingTime } from './model';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
 import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
@@ -57,7 +57,7 @@ import './style.css';
 const waterfallColors: Record<string, string> = {
   Running: '#2563eb',
   Runnable: '#b45309',
-  Waiting: '#94a3b8',
+  Waiting: '#0f766e',
   Syscall: '#7c3aed',
 };
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
@@ -117,19 +117,52 @@ const labFeedbackStyles = `
 .app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fafafa; min-height: 36px; border-bottom: 1px solid #e5e7eb; }
 .app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; background: #fff; border-right: 1px solid #e5e7eb; overflow: hidden; }
 .app-shell .waterfall-label strong { font-size: 12px; font-weight: 500; }
-.app-shell .waterfall-label small { font-size: 12px; line-height: 1.5; color: #525252; overflow-wrap: anywhere; }
+.app-shell .waterfall-label small { font-size: 11px; line-height: 1.5; color: #64748b; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.app-shell button.waterfall-label { width: 100%; text-align: left; cursor: pointer; border: 0; border-right: 1px solid #e5e7eb; }
+.app-shell button.waterfall-label:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
 .app-shell .waterfall-axis .waterfall-label { background: #fafafa; }
 .app-shell .waterfall-line[data-selected="true"] .waterfall-label { background: #eff6ff; }
 .app-shell .waterfall-track { position: relative; height: 48px; margin-right: 12px; background: repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 25%); }
-.app-shell .waterfall-track .segment { top: 14px; height: 20px; min-width: 1px; opacity: 1; }
+.app-shell .waterfall-track .segment { top: 14px; height: 20px; min-width: 1px; opacity: 0.85; border-radius: 3px; }
 .app-shell .waterfall-track .segment.chosen { outline: 2px solid #172554; outline-offset: 2px; box-shadow: none; z-index: 2; }
 .app-shell .waterfall-track .segment:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .waterfall-ticks { position: relative; height: 36px; margin-right: 12px; }
-.app-shell .waterfall-ticks small { position: absolute; top: 10px; font-size: 11px; color: #525252; font-variant-numeric: tabular-nums; }
+.app-shell .waterfall-ticks small { position: absolute; top: 10px; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; }
 .app-shell .waterfall-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .app-shell .waterfall-controls button { min-height: 32px; }
 .app-shell .waterfall-playhead { position: absolute; top: 0; bottom: 0; border-left: 1px solid #172554; pointer-events: none; z-index: 2; }
 .app-shell .timeline-footer { flex-wrap: wrap; }
+.app-shell .waterfall-track .segment.chosen { opacity: 1; }
+.app-shell .interval-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dbeafe; }
+.app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
+.app-shell .interval-navigation button:disabled { opacity: 0.35; }
+.app-shell .interval-navigation span { font-size: 11px; color: #475569; font-variant-numeric: tabular-nums; }
+.app-shell .memory-trend { margin: 20px 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.app-shell .memory-trend h3 { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
+.app-shell .memory-trend p { color: #64748b; font-size: 12px; line-height: 1.6; margin: 0; }
+.app-shell .memory-series { display: flex; flex-wrap: wrap; gap: 16px; margin: 14px 0; }
+.app-shell .memory-series span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+.app-shell .memory-series i { width: 16px; border-top: 2px solid var(--series-color); }
+.app-shell .memory-series .target i { border-top-style: dashed; }
+.app-shell .memory-plot { position: relative; height: 160px; margin: 8px 0 0; background: repeating-linear-gradient(to top,#f1f5f9 0,#f1f5f9 1px,transparent 1px,transparent 25%); }
+.app-shell .memory-plot > svg { width: 100%; height: 100%; overflow: visible; }
+.app-shell .memory-point { position: absolute; width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: transparent; border: 0; }
+.app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--series-color); }
+.app-shell .memory-point[aria-pressed="true"]::after { inset: 1px; box-shadow: 0 0 0 3px #fff,0 0 0 4px var(--series-color); }
+.app-shell .memory-point:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
+.app-shell .memory-scale { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-shell .memory-reading { min-height: 38px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+.app-shell .gmp-diagram > div:nth-child(3) { background: #f5f3ff; border-color: #ddd6fe; }
+.app-shell .gmp-diagram > div:nth-child(3) strong { color: #6d28d9; }
+.app-shell .gmp-diagram > div:nth-child(5) { background: #fffbeb; border-color: #fde68a; }
+.app-shell .gmp-diagram > div:nth-child(5) strong { color: #92400e; }
+@media (hover: hover) and (pointer: fine) {
+  .app-shell .memory-point:hover::after { inset: 1px; box-shadow: 0 0 0 2px #fff; }
+  .app-shell .waterfall-track .segment:hover { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html[data-motion-input="pointer"] .app-shell .waterfall-track .segment { transition: opacity 100ms ease; }
+}
 
 .app-shell * { scrollbar-width: thin; scrollbar-color: #c4c8ce transparent; }
 .app-shell *::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -404,6 +437,7 @@ export default function App() {
     [runs, setRuns] = useState<Report[]>([]);
   const [timelineZoom, setTimelineZoom] = useState(1);
   const waterfallViewport = useRef<HTMLDivElement>(null);
+  const [waterfallWidth, setWaterfallWidth] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   // biome-ignore lint/correctness/useExhaustiveDependencies: Reset feedback whenever the copied source changes.
   useEffect(() => {
@@ -693,6 +727,20 @@ export default function App() {
     setProgress(100);
     if (waterfallViewport.current) waterfallViewport.current.scrollLeft = 0;
   }, [trace]);
+  useEffect(() => {
+    if (!trace || view !== 'Timeline') return;
+    const viewport = waterfallViewport.current;
+    if (!viewport) return;
+    const observer = new ResizeObserver(([entry]) => setWaterfallWidth(entry.contentRect.width));
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [trace, view]);
+  const tickCount =
+    (waterfallWidth - 140) * timelineZoom >= 420
+      ? 5
+      : (waterfallWidth - 140) * timelineZoom >= 200
+        ? 3
+        : 2;
   const eventsById = useMemo(() => new Map(trace?.events.map((item) => [item.id, item])), [trace]);
   const visible = useMemo(
     () =>
@@ -713,6 +761,16 @@ export default function App() {
         : undefined,
     [trace, event],
   );
+  const selectedSegments =
+    trace?.goroutines
+      .find((g) => g.id === event?.g)
+      ?.segments.filter(
+        (segment) =>
+          segment.end > segment.start &&
+          segment.state !== 'NotExist' &&
+          eventsById.has(segment.event),
+      ) ?? [];
+  const selectedSegmentIndex = selectedSegments.findIndex((segment) => segment.event === event?.id);
   const metricEvents = trace?.events.filter((e) => e.kind === 'Metric') ?? [];
   const annotations = distributed.flatMap((p, index) =>
     (p.report.trace?.events ?? [])
@@ -1406,7 +1464,10 @@ export default function App() {
                             <div className="waterfall-line waterfall-axis">
                               <span className="waterfall-label text-[12px]">Goroutine</span>
                               <div className="waterfall-ticks">
-                                {[0, 0.25, 0.5, 0.75, 1].map((n) => (
+                                {Array.from(
+                                  { length: tickCount },
+                                  (_, index) => index / (tickCount - 1),
+                                ).map((n) => (
                                   <small
                                     key={n}
                                     style={{
@@ -1425,10 +1486,28 @@ export default function App() {
                                 key={g.id}
                                 data-selected={event?.g === g.id}
                               >
-                                <div className="waterfall-label" title={g.name}>
+                                <button
+                                  type="button"
+                                  className="waterfall-label"
+                                  title={g.name}
+                                  aria-label={`Inspect intervals for G${g.id}`}
+                                  onClick={() => {
+                                    const first = g.segments.find(
+                                      (segment) =>
+                                        segment.end > segment.start &&
+                                        segment.state !== 'NotExist' &&
+                                        eventsById.has(segment.event),
+                                    );
+                                    const recorded = first && eventsById.get(first.event);
+                                    if (recorded) {
+                                      setPlaying(false);
+                                      selectEvent(recorded);
+                                    }
+                                  }}
+                                >
                                   <strong>G{g.id}</strong>
                                   <small>{g.name || 'Unnamed goroutine'}</small>
-                                </div>
+                                </button>
                                 <div className="waterfall-track">
                                   {g.segments
                                     .filter(
@@ -1504,6 +1583,44 @@ export default function App() {
                               Select a colored interval for details. Zoom in to inspect short
                               intervals; use playback to reveal the capture over time.
                             </p>
+                          )}
+                          {selectedSegmentIndex >= 0 && (
+                            <div className="interval-navigation">
+                              <button
+                                type="button"
+                                aria-label="Previous interval"
+                                disabled={selectedSegmentIndex === 0}
+                                onClick={() => {
+                                  setPlaying(false);
+                                  selectEvent(
+                                    eventsById.get(
+                                      selectedSegments[selectedSegmentIndex - 1].event,
+                                    )!,
+                                  );
+                                }}
+                              >
+                                <ArrowLeft size={14} />
+                              </button>
+                              <span>
+                                Interval {selectedSegmentIndex + 1} of {selectedSegments.length} · G
+                                {event?.g}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label="Next interval"
+                                disabled={selectedSegmentIndex === selectedSegments.length - 1}
+                                onClick={() => {
+                                  setPlaying(false);
+                                  selectEvent(
+                                    eventsById.get(
+                                      selectedSegments[selectedSegmentIndex + 1].event,
+                                    )!,
+                                  );
+                                }}
+                              >
+                                <ArrowRight size={14} />
+                              </button>
+                            </div>
                           )}
                         </div>
                         <div className="timeline-footer">
@@ -1792,24 +1909,12 @@ export default function App() {
                       </div>
                       {metricEvents.length > 0 && (
                         <>
-                          <h3 className="subheading">Runtime metric samples</h3>
-                          <div className="metric-chart">
-                            {metricEvents
-                              .filter((e) => e.category?.includes('heap'))
-                              .map((e) => (
-                                <button
-                                  type="button"
-                                  key={e.id}
-                                  title={`${e.category}: ${e.value}`}
-                                  aria-label={`${e.category}: ${e.value}`}
-                                  aria-pressed={event?.id === e.id}
-                                  style={{
-                                    height: `${Math.max(2, ((e.value ?? 0) / Math.max(...metricEvents.map((e) => e.value ?? 0), 1)) * 100)}%`,
-                                  }}
-                                  onClick={() => selectEvent(e)}
-                                />
-                              ))}
-                          </div>
+                          <MemoryTrend
+                            events={metricEvents}
+                            duration={trace!.duration}
+                            selected={event?.id}
+                            onSelect={selectEvent}
+                          />
                           <EventList
                             events={trace!.events.filter(
                               (e) => e.kind.includes('Range') && e.detail.includes('GC'),
@@ -2310,8 +2415,8 @@ export default function App() {
                         <span
                           className="state-chip"
                           style={{
-                            background: stateColor(event.to ?? ''),
-                            color: ['Running', 'Runnable'].includes(event.to ?? '')
+                            background: waterfallColor(event.to ?? ''),
+                            color: Object.hasOwn(waterfallColors, event.to ?? '')
                               ? '#fff'
                               : '#171717',
                           }}
@@ -2940,6 +3045,136 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
     </>
   );
 }
+const memorySeries = [
+  { category: '/memory/classes/heap/objects:bytes', label: 'Heap in use', color: '#2563eb' },
+  { category: '/gc/heap/goal:bytes', label: 'GC target', color: '#7c3aed' },
+];
+const memorySize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+
+function MemoryTrend({
+  events,
+  duration,
+  selected,
+  onSelect,
+}: {
+  events: Event[];
+  duration: number;
+  selected?: number;
+  onSelect: (event: Event) => void;
+}) {
+  const series = memorySeries.map((item) => ({
+    ...item,
+    points: events.filter(
+      (event) => event.category === item.category && Number.isFinite(event.value),
+    ),
+  }));
+  const maximum =
+    series.reduce(
+      (max, item) => item.points.reduce((value, point) => Math.max(value, point.value ?? 0), max),
+      1,
+    ) * 1.1;
+  const x = (time: number) => Math.max(0, Math.min(1, time / Math.max(1, duration)));
+  const y = (value: number) => 1 - Math.max(0, value) / maximum;
+  const active = events.find(
+    (event) =>
+      event.id === selected && memorySeries.some((item) => item.category === event.category),
+  );
+  if (!series.some((item) => item.points.length)) return null;
+  return (
+    <section className="memory-trend" aria-label="Heap usage and GC target over time">
+      <h3>Heap over this capture</h3>
+      <p>Recorded heap samples, with the last observed GC target shown separately.</p>
+      <div className="memory-series">
+        {series
+          .filter((item) => item.points.length)
+          .map((item) => (
+            <span
+              key={item.category}
+              className={item.category === '/gc/heap/goal:bytes' ? 'target' : ''}
+              style={{ '--series-color': item.color } as React.CSSProperties}
+            >
+              <i aria-hidden="true" />
+              {item.label} · {memorySize(item.points[item.points.length - 1].value ?? 0)}
+            </span>
+          ))}
+      </div>
+      <div className="memory-scale">
+        <span>{memorySize(maximum)}</span>
+        <span>Heap size</span>
+      </div>
+      <div className="memory-plot">
+        <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+          {series.map((item, index) => {
+            if (!item.points.length) return null;
+            const points = item.points.map((point) => [
+              x(point.time) * 1000,
+              y(point.value ?? 0) * 160,
+            ]);
+            const path =
+              points
+                .map(([left, top], i) =>
+                  i === 0
+                    ? `M ${left} ${top}`
+                    : index === 1
+                      ? `H ${left} V ${top}`
+                      : `L ${left} ${top}`,
+                )
+                .join(' ') + (index === 1 ? ' H 1000' : '');
+            return (
+              <React.Fragment key={item.category}>
+                {index === 0 && (
+                  <path
+                    d={`${path} L ${points[points.length - 1][0]} 160 L ${points[0][0]} 160 Z`}
+                    fill={item.color}
+                    fillOpacity="0.08"
+                  />
+                )}
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={item.color}
+                  strokeWidth="2"
+                  strokeDasharray={index === 1 ? '5 4' : undefined}
+                  vectorEffect="non-scaling-stroke"
+                />
+              </React.Fragment>
+            );
+          })}
+        </svg>
+        {series.flatMap((item) =>
+          item.points.map((point) => (
+            <button
+              key={point.id}
+              type="button"
+              className="memory-point"
+              style={
+                {
+                  left: `${x(point.time) * 100}%`,
+                  top: `${y(point.value ?? 0) * 100}%`,
+                  '--series-color': item.color,
+                } as React.CSSProperties
+              }
+              aria-label={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
+              title={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
+              aria-pressed={point.id === selected}
+              onClick={() => onSelect(point)}
+            />
+          )),
+        )}
+      </div>
+      <div className="memory-scale">
+        <span>{ns(0)}</span>
+        <span>{ns(duration)}</span>
+      </div>
+      <p className="memory-reading">
+        {active
+          ? `${memorySeries.find((item) => item.category === active.category)?.label}: ${memorySize(active.value ?? 0)} at ${ns(active.time)}`
+          : 'Select a sample for its value and timestamp. Lines connect recorded observations.'}
+      </p>
+    </section>
+  );
+}
+
 function ProfileView({
   profiles,
   onRun,
