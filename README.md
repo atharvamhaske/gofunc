@@ -41,9 +41,9 @@ memory-constrained machines. For the interactive terminal UI, run `make tui`.
 <details>
 <summary>See the CLI and terminal UI</summary>
 
-<img src="docs/readme/cli.png" alt="Actual gofunc CLI help showing runtime, test, build, and inspection commands" width="100%">
+<img src="docs/readme/cli-charm.png" alt="Actual gofunc CLI help showing runtime, test, build, and inspection commands" width="100%">
 
-CLI help from the local binary.
+Current CLI help, rendered from terminal output with Charm Lip Gloss colours.
 
 <img src="docs/readme/tui.png" alt="OpenTUI rendering a real Worker Pool report with source, events, and output" width="100%">
 
