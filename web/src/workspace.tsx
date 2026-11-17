@@ -86,12 +86,25 @@ const labFeedbackStyles = `
 .app-shell .gmp-table :is(th,td):nth-child(2), .app-shell .gmp-table :is(th,td):nth-child(3) { text-align: right; }
 .app-shell .gmp-table tr[data-selected="true"] td { background: #eff6ff; }
 .app-shell .gmp-table td:last-child { overflow-wrap: anywhere; max-width: 180px; }
-.app-shell .gmp-diagram { display: grid; grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr); gap: 8px; }
-.app-shell .gmp-diagram > div { min-width: 0; padding: 16px 10px; border-color: #dbeafe; background: #f8fbff; }
-.app-shell .gmp-diagram > svg { width: 16px; color: #93b4ed; }
-.app-shell .gmp-diagram strong { font-size: clamp(14px,2cqi,20px); line-height: 1.45; color: #1d4ed8; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.app-shell .gmp-diagram small { color: #475569; }
-.app-shell .gmp-diagram span { font-size: 11px; line-height: 1.5; }
+.app-shell .gmp-context { margin: 20px 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; container-type: inline-size; }
+.app-shell .gmp-context-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+.app-shell .gmp-context-header h3 { margin: 0; font-size: 13px; font-weight: 600; color: #334155; }
+.app-shell .gmp-context-header time { font: 11px var(--font-mono); color: #64748b; font-variant-numeric: tabular-nums; }
+.app-shell .gmp-diagram { display: grid; grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr); gap: 8px; margin: 0; align-items: stretch; }
+.app-shell .gmp-diagram > div { --context-accent: #2563eb; --context-tint: #eff6ff; min-width: 0; padding: 12px; border: 1px solid #e2e8f0; background: linear-gradient(150deg,var(--context-tint),#fff 65%); border-radius: 8px; text-align: left; }
+.app-shell .gmp-diagram > svg { width: 16px; align-self: center; color: #94a3b8; }
+.app-shell .gmp-diagram strong { font-size: clamp(13px,3cqi,18px); line-height: 1.5; margin: 12px 0 6px; color: #0f172a; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.app-shell .gmp-diagram small { display: flex; align-items: center; gap: 7px; color: #475569; font-size: 11px; font-weight: 500; }
+.app-shell .gmp-diagram small i { display: inline-grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; background: var(--context-tint); color: var(--context-accent); font: 11px var(--font-mono); font-style: normal; }
+.app-shell .gmp-diagram span { display: block; font-size: 11px; line-height: 1.5; color: #64748b; }
+.app-shell .gmp-context-note { margin: 12px 0 0; font-size: 11px; color: #64748b; line-height: 1.6; }
+@container (max-width: 440px) {
+  .app-shell .gmp-diagram { grid-template-columns: minmax(0,1fr); gap: 5px; }
+  .app-shell .gmp-diagram > div { display: grid; grid-template-columns: 110px minmax(0,1fr); align-items: center; column-gap: 8px; padding: 10px 12px; }
+  .app-shell .gmp-diagram strong { margin: 0; font-size: 14px; }
+  .app-shell .gmp-diagram span { grid-column: 2; }
+  .app-shell .gmp-diagram > svg { transform: rotate(90deg); margin-left: 21px; height: 14px; }
+}
 .app-shell .stats-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); }
 .app-shell .stats-grid .metric { min-width: 0; }
 .app-shell .stats-grid .metric strong { overflow-wrap: anywhere; }
@@ -152,10 +165,8 @@ const labFeedbackStyles = `
 .app-shell .memory-point:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .memory-scale { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app-shell .memory-reading { min-height: 38px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #f1f5f9; }
-.app-shell .gmp-diagram > div:nth-child(3) { background: #f5f3ff; border-color: #ddd6fe; }
-.app-shell .gmp-diagram > div:nth-child(3) strong { color: #6d28d9; }
-.app-shell .gmp-diagram > div:nth-child(5) { background: #fffbeb; border-color: #fde68a; }
-.app-shell .gmp-diagram > div:nth-child(5) strong { color: #92400e; }
+.app-shell .gmp-diagram > div:nth-child(3) { --context-accent: #7c3aed; --context-tint: #f5f3ff; }
+.app-shell .gmp-diagram > div:nth-child(5) { --context-accent: #0f766e; --context-tint: #f0fdfa; }
 @media (hover: hover) and (pointer: fine) {
   .app-shell .memory-point:hover::after { inset: 1px; box-shadow: 0 0 0 2px #fff; }
   .app-shell .waterfall-track .segment:hover { opacity: 1; }
@@ -1806,25 +1817,54 @@ export default function App() {
                           </p>
                         )}
                         {event ? (
-                          <div className="gmp-diagram">
-                            {[
-                              ['G', event?.g, 'Goroutine'],
-                              ['P', event?.p, 'Processor'],
-                              ['M', event?.m, 'OS thread'],
-                            ].map(([letter, id, label], i) => (
-                              <React.Fragment key={String(letter)}>
-                                {i > 0 && <ArrowRight size={20} />}
-                                <div>
-                                  <small>{label}</small>
-                                  <strong>
-                                    {letter}
-                                    {typeof id === 'number' && id >= 0 ? id : '?'}
-                                  </strong>
-                                  <span>recorded event context</span>
-                                </div>
-                              </React.Fragment>
-                            ))}
-                          </div>
+                          <section className="gmp-context" aria-label="Selected scheduler context">
+                            <header className="gmp-context-header">
+                              <h3>Scheduler context</h3>
+                              <time>At {ns(event.time)}</time>
+                            </header>
+                            <div className="gmp-diagram">
+                              {[
+                                {
+                                  letter: 'G',
+                                  id: event.g,
+                                  label: 'Goroutine',
+                                  detail: 'Concurrent task',
+                                },
+                                {
+                                  letter: 'P',
+                                  id: event.p,
+                                  label: 'Processor',
+                                  detail: 'Go execution resource',
+                                },
+                                {
+                                  letter: 'M',
+                                  id: event.m,
+                                  label: 'OS thread',
+                                  detail: 'Operating system thread',
+                                },
+                              ].map(({ letter, id, label, detail }, i) => (
+                                <React.Fragment key={letter}>
+                                  {i > 0 && <ArrowRight size={16} aria-hidden="true" />}
+                                  <div>
+                                    <small>
+                                      <i aria-hidden="true">{letter}</i>
+                                      {label}
+                                    </small>
+                                    <strong>
+                                      {typeof id === 'number' && id >= 0
+                                        ? `${letter}${id}`
+                                        : 'Not recorded'}
+                                    </strong>
+                                    <span>{detail}</span>
+                                  </div>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                            <p className="gmp-context-note">
+                              Context recorded for this event. Assignments can change during the
+                              run.
+                            </p>
+                          </section>
                         ) : (
                           <p className="mb-4 text-sm text-neutral-500">
                             Select a goroutine to see its recorded G → P → M context.
