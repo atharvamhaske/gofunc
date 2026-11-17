@@ -87,25 +87,6 @@ const labFeedbackStyles = `
 .app-shell .gmp-table :is(th,td):nth-child(2), .app-shell .gmp-table :is(th,td):nth-child(3) { text-align: right; }
 .app-shell .gmp-table tr[data-selected="true"] td { background: #eff6ff; }
 .app-shell .gmp-table td:last-child { overflow-wrap: anywhere; max-width: 180px; }
-.app-shell .gmp-context { margin: 20px 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; container-type: inline-size; }
-.app-shell .gmp-context-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
-.app-shell .gmp-context-header h3 { margin: 0; font-size: 13px; font-weight: 600; color: #334155; }
-.app-shell .gmp-context-header time { font: 11px var(--font-mono); color: #64748b; font-variant-numeric: tabular-nums; }
-.app-shell .gmp-diagram { display: grid; grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr); gap: 8px; margin: 0; align-items: stretch; }
-.app-shell .gmp-diagram > div { --context-accent: #2563eb; --context-tint: #eff6ff; min-width: 0; padding: 12px; border: 1px solid #e2e8f0; background: linear-gradient(150deg,var(--context-tint),#fff 65%); border-radius: 8px; text-align: left; }
-.app-shell .gmp-diagram > svg { width: 16px; align-self: center; color: #94a3b8; }
-.app-shell .gmp-diagram strong { font-size: clamp(13px,3cqi,18px); line-height: 1.5; margin: 12px 0 6px; color: #0f172a; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.app-shell .gmp-diagram small { display: flex; align-items: center; gap: 7px; color: #475569; font-size: 11px; font-weight: 500; }
-.app-shell .gmp-diagram small i { display: inline-grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; background: var(--context-tint); color: var(--context-accent); font: 11px var(--font-mono); font-style: normal; }
-.app-shell .gmp-diagram span { display: block; font-size: 11px; line-height: 1.5; color: #64748b; }
-.app-shell .gmp-context-note { margin: 12px 0 0; font-size: 11px; color: #64748b; line-height: 1.6; }
-@container (max-width: 440px) {
-  .app-shell .gmp-diagram { grid-template-columns: minmax(0,1fr); gap: 5px; }
-  .app-shell .gmp-diagram > div { display: grid; grid-template-columns: 110px minmax(0,1fr); align-items: center; column-gap: 8px; padding: 10px 12px; }
-  .app-shell .gmp-diagram strong { margin: 0; font-size: 14px; }
-  .app-shell .gmp-diagram span { grid-column: 2; }
-  .app-shell .gmp-diagram > svg { transform: rotate(90deg); margin-left: 21px; height: 14px; }
-}
 .app-shell .stats-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); }
 .app-shell .stats-grid .metric { min-width: 0; }
 .app-shell .stats-grid .metric strong { overflow-wrap: anywhere; }
@@ -196,8 +177,6 @@ const labFeedbackStyles = `
 .app-shell .memory-point:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .memory-scale { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app-shell .memory-reading { min-height: 38px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #f1f5f9; }
-.app-shell .gmp-diagram > div:nth-child(3) { --context-accent: #7c3aed; --context-tint: #f5f3ff; }
-.app-shell .gmp-diagram > div:nth-child(5) { --context-accent: #0f766e; --context-tint: #f0fdfa; }
 @media (hover: hover) and (pointer: fine) {
   .app-shell .memory-point:hover::after { inset: 1px; box-shadow: 0 0 0 2px #fff; }
   .app-shell .waterfall-track .segment:hover { opacity: 1; }
@@ -277,6 +256,50 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 @media (prefers-reduced-motion: reduce) {
   .app-shell :is(.button, .icon-button):active { transform: none !important; }
 }
+.app-shell .results-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; align-items: start; }
+.app-shell .results-primary { min-width: 0; }
+.app-shell .observation-pane[data-has-results="true"] .results-layout .section-intro h2 { font-size: 16px !important; line-height: 1.4 !important; font-weight: 550 !important; letter-spacing: -.015em !important; }
+.app-shell .observation-pane[data-has-results="true"] .results-layout .section-intro { margin-bottom: 12px !important; }
+.app-shell .results-layout .gmp-table td:last-child { font-size: 11px; }
+
+.app-shell .results-layout .inspector { min-height: 0; min-width: 0; padding: 0; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafbfc; overflow-wrap: anywhere; }
+.app-shell .results-layout .inspector .panel-heading { padding: 10px 12px; margin: 0; font: 500 11px var(--font-sans); letter-spacing: 0; border-bottom: 1px solid #e5e7eb; }
+.app-shell .inspector-toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 4px; background: transparent; color: #64748b; }
+.app-shell .results-layout .inspector .event-title { padding: 12px; margin: 0; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.app-shell .results-layout .inspector > p { padding: 0 12px; font-size: 12px; line-height: 1.6; }
+.app-shell .results-layout .inspector .stack-list { margin: 12px; }
+.app-shell .results-layout .inspector details { margin: 12px; font-size: 12px; }
+.app-shell .event-context { margin: 0 12px 12px; padding: 10px 0; border-block: 1px solid #e5e7eb; display: grid; gap: 8px; }
+.app-shell .event-context > div { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
+.app-shell .event-context dt { color: #64748b; }
+.app-shell .event-context dd { margin: 0; color: #334155; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.app-shell .results-layout .result-table-scroll { max-height: none; margin: 0; border-radius: 6px; }
+.app-shell .results-layout .gmp-table { min-width: 420px; table-layout: fixed; }
+.app-shell .gmp-table .observed-ids { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-shell .results-layout .gmp-table :is(th,td) { padding: 7px 10px; font-size: 12px; vertical-align: middle; }
+.app-shell .results-layout .gmp-table th { font-size: 11px; color: #64748b; background: #fafafa; }
+.app-shell .results-layout .gmp-table td button { min-height: 22px; font: 500 12px var(--font-mono); }
+.app-shell .results-layout .gmp-table tr[data-selected=true] td { background: #eff6ff; }
+.app-shell .results-layout .gmp-table tr[data-selected=true] td:first-child { box-shadow: inset 2px 0 #2563eb; }
+.app-shell .goroutine-dot { width: 5px; height: 5px; border-radius: 50%; background: #64748b; }
+.app-shell .scheduler-toolbar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.app-shell .scheduler-toolbar input { width: 100%; min-width: 0; height: 32px; padding: 6px 10px; font-size: 12px; border: 1px solid #e5e7eb; border-radius: 6px; }
+.app-shell .scheduler-toolbar > span { flex-shrink: 0; font-size: 11px; color: #64748b; }
+.app-shell .result-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 0; font-size: 11px; color: #64748b; }
+.app-shell .result-pagination > span { margin-right: auto; }
+.app-shell .result-pagination button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #e5e7eb; border-radius: 5px; background: #fff; }
+.app-shell .result-pagination button:disabled { opacity: .35; }
+.app-shell .result-disclosure { border-top: 1px solid #e5e7eb; padding: 12px 0; font-size: 12px; }
+.app-shell .result-disclosure summary { font-size: 12px; color: #475569; }
+.app-shell .results-layout .event-list { max-height: none; overflow: visible; }
+.app-shell .results-layout .event-list > button { padding: 8px 0; font-size: 11px; gap: 8px; flex-wrap: wrap; }
+.app-shell .results-layout .event-list > button time { font-size: 11px; }
+.app-shell .playback-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 76px; min-height: 32px; padding: 6px 10px; border: 1px solid #dbe2ea; border-radius: 6px; background: #fff; color: #334155; font-size: 12px; }
+@container (min-width: 700px) {
+  .app-shell .results-layout[data-inspecting=true] { grid-template-columns: minmax(0,1fr) 220px; gap: 16px; }
+  .app-shell .results-layout[data-inspecting=true] .inspector { position: sticky; top: 0; }
+}
+
 `;
 
 function LabScrollArea({ children }: { children: React.ReactNode }) {
@@ -478,6 +501,8 @@ export default function App() {
     [playing, setPlaying] = useState(false),
     [runs, setRuns] = useState<Report[]>([]);
   const [timelineZoom, setTimelineZoom] = useState(1);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [schedulerPage, setSchedulerPage] = useState(0);
   const waterfallViewport = useRef<HTMLDivElement>(null);
   const [waterfallWidth, setWaterfallWidth] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -658,6 +683,7 @@ export default function App() {
   });
   function selectEvent(e: Event) {
     setEvent(e);
+    setInspectorOpen(true);
     const frame = [...e.stack, ...(e.resourceStack ?? [])].find((f) => f.file.endsWith('/main.go'));
     if (
       report?.source === source &&
@@ -747,18 +773,6 @@ export default function App() {
     const animation = animateFeedback(runAction.current, [{ opacity: 0.65 }, { opacity: 1 }], 110);
     return () => animation?.cancel();
   }, [busy]);
-  useEffect(() => {
-    if (view !== 'G-M-P' || !event || matchMedia('(prefers-reduced-motion: reduce)').matches)
-      return;
-    const context = feedbackRoot.current?.querySelector<HTMLElement>('.gmp-diagram');
-    if (!context) return;
-    const animation = animateFeedback(
-      context,
-      [{ backgroundColor: '#eff6ff' }, { backgroundColor: 'transparent' }],
-      180,
-    );
-    return () => animation?.cancel();
-  }, [view, event]);
 
   const categories = [...new Set(catalog.map((l) => l.category))];
   const trace = report?.trace;
@@ -813,6 +827,11 @@ export default function App() {
           eventsById.has(segment.event),
       ) ?? [];
   const selectedSegmentIndex = selectedSegments.findIndex((segment) => segment.event === event?.id);
+  const schedulerRows = (trace?.goroutines ?? []).filter((g) =>
+    `${g.id} ${g.name}`.toLowerCase().includes(filter.toLowerCase()),
+  );
+  const schedulerPages = Math.max(1, Math.ceil(schedulerRows.length / 10));
+  const schedulerCurrentPage = Math.min(schedulerPage, schedulerPages - 1);
   const metricEvents = trace?.events.filter((e) => e.kind === 'Metric') ?? [];
   const annotations = distributed.flatMap((p, index) =>
     (p.report.trace?.events ?? [])
@@ -824,7 +843,7 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.view-content_.section-intro]:mb-6! [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:mb-3! [&_.view-content_.section-intro_h2]:text-[clamp(20px,4cqi,26px)]! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.memory-actions]:gap-4! [&_.observation-pane_.button]:min-h-[48px] [&_.observation-pane_.button]:rounded-xl! [&_.observation-pane_.button]:border-[#d4d4d4]! [&_.observation-pane_.button]:bg-white! [&_.observation-pane_.button]:text-neutral-700! [&_.observation-pane_.button]:px-[18px]! [&_.observation-pane_.button]:gap-3! [&_.observation-pane_.button]:shadow-[inset_0_1px_0_#ffffff,0_1px_2px_#17213a0f,0_2px_4px_#17213a05]! [&_.observation-pane_.button:hover]:bg-neutral-50! [&_.observation-pane_.button:hover]:border-neutral-400! [&_.observation-pane_.button:active]:shadow-[inset_0_1px_2px_#17213a0d]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
@@ -1404,1130 +1423,1177 @@ export default function App() {
                   <WorkspaceViewMenu view={view} onSelect={setView} />
                 </div>
                 <LabScrollArea>
-                  {view === 'Challenges' && (
-                    <Challenges
-                      repo={repo}
-                      setRepo={setRepo}
-                      local={local}
-                      onPrepare={(path, trace) => {
-                        setCommand(
-                          JSON.stringify(['go', 'test', ...(trace ? [] : ['-race']), `./${path}`]),
-                        );
-                        setEntry('.');
-                        setMode(trace ? 'trace' : 'run');
-                        setView('Repository');
-                      }}
-                    />
-                  )}
-                  {view === 'Timeline' &&
-                    (trace ? (
-                      <>
-                        <div className="timeline-guide">
-                          <h3>Goroutine activity</h3>
-                          <p>Select an interval to inspect its state, duration, and stack.</p>
-                        </div>
-                        <div className="trace-toolbar">
-                          <span className="live-label">
-                            <span />
-                            Captured trace
-                          </span>
-                          <input
-                            aria-label="Filter goroutines"
-                            placeholder="Filter goroutines…"
-                            value={filter}
-                            onChange={(e) => setFilter(e.target.value)}
-                          />
-                          <label className="checkbox">
-                            <input
-                              type="checkbox"
-                              checked={runtimeRows}
-                              onChange={(e) => setRuntimeRows(e.target.checked)}
-                            />
-                            Include runtime rows
-                          </label>
-                        </div>
-                        <div className="waterfall-controls">
-                          <span className="mr-auto text-[12px] text-neutral-600">
-                            {visible.length} of {trace.goroutines.length} goroutines
-                          </span>
-                          <button
-                            type="button"
-                            className="icon-button"
-                            aria-label="Zoom out timeline"
-                            disabled={timelineZoom === 1}
-                            onClick={() => setTimelineZoom((z) => Math.max(1, z / 2))}
-                          >
-                            −
-                          </button>
-                          <output
-                            className="min-w-10 text-center text-[12px] tabular-nums"
-                            aria-label="Timeline zoom level"
-                          >
-                            {timelineZoom}×
-                          </output>
-                          <button
-                            type="button"
-                            className="icon-button"
-                            aria-label="Zoom in timeline"
-                            disabled={timelineZoom === 8}
-                            onClick={() => setTimelineZoom((z) => Math.min(8, z * 2))}
-                          >
-                            +
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-button px-2! text-[12px]"
-                            onClick={() => {
-                              setTimelineZoom(1);
-                              if (waterfallViewport.current)
-                                waterfallViewport.current.scrollLeft = 0;
-                            }}
-                          >
-                            Reset zoom
-                          </button>
-                        </div>
-                        <section
-                          className="waterfall"
-                          ref={waterfallViewport}
-                          aria-label="Goroutine waterfall"
-                          // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable waterfall needs keyboard access.
-                          tabIndex={0}
-                        >
-                          <div
-                            style={{
-                              width: `calc(140px + (100% - 140px) * ${timelineZoom})`,
-                              minWidth: 360,
-                            }}
-                          >
-                            <div className="waterfall-line waterfall-axis">
-                              <span className="waterfall-label text-[12px]">Goroutine</span>
-                              <div className="waterfall-ticks">
-                                {Array.from(
-                                  { length: tickCount },
-                                  (_, index) => index / (tickCount - 1),
-                                ).map((n) => (
-                                  <small
-                                    key={n}
-                                    style={{
-                                      left: `${n * 100}%`,
-                                      transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
-                                    }}
-                                  >
-                                    {ns(trace.duration * n)}
-                                  </small>
-                                ))}
-                              </div>
+                  <div className="results-layout" data-inspecting={Boolean(event && inspectorOpen)}>
+                    <div className="results-primary">
+                      {view === 'Challenges' && (
+                        <Challenges
+                          repo={repo}
+                          setRepo={setRepo}
+                          local={local}
+                          onPrepare={(path, trace) => {
+                            setCommand(
+                              JSON.stringify([
+                                'go',
+                                'test',
+                                ...(trace ? [] : ['-race']),
+                                `./${path}`,
+                              ]),
+                            );
+                            setEntry('.');
+                            setMode(trace ? 'trace' : 'run');
+                            setView('Repository');
+                          }}
+                        />
+                      )}
+                      {view === 'Timeline' &&
+                        (trace ? (
+                          <>
+                            <div className="timeline-guide">
+                              <h3>Goroutine activity</h3>
+                              <p>Select an interval to inspect its state, duration, and stack.</p>
                             </div>
-                            {visible.map((g) => (
-                              <div
-                                className="waterfall-line"
-                                key={g.id}
-                                data-selected={event?.g === g.id}
-                              >
-                                <button
-                                  type="button"
-                                  className="waterfall-label"
-                                  title={g.name}
-                                  aria-label={`Inspect intervals for G${g.id}`}
-                                  onClick={() => {
-                                    const first = g.segments.find(
-                                      (segment) =>
-                                        segment.end > segment.start &&
-                                        segment.state !== 'NotExist' &&
-                                        eventsById.has(segment.event),
-                                    );
-                                    const recorded = first && eventsById.get(first.event);
-                                    if (recorded) {
-                                      setPlaying(false);
-                                      selectEvent(recorded);
-                                    }
-                                  }}
-                                >
-                                  <strong>G{g.id}</strong>
-                                  <small>{g.name || 'Unnamed goroutine'}</small>
-                                </button>
-                                <div className="waterfall-track">
-                                  {g.segments
-                                    .filter(
-                                      (s) =>
-                                        s.start < (trace.duration * progress) / 100 &&
-                                        s.end > s.start &&
-                                        s.state !== 'NotExist',
-                                    )
-                                    .map((s, i) => {
-                                      const recorded = eventsById.get(s.event);
-                                      const label = `G${g.id}: ${s.state}, ${ns(s.start)} to ${ns(s.end)}, duration ${ns(s.end - s.start)}${s.open ? ', capture boundary' : ''}`;
-                                      return (
-                                        <button
-                                          type="button"
-                                          key={i}
-                                          className={`segment ${event?.id === s.event ? 'chosen' : ''}`}
-                                          style={{
-                                            left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
-                                            width: `${((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100}%`,
-                                            background: waterfallColor(s.state),
-                                          }}
-                                          title={label}
-                                          aria-label={label}
-                                          aria-pressed={event?.id === s.event}
-                                          disabled={!recorded}
-                                          onClick={() => {
-                                            setPlaying(false);
-                                            if (recorded) selectEvent(recorded);
-                                          }}
-                                        />
-                                      );
-                                    })}
-                                  {progress < 100 && (
-                                    <span
-                                      className="waterfall-playhead"
-                                      style={{ left: `${progress}%` }}
-                                    />
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                          {!visible.length && (
-                            <p className="p-4 text-[13px] text-neutral-600">
-                              No goroutines match these filters.
-                            </p>
-                          )}
-                        </section>
-                        <div className="interval-detail">
-                          {event && selectedInterval ? (
-                            <>
-                              <strong>
-                                G{event.g} · {selectedInterval.state} ·{' '}
-                                {ns(selectedInterval.end - selectedInterval.start)}
-                              </strong>
-                              <p>
-                                {ns(selectedInterval.start)} to {ns(selectedInterval.end)}
-                                {selectedInterval.open ? ' · Ends at the capture boundary' : ''}
-                              </p>
-                              {event.reason && <p>{event.reason}</p>}
-                            </>
-                          ) : (
-                            <p>Select an interval or goroutine to inspect its activity.</p>
-                          )}
-                          {selectedSegmentIndex >= 0 && (
-                            <div className="interval-navigation">
+                            <div className="trace-toolbar">
+                              <span className="live-label">
+                                <span />
+                                Captured trace
+                              </span>
+                              <input
+                                aria-label="Filter goroutines"
+                                placeholder="Filter goroutines…"
+                                value={filter}
+                                onChange={(e) => setFilter(e.target.value)}
+                              />
+                              <label className="checkbox">
+                                <input
+                                  type="checkbox"
+                                  checked={runtimeRows}
+                                  onChange={(e) => setRuntimeRows(e.target.checked)}
+                                />
+                                Include runtime rows
+                              </label>
+                            </div>
+                            <div className="waterfall-controls">
+                              <span className="mr-auto text-[12px] text-neutral-600">
+                                {visible.length} of {trace.goroutines.length} goroutines
+                              </span>
                               <button
                                 type="button"
-                                aria-label="Previous interval"
-                                disabled={selectedSegmentIndex === 0}
+                                className="icon-button"
+                                aria-label="Zoom out timeline"
+                                disabled={timelineZoom === 1}
+                                onClick={() => setTimelineZoom((z) => Math.max(1, z / 2))}
+                              >
+                                −
+                              </button>
+                              <output
+                                className="min-w-10 text-center text-[12px] tabular-nums"
+                                aria-label="Timeline zoom level"
+                              >
+                                {timelineZoom}×
+                              </output>
+                              <button
+                                type="button"
+                                className="icon-button"
+                                aria-label="Zoom in timeline"
+                                disabled={timelineZoom === 8}
+                                onClick={() => setTimelineZoom((z) => Math.min(8, z * 2))}
+                              >
+                                +
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-button px-2! text-[12px]"
                                 onClick={() => {
-                                  setPlaying(false);
-                                  selectEvent(
-                                    eventsById.get(
-                                      selectedSegments[selectedSegmentIndex - 1].event,
-                                    )!,
-                                  );
+                                  setTimelineZoom(1);
+                                  if (waterfallViewport.current)
+                                    waterfallViewport.current.scrollLeft = 0;
                                 }}
+                              >
+                                Reset zoom
+                              </button>
+                            </div>
+                            <section
+                              className="waterfall"
+                              ref={waterfallViewport}
+                              aria-label="Goroutine waterfall"
+                              // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable waterfall needs keyboard access.
+                              tabIndex={0}
+                            >
+                              <div
+                                style={{
+                                  width: `calc(140px + (100% - 140px) * ${timelineZoom})`,
+                                  minWidth: 360,
+                                }}
+                              >
+                                <div className="waterfall-line waterfall-axis">
+                                  <span className="waterfall-label text-[12px]">Goroutine</span>
+                                  <div className="waterfall-ticks">
+                                    {Array.from(
+                                      { length: tickCount },
+                                      (_, index) => index / (tickCount - 1),
+                                    ).map((n) => (
+                                      <small
+                                        key={n}
+                                        style={{
+                                          left: `${n * 100}%`,
+                                          transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
+                                        }}
+                                      >
+                                        {ns(trace.duration * n)}
+                                      </small>
+                                    ))}
+                                  </div>
+                                </div>
+                                {visible.map((g) => (
+                                  <div
+                                    className="waterfall-line"
+                                    key={g.id}
+                                    data-selected={event?.g === g.id}
+                                  >
+                                    <button
+                                      type="button"
+                                      className="waterfall-label"
+                                      title={g.name}
+                                      aria-label={`Inspect intervals for G${g.id}`}
+                                      onClick={() => {
+                                        const first = g.segments.find(
+                                          (segment) =>
+                                            segment.end > segment.start &&
+                                            segment.state !== 'NotExist' &&
+                                            eventsById.has(segment.event),
+                                        );
+                                        const recorded = first && eventsById.get(first.event);
+                                        if (recorded) {
+                                          setPlaying(false);
+                                          selectEvent(recorded);
+                                        }
+                                      }}
+                                    >
+                                      <strong>G{g.id}</strong>
+                                      <small>{g.name || 'Unnamed goroutine'}</small>
+                                    </button>
+                                    <div className="waterfall-track">
+                                      {g.segments
+                                        .filter(
+                                          (s) =>
+                                            s.start < (trace.duration * progress) / 100 &&
+                                            s.end > s.start &&
+                                            s.state !== 'NotExist',
+                                        )
+                                        .map((s, i) => {
+                                          const recorded = eventsById.get(s.event);
+                                          const label = `G${g.id}: ${s.state}, ${ns(s.start)} to ${ns(s.end)}, duration ${ns(s.end - s.start)}${s.open ? ', capture boundary' : ''}`;
+                                          return (
+                                            <button
+                                              type="button"
+                                              key={i}
+                                              className={`segment ${event?.id === s.event ? 'chosen' : ''}`}
+                                              style={{
+                                                left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
+                                                width: `${((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100}%`,
+                                                background: waterfallColor(s.state),
+                                              }}
+                                              title={label}
+                                              aria-label={label}
+                                              aria-pressed={event?.id === s.event}
+                                              disabled={!recorded}
+                                              onClick={() => {
+                                                setPlaying(false);
+                                                if (recorded) selectEvent(recorded);
+                                              }}
+                                            />
+                                          );
+                                        })}
+                                      {progress < 100 && (
+                                        <span
+                                          className="waterfall-playhead"
+                                          style={{ left: `${progress}%` }}
+                                        />
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              {!visible.length && (
+                                <p className="p-4 text-[13px] text-neutral-600">
+                                  No goroutines match these filters.
+                                </p>
+                              )}
+                            </section>
+                            <div className="interval-detail">
+                              {event && selectedInterval ? (
+                                <>
+                                  <strong>
+                                    G{event.g} · {selectedInterval.state} ·{' '}
+                                    {ns(selectedInterval.end - selectedInterval.start)}
+                                  </strong>
+                                  <p>
+                                    {ns(selectedInterval.start)} to {ns(selectedInterval.end)}
+                                    {selectedInterval.open ? ' · Ends at the capture boundary' : ''}
+                                  </p>
+                                  {event.reason && <p>{event.reason}</p>}
+                                </>
+                              ) : (
+                                <p>Select an interval or goroutine to inspect its activity.</p>
+                              )}
+                              {selectedSegmentIndex >= 0 && (
+                                <div className="interval-navigation">
+                                  <button
+                                    type="button"
+                                    aria-label="Previous interval"
+                                    disabled={selectedSegmentIndex === 0}
+                                    onClick={() => {
+                                      setPlaying(false);
+                                      selectEvent(
+                                        eventsById.get(
+                                          selectedSegments[selectedSegmentIndex - 1].event,
+                                        )!,
+                                      );
+                                    }}
+                                  >
+                                    <ArrowLeft size={14} />
+                                  </button>
+                                  <span>
+                                    Interval {selectedSegmentIndex + 1} of {selectedSegments.length}{' '}
+                                    · G{event?.g}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label="Next interval"
+                                    disabled={selectedSegmentIndex === selectedSegments.length - 1}
+                                    onClick={() => {
+                                      setPlaying(false);
+                                      selectEvent(
+                                        eventsById.get(
+                                          selectedSegments[selectedSegmentIndex + 1].event,
+                                        )!,
+                                      );
+                                    }}
+                                  >
+                                    <ArrowRight size={14} />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                            <div className="timeline-footer">
+                              <div className="legend">
+                                {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
+                                  <span key={s}>
+                                    <i style={{ background: waterfallColor(s) }} />
+                                    {s}
+                                  </span>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                className="playback-button"
+                                title={
+                                  playing ? 'Pause captured timeline' : 'Play captured timeline'
+                                }
+                                aria-label={
+                                  playing ? 'Pause captured timeline' : 'Play captured timeline'
+                                }
+                                aria-pressed={playing}
+                                onClick={() => {
+                                  if (progress >= 100) setProgress(0);
+                                  setPlaying(!playing);
+                                }}
+                              >
+                                {playing ? <Pause size={14} /> : <Play size={14} />}
+                                <span>
+                                  {playing ? 'Pause' : progress >= 100 ? 'Replay' : 'Play'}
+                                </span>
+                              </button>
+                              <Slider.Root
+                                className="playback-slider"
+                                min={0}
+                                max={100}
+                                step={0.1}
+                                value={progress}
+                                onValueChange={(value) => {
+                                  setPlaying(false);
+                                  setProgress(value);
+                                }}
+                              >
+                                <Slider.Control className="playback-control">
+                                  <Slider.Track className="playback-track">
+                                    <Slider.Indicator className="playback-indicator" />
+                                    <Slider.Thumb
+                                      className="playback-thumb"
+                                      aria-label="Playback position"
+                                      getAriaValueText={(_, value) =>
+                                        ns((trace.duration * value) / 100)
+                                      }
+                                    />
+                                  </Slider.Track>
+                                </Slider.Control>
+                              </Slider.Root>
+                              <output className="text-[12px] tabular-nums text-neutral-600">
+                                {ns((trace.duration * progress) / 100)} / {ns(trace.duration)}
+                              </output>
+                            </div>
+                            <div className="stats-strip chart-summary">
+                              <Metric label="Goroutines" value={String(trace.goroutines.length)} />
+                              <Metric label="Trace duration" value={ns(trace.duration)} />
+                              <Metric label="Events" value={trace.events.length.toLocaleString()} />
+                              <Metric label="Total waiting" value={ns(waitingTime(trace))} />
+                            </div>
+                            <details className="chart-notes">
+                              <summary>How totals are calculated</summary>
+                              <p>
+                                Totals include hidden rows. Waiting is summed across goroutines and
+                                can exceed the capture duration. Waiting alone does not indicate a
+                                leak.
+                              </p>
+                            </details>
+                            {trace.incomplete && (
+                              <div className="notice error">
+                                Partial capture. Missing intervals cannot be reconstructed reliably.
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <Empty
+                            icon={<Activity size={30} />}
+                            title="No execution captured"
+                            text="Capture a run to see when each goroutine runs, waits, or becomes ready. Filter the timeline by goroutine and select an interval to inspect the recorded event. Playback follows the captured run."
+                            action={
+                              <button
+                                type="button"
+                                className="button"
+                                onClick={() => void run({ mode: 'trace' })}
+                              >
+                                <Play size={14} />
+                                Capture a trace
+                              </button>
+                            }
+                          />
+                        ))}
+                      {view === 'G-M-P' &&
+                        (trace ? (
+                          <>
+                            <div className="section-intro">
+                              <h2>Scheduler</h2>
+                              <p>
+                                Compare running and waiting times for each goroutine. Select one to
+                                inspect its recorded events and stack. M identifies a thread and P a
+                                runtime processor. Their IDs describe observations during this
+                                capture, not permanent assignments.
+                              </p>
+                            </div>
+                            <div className="scheduler-toolbar">
+                              <input
+                                aria-label="Filter scheduler goroutines"
+                                placeholder="Find a goroutine…"
+                                value={filter}
+                                onChange={(e) => {
+                                  setFilter(e.target.value);
+                                  setSchedulerPage(0);
+                                }}
+                              />
+                              <span>{schedulerRows.length} goroutines</span>
+                            </div>
+                            <section
+                              className="result-table-scroll"
+                              aria-label="Goroutine runtime observations"
+                              // biome-ignore lint/a11y/noNoninteractiveTabindex: Allow keyboard scrolling of the results table.
+                              tabIndex={0}
+                            >
+                              <table className="gmp-table text-left">
+                                <caption className="sr-only">
+                                  Recorded running and waiting time per goroutine, with observed
+                                  processor and thread IDs
+                                </caption>
+                                <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                                  <tr>
+                                    {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map(
+                                      (label) => (
+                                        <th
+                                          scope="col"
+                                          key={label}
+                                          className="px-3 py-3 font-medium whitespace-nowrap"
+                                        >
+                                          {label}
+                                        </th>
+                                      ),
+                                    )}
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {schedulerRows
+                                    .slice(
+                                      schedulerCurrentPage * 10,
+                                      (schedulerCurrentPage + 1) * 10,
+                                    )
+                                    .map((goroutine) => {
+                                      const running = goroutine.segments.filter(
+                                        (segment) => segment.state === 'Running',
+                                      );
+                                      const waiting = goroutine.segments.filter(
+                                        (segment) => segment.state === 'Waiting',
+                                      );
+                                      const duration = (segments: typeof running) =>
+                                        segments.reduce(
+                                          (total, segment) =>
+                                            total + Math.max(0, segment.end - segment.start),
+                                          0,
+                                        );
+                                      const processors = [
+                                        ...new Set(
+                                          running
+                                            .map((segment) => segment.p)
+                                            .filter((id) => id >= 0),
+                                        ),
+                                      ];
+                                      const threads = [
+                                        ...new Set(
+                                          running
+                                            .map((segment) => segment.m)
+                                            .filter((id) => id >= 0),
+                                        ),
+                                      ];
+                                      const firstRunning = running[0];
+                                      const recorded = firstRunning
+                                        ? eventsById.get(firstRunning.event)
+                                        : undefined;
+                                      return (
+                                        <tr
+                                          key={goroutine.id}
+                                          data-selected={event?.g === goroutine.id}
+                                          className={
+                                            event?.g === goroutine.id
+                                              ? 'bg-neutral-100'
+                                              : 'border-t border-neutral-100'
+                                          }
+                                        >
+                                          <td className="px-3 py-3">
+                                            <button
+                                              type="button"
+                                              disabled={!recorded}
+                                              className="inline-flex min-h-[32px] items-center gap-2 rounded text-left hover:underline"
+                                              onClick={() => recorded && selectEvent(recorded)}
+                                              title={goroutine.name || `Goroutine ${goroutine.id}`}
+                                            >
+                                              <span className="goroutine-dot" aria-hidden="true" />G
+                                              {goroutine.id}
+                                            </button>
+                                          </td>
+                                          <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                                            {ns(duration(running))}
+                                          </td>
+                                          <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+                                            {ns(duration(waiting))}
+                                          </td>
+                                          <td className="px-3 py-3 text-neutral-500">
+                                            <span
+                                              className="observed-ids"
+                                              title={`${processors.map((id) => `P${id}`).join(', ') || '—'} / ${threads.map((id) => `M${id}`).join(', ') || '—'}`}
+                                            >
+                                              {processors.map((id) => `P${id}`).join(', ') || '—'} /{' '}
+                                              {threads.map((id) => `M${id}`).join(', ') || '—'}
+                                            </span>
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                </tbody>
+                              </table>
+                            </section>
+                            {trace.incomplete && (
+                              <p className="callout">
+                                Partial capture: totals include only recorded intervals.
+                              </p>
+                            )}
+                            <nav className="result-pagination" aria-label="Goroutine pages">
+                              <span>
+                                Page {schedulerCurrentPage + 1} of {schedulerPages}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label="Previous goroutine page"
+                                disabled={schedulerCurrentPage === 0}
+                                onClick={() => setSchedulerPage(schedulerCurrentPage - 1)}
                               >
                                 <ArrowLeft size={14} />
                               </button>
-                              <span>
-                                Interval {selectedSegmentIndex + 1} of {selectedSegments.length} · G
-                                {event?.g}
-                              </span>
                               <button
                                 type="button"
-                                aria-label="Next interval"
-                                disabled={selectedSegmentIndex === selectedSegments.length - 1}
-                                onClick={() => {
-                                  setPlaying(false);
-                                  selectEvent(
-                                    eventsById.get(
-                                      selectedSegments[selectedSegmentIndex + 1].event,
-                                    )!,
-                                  );
-                                }}
+                                aria-label="Next goroutine page"
+                                disabled={schedulerCurrentPage + 1 >= schedulerPages}
+                                onClick={() => setSchedulerPage(schedulerCurrentPage + 1)}
                               >
                                 <ArrowRight size={14} />
                               </button>
-                            </div>
-                          )}
-                        </div>
-                        <div className="timeline-footer">
-                          <div className="legend">
-                            {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
-                              <span key={s}>
-                                <i style={{ background: waterfallColor(s) }} />
-                                {s}
-                              </span>
-                            ))}
-                          </div>
-                          <button
-                            type="button"
-                            className="icon-button"
-                            title={playing ? 'Pause captured timeline' : 'Play captured timeline'}
-                            aria-label={
-                              playing ? 'Pause captured timeline' : 'Play captured timeline'
-                            }
-                            aria-pressed={playing}
-                            onClick={() => {
-                              if (progress >= 100) setProgress(0);
-                              setPlaying(!playing);
-                            }}
-                          >
-                            {playing ? <Pause size={14} /> : <Play size={14} />}
-                          </button>
-                          <Slider.Root
-                            className="playback-slider"
-                            min={0}
-                            max={100}
-                            step={0.1}
-                            value={progress}
-                            onValueChange={(value) => {
-                              setPlaying(false);
-                              setProgress(value);
-                            }}
-                          >
-                            <Slider.Control className="playback-control">
-                              <Slider.Track className="playback-track">
-                                <Slider.Indicator className="playback-indicator" />
-                                <Slider.Thumb
-                                  className="playback-thumb"
-                                  aria-label="Playback position"
-                                  getAriaValueText={(_, value) =>
-                                    ns((trace.duration * value) / 100)
-                                  }
-                                />
-                              </Slider.Track>
-                            </Slider.Control>
-                          </Slider.Root>
-                          <output className="text-[12px] tabular-nums text-neutral-600">
-                            {ns((trace.duration * progress) / 100)} / {ns(trace.duration)}
-                          </output>
-                        </div>
-                        <div className="stats-strip chart-summary">
-                          <Metric label="Goroutines" value={String(trace.goroutines.length)} />
-                          <Metric label="Trace duration" value={ns(trace.duration)} />
-                          <Metric label="Events" value={trace.events.length.toLocaleString()} />
-                          <Metric label="Total waiting" value={ns(waitingTime(trace))} />
-                        </div>
-                        <details className="chart-notes">
-                          <summary>How totals are calculated</summary>
-                          <p>
-                            Totals include hidden rows. Waiting is summed across goroutines and can
-                            exceed the capture duration. Waiting alone does not indicate a leak.
-                          </p>
-                        </details>
-                        {trace.incomplete && (
-                          <div className="notice error">
-                            Partial capture. Missing intervals cannot be reconstructed reliably.
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <Empty
-                        icon={<Activity size={30} />}
-                        title="No execution captured"
-                        text="Capture a run to see when each goroutine runs, waits, or becomes ready. Filter the timeline by goroutine and select an interval to inspect the recorded event. Playback follows the captured run."
-                        action={
-                          <button
-                            type="button"
-                            className="button"
-                            onClick={() => void run({ mode: 'trace' })}
-                          >
-                            <Play size={14} />
-                            Capture a trace
-                          </button>
-                        }
-                      />
-                    ))}
-                  {view === 'G-M-P' &&
-                    (trace ? (
-                      <>
-                        <div className="section-intro">
-                          <h2>Goroutines across the runtime</h2>
-                          <p>
-                            Compare running and waiting times for each goroutine. Select one to
-                            inspect its recorded events and stack. M identifies a thread and P a
-                            runtime processor. Their IDs describe observations during this capture,
-                            not permanent assignments.
-                          </p>
-                        </div>
-                        <section
-                          className="result-table-scroll"
-                          aria-label="Goroutine runtime observations"
-                          // biome-ignore lint/a11y/noNoninteractiveTabindex: Allow keyboard scrolling of the results table.
-                          tabIndex={0}
-                        >
-                          <table className="gmp-table text-left">
-                            <caption className="sr-only">
-                              Recorded running and waiting time per goroutine, with observed
-                              processor and thread IDs
-                            </caption>
-                            <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
-                              <tr>
-                                {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map(
-                                  (label) => (
-                                    <th
-                                      scope="col"
-                                      key={label}
-                                      className="px-3 py-3 font-medium whitespace-nowrap"
+                            </nav>
+                            <details className="result-disclosure">
+                              <summary className="cursor-pointer text-sm font-medium">
+                                Recorded running events
+                              </summary>
+                              <EventList
+                                events={trace.events.filter((e) => e.to === 'Running')}
+                                select={selectEvent}
+                              />
+                            </details>
+                            <details className="result-disclosure">
+                              <summary className="cursor-pointer text-sm font-medium">
+                                Goroutine creation relationships
+                              </summary>
+                              <div className="creation-graph">
+                                {trace.goroutines
+                                  .filter((g) => g.parent >= 0)
+                                  .map((g) => (
+                                    <button
+                                      type="button"
+                                      key={g.id}
+                                      onClick={() => {
+                                        const e = trace.events.find(
+                                          (e) => e.g === g.id && e.from === 'NotExist',
+                                        );
+                                        if (e) selectEvent(e);
+                                      }}
                                     >
-                                      {label}
-                                    </th>
-                                  ),
-                                )}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {trace.goroutines.map((goroutine) => {
-                                const running = goroutine.segments.filter(
-                                  (segment) => segment.state === 'Running',
-                                );
-                                const waiting = goroutine.segments.filter(
-                                  (segment) => segment.state === 'Waiting',
-                                );
-                                const duration = (segments: typeof running) =>
-                                  segments.reduce(
-                                    (total, segment) =>
-                                      total + Math.max(0, segment.end - segment.start),
-                                    0,
-                                  );
-                                const processors = [
-                                  ...new Set(
-                                    running.map((segment) => segment.p).filter((id) => id >= 0),
-                                  ),
-                                ];
-                                const threads = [
-                                  ...new Set(
-                                    running.map((segment) => segment.m).filter((id) => id >= 0),
-                                  ),
-                                ];
-                                const firstRunning = running[0];
-                                const recorded = firstRunning
-                                  ? eventsById.get(firstRunning.event)
-                                  : undefined;
-                                return (
-                                  <tr
-                                    key={goroutine.id}
-                                    data-selected={event?.g === goroutine.id}
-                                    className={
-                                      event?.g === goroutine.id
-                                        ? 'bg-neutral-100'
-                                        : 'border-t border-neutral-100'
-                                    }
-                                  >
-                                    <td className="px-3 py-3">
-                                      <button
-                                        type="button"
-                                        disabled={!recorded}
-                                        className="inline-flex min-h-[32px] items-center gap-2 rounded text-left hover:underline"
-                                        onClick={() => recorded && selectEvent(recorded)}
-                                        title={goroutine.name || `Goroutine ${goroutine.id}`}
-                                      >
-                                        <Activity size={14} aria-hidden="true" />G{goroutine.id}
-                                      </button>
-                                    </td>
-                                    <td className="px-3 py-3 whitespace-nowrap tabular-nums">
-                                      {ns(duration(running))}
-                                    </td>
-                                    <td className="px-3 py-3 whitespace-nowrap tabular-nums">
-                                      {ns(duration(waiting))}
-                                    </td>
-                                    <td className="px-3 py-3 text-neutral-500">
-                                      {processors.map((id) => `P${id}`).join(', ') || '—'} /{' '}
-                                      {threads.map((id) => `M${id}`).join(', ') || '—'}
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </section>
-                        {trace.incomplete && (
-                          <p className="callout">
-                            Partial capture: totals include only recorded intervals.
-                          </p>
-                        )}
-                        {event ? (
-                          <section className="gmp-context" aria-label="Selected scheduler context">
-                            <header className="gmp-context-header">
-                              <h3>Scheduler context</h3>
-                              <time>At {ns(event.time)}</time>
-                            </header>
-                            <div className="gmp-diagram">
-                              {[
-                                {
-                                  letter: 'G',
-                                  id: event.g,
-                                  label: 'Goroutine',
-                                  detail: 'Concurrent task',
-                                },
-                                {
-                                  letter: 'P',
-                                  id: event.p,
-                                  label: 'Processor',
-                                  detail: 'Go execution resource',
-                                },
-                                {
-                                  letter: 'M',
-                                  id: event.m,
-                                  label: 'OS thread',
-                                  detail: 'Operating system thread',
-                                },
-                              ].map(({ letter, id, label, detail }, i) => (
-                                <React.Fragment key={letter}>
-                                  {i > 0 && <ArrowRight size={16} aria-hidden="true" />}
-                                  <div>
-                                    <small>
-                                      <i aria-hidden="true">{letter}</i>
-                                      {label}
-                                    </small>
-                                    <strong>
-                                      {typeof id === 'number' && id >= 0
-                                        ? `${letter}${id}`
-                                        : 'Not recorded'}
-                                    </strong>
-                                    <span>{detail}</span>
-                                  </div>
-                                </React.Fragment>
-                              ))}
-                            </div>
-                            <p className="gmp-context-note">
-                              Context recorded for this event. Assignments can change during the
-                              run.
-                            </p>
-                          </section>
+                                      G{g.parent}
+                                      <ArrowRight size={13} />G{g.id}
+                                    </button>
+                                  ))}
+                              </div>
+                            </details>
+                          </>
                         ) : (
-                          <p className="mb-4 text-sm text-neutral-500">
-                            Select a goroutine to see its recorded G → P → M context.
-                          </p>
-                        )}
-                        <details className="mb-4 rounded-lg border border-neutral-200 p-3">
-                          <summary className="cursor-pointer text-sm font-medium">
-                            Recorded running events
-                          </summary>
-                          <EventList
-                            events={trace.events.filter((e) => e.to === 'Running')}
-                            select={selectEvent}
-                          />
-                        </details>
-                        <details className="rounded-lg border border-neutral-200 p-3">
-                          <summary className="cursor-pointer text-sm font-medium">
-                            Goroutine creation relationships
-                          </summary>
-                          <div className="creation-graph">
-                            {trace.goroutines
-                              .filter((g) => g.parent >= 0)
-                              .map((g) => (
-                                <button
-                                  type="button"
-                                  key={g.id}
-                                  onClick={() => {
-                                    const e = trace.events.find(
-                                      (e) => e.g === g.id && e.from === 'NotExist',
-                                    );
-                                    if (e) selectEvent(e);
-                                  }}
-                                >
-                                  G{g.parent}
-                                  <ArrowRight size={13} />G{g.id}
-                                </button>
-                              ))}
-                          </div>
-                        </details>
-                      </>
-                    ) : (
-                      <Empty
-                        icon={<Boxes size={30} />}
-                        title="See how Go schedules goroutines"
-                        text="G means goroutine, M means operating-system thread, and P is the runtime resource a thread needs to execute Go code. Capture a trace to inspect running and waiting times and the thread and processor IDs recorded for each goroutine."
-                        action={
-                          <button
-                            type="button"
-                            className="button"
-                            onClick={() => void run({ mode: 'trace' })}
-                          >
-                            <Play size={14} />
-                            Capture a scheduler trace
-                          </button>
-                        }
-                      />
-                    ))}
-                  {view === 'Memory & GC' && (
-                    <>
-                      <div className="section-intro">
-                        <div
-                          className="memory-intro-icon mx-auto mb-6 flex size-10 items-center justify-center text-[#0055ff]"
-                          aria-hidden="true"
-                        >
-                          <MemoryStick size={30} />
-                        </div>
-                        <h2>Inspect memory use and garbage collection</h2>
-                        <p>
-                          Collect profiles to find functions that allocate memory, or run with GC
-                          diagnostics to inspect collection activity. Change GOGC and repeat the run
-                          to compare results. Use escape analysis to inspect heap-allocation
-                          decisions. Profiling adds overhead.
-                        </p>
-                      </div>
-                      {metricEvents.length > 0 && (
-                        <>
-                          <MemoryTrend
-                            events={metricEvents}
-                            duration={trace!.duration}
-                            selected={event?.id}
-                            onSelect={selectEvent}
-                          />
-                          <EventList
-                            events={trace!.events.filter(
-                              (e) => e.kind.includes('Range') && e.detail.includes('GC'),
-                            )}
-                            select={selectEvent}
-                          />
-                        </>
-                      )}
-                      {report && (
-                        <details className="chart-notes">
-                          <summary>Run statistics</summary>
-                          <div className="stats-grid chart-summary">
-                            {Object.entries(report?.stats ?? {}).map(([key, value]) => (
-                              <Metric
-                                key={key}
-                                label={key}
-                                value={typeof value === 'number' ? value.toLocaleString() : value}
-                              />
-                            ))}
-                          </div>
-                        </details>
-                      )}
-                      <div className="memory-actions mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-                        <button
-                          type="button"
-                          className="button"
-                          onClick={() => void run({ mode: 'profile' })}
-                        >
-                          <Layers size={15} aria-hidden="true" />
-                          Collect memory profiles
-                        </button>
-                        <button
-                          type="button"
-                          className="button"
-                          onClick={() => void run({ mode: 'gc' })}
-                        >
-                          <Activity size={15} aria-hidden="true" />
-                          Run with GC diagnostics
-                        </button>
-                        <button
-                          type="button"
-                          className="button"
-                          onClick={() => {
-                            setMode('escape');
-                            setView('Compiler');
-                          }}
-                        >
-                          <Braces size={15} aria-hidden="true" />
-                          Inspect escape analysis
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {view === 'Tools' && (
-                    <>
-                      <div className="section-intro">
-                        <h2>Go engineering tools</h2>
-                        <p>
-                          Choose a Go tool, read its command description, then run it against the
-                          editor or a local repository. Inspect the output and any generated
-                          artifacts below. Available tools depend on the connected runner and its Go
-                          version.
-                        </p>
-                      </div>
-                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-                        {modes.map((m) => (
-                          <button
-                            type="button"
-                            key={m}
-                            className={`button ${mode === m ? 'primary' : ''}`}
-                            disabled={!local && !hostedModes.has(m)}
-                            onClick={() => setMode(m)}
-                          >
-                            <Settings2 size={14} aria-hidden="true" />
-                            {m}
-                          </button>
-                        ))}
-                      </div>
-                      <p className="callout">{toolHelp[mode]}</p>
-                      {local && (
-                        <div className="form-stack">
-                          <label>
-                            Repository directory · leave empty to use the editor
-                            <input
-                              value={repo}
-                              onChange={(e) => setRepo(e.target.value)}
-                              placeholder="/absolute/path/to/repository"
-                            />
-                          </label>
-                          <label>
-                            Package entry
-                            <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-                          </label>
-                          {mode === 'tool' && (
-                            <label>
-                              Explicit go tool command · JSON argument array
-                              <input
-                                value={command}
-                                onChange={(e) => setCommand(e.target.value)}
-                                placeholder={'["go","tool","pprof","-top","cpu.pprof"]'}
-                              />
-                            </label>
-                          )}
-                          {(mode === 'fuzz' || mode === 'ssa') && (
-                            <label>
-                              {mode === 'fuzz' ? 'Fuzz target' : 'SSA function'}
-                              <input value={fn} onChange={(e) => setFn(e.target.value)} />
-                            </label>
-                          )}
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        className="button primary"
-                        disabled={busy}
-                        onClick={() => void run()}
-                      >
-                        <Play size={15} aria-hidden="true" />
-                        Run {mode}
-                      </button>
-                      <ToolEvidence report={report} />
-                    </>
-                  )}
-                  {view === 'Profiles' && (
-                    <ProfileView
-                      profiles={report?.profiles}
-                      onRun={() => void run({ mode: 'profile' })}
-                    />
-                  )}
-                  {view === 'Compiler' && (
-                    <>
-                      <div className="section-intro">
-                        <h2>Inspect compiler output</h2>
-                        <p>
-                          Use escape analysis to see which values move to the heap and which
-                          functions Go can inline. View assembly for generated instructions, or
-                          enter a function name to inspect SSA. Results depend on your Go version
-                          and build flags.
-                        </p>
-                      </div>
-                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-                        {['escape', 'asm', 'ssa'].map((m) => (
-                          <button
-                            type="button"
-                            key={m}
-                            className="button"
-                            onClick={() => void run({ mode: m, function: fn })}
-                          >
-                            <Braces size={14} aria-hidden="true" />
-                            {m === 'escape'
-                              ? 'Escape + inlining'
-                              : m === 'asm'
-                                ? 'Assembly'
-                                : 'SSA'}
-                          </button>
-                        ))}
-                        <input
-                          aria-label="SSA function"
-                          value={fn}
-                          onChange={(e) => setFn(e.target.value)}
-                          placeholder="SSA function"
-                        />
-                      </div>
-                      <pre className="tool-output">
-                        {report?.output || 'Run a compiler tool to inspect its output.'}
-                      </pre>
-                      {report?.artifacts?.['ssa.html'] && (
-                        <button
-                          type="button"
-                          className="button"
-                          onClick={() =>
-                            saveFile('ssa.html', atob(report.artifacts!['ssa.html']), 'text/html')
-                          }
-                        >
-                          Download compiler SSA document
-                          <Download size={14} />
-                        </button>
-                      )}
-                    </>
-                  )}
-                  {(view === 'Learn' || view === 'Interview') &&
-                    (lab ? (
-                      <>
-                        <div className="section-intro">
-                          <span className="tag">{lab.category}</span>
-                          <h2>{view === 'Interview' ? lab.question : lab.title}</h2>
-                          <p>{lab.description}</p>
-                        </div>
-                        <div className="concept-diagram">
-                          <GitBranch size={20} />
-                          <span>{lab.diagram}</span>
-                          <small>Conceptual structure, not a runtime observation</small>
-                        </div>
-                        {variant === 'production' && (
-                          <p className="callout">{lab.productionNote}</p>
-                        )}
-                        <div className="lesson">
-                          <h3>Try an experiment</h3>
-                          <ol>
-                            {lab.experiments.map((s) => (
-                              <li key={s}>{s}</li>
-                            ))}
-                          </ol>
-                          <h3>Explain what you observed</h3>
-                          <p>{lab.exercise}</p>
-                          <textarea
-                            aria-label="Interview answer"
-                            placeholder="Your reasoning, evidence, and remaining uncertainty…"
-                            value={prediction}
-                            onChange={(e) => setPrediction(e.target.value)}
-                          />
-                          <button
-                            type="button"
-                            className="button"
-                            onClick={() => setShowAnswer(!showAnswer)}
-                          >
-                            {showAnswer ? 'Hide explanation' : 'Reveal explanation'}
-                            <ChevronDown size={14} />
-                          </button>
-                          <MotionPresence present={showAnswer} kind="answer" className="answer">
-                            {lab.answer}
-                          </MotionPresence>
-                          <h3>Break this pattern</h3>
-                          <button
-                            type="button"
-                            className="button"
-                            onClick={() => choose(lab, 'broken')}
-                          >
-                            Load the broken variant
-                            <ArrowUpRight size={14} />
-                          </button>
-                          <h3>Prerequisites</h3>
-                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-                            {lab.prerequisites.map((id) => (
+                          <Empty
+                            icon={<Boxes size={30} />}
+                            title="See how Go schedules goroutines"
+                            text="G means goroutine, M means operating-system thread, and P is the runtime resource a thread needs to execute Go code. Capture a trace to inspect running and waiting times and the thread and processor IDs recorded for each goroutine."
+                            action={
                               <button
                                 type="button"
-                                key={id}
-                                className="text-button inline-flex items-center gap-2"
-                                onClick={() => {
-                                  const l = catalog.find((l) => l.id === id);
-                                  if (l) choose(l);
-                                }}
+                                className="button"
+                                onClick={() => void run({ mode: 'trace' })}
                               >
-                                <BookOpen size={14} aria-hidden="true" />
-                                {catalog.find((l) => l.id === id)?.title ?? id}
+                                <Play size={14} />
+                                Capture a scheduler trace
                               </button>
-                            ))}
-                          </div>
-                          <h3>Primary references</h3>
-                          {lab.references.map((url) => (
-                            <a
-                              className="reference-link"
-                              href={url}
-                              key={url}
-                              target="_blank"
-                              rel="noreferrer"
+                            }
+                          />
+                        ))}
+                      {view === 'Memory & GC' && (
+                        <>
+                          <div className="section-intro">
+                            <div
+                              className="memory-intro-icon mx-auto mb-6 flex size-10 items-center justify-center text-[#0055ff]"
+                              aria-hidden="true"
                             >
-                              {new URL(url).hostname + new URL(url).pathname}
-                              <ArrowUpRight size={12} />
-                            </a>
-                          ))}
-                        </div>
-                      </>
-                    ) : (
-                      <Empty
-                        icon={<BookOpen size={30} />}
-                        title="Try a concurrency pattern"
-                        text="Choose a concurrency pattern to read its Go code and explanation. Run the suggested experiments, change the example, and compare the trace. Use the questions to explain what happened and check your understanding."
-                        action={
-                          catalog[0] && (
+                              <MemoryStick size={30} />
+                            </div>
+                            <h2>Inspect memory use and garbage collection</h2>
+                            <p>
+                              Collect profiles to find functions that allocate memory, or run with
+                              GC diagnostics to inspect collection activity. Change GOGC and repeat
+                              the run to compare results. Use escape analysis to inspect
+                              heap-allocation decisions. Profiling adds overhead.
+                            </p>
+                          </div>
+                          {metricEvents.length > 0 && (
+                            <>
+                              <MemoryTrend
+                                events={metricEvents}
+                                duration={trace!.duration}
+                                selected={event?.id}
+                                onSelect={selectEvent}
+                              />
+                              <EventList
+                                events={trace!.events.filter(
+                                  (e) => e.kind.includes('Range') && e.detail.includes('GC'),
+                                )}
+                                select={selectEvent}
+                              />
+                            </>
+                          )}
+                          {report && (
+                            <details className="chart-notes">
+                              <summary>Run statistics</summary>
+                              <div className="stats-grid chart-summary">
+                                {Object.entries(report?.stats ?? {}).map(([key, value]) => (
+                                  <Metric
+                                    key={key}
+                                    label={key}
+                                    value={
+                                      typeof value === 'number' ? value.toLocaleString() : value
+                                    }
+                                  />
+                                ))}
+                              </div>
+                            </details>
+                          )}
+                          <div className="memory-actions mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                             <button
                               type="button"
                               className="button"
-                              onClick={() => choose(catalog[0])}
+                              onClick={() => void run({ mode: 'profile' })}
                             >
-                              <FileCode2 size={14} />
-                              Open the first example
+                              <Layers size={15} aria-hidden="true" />
+                              Collect memory profiles
                             </button>
-                          )
-                        }
-                      />
-                    ))}
-                  {view === 'Compare' && (
-                    <>
-                      <div className="section-intro">
-                        <h2>Compare experiment results</h2>
-                        <p>
-                          Run an experiment twice or import a second report to compare durations and
-                          goroutine counts. Change the processor count to test parallelism. Timing
-                          includes instrumentation overhead, and waiting time sums across
-                          goroutines. These results are not a controlled benchmark.
-                        </p>
-                      </div>
-                      {previous && report ? (
-                        <table>
-                          <thead>
-                            <tr>
-                              <th>Measurement</th>
-                              <th>Previous</th>
-                              <th>Current</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {[
-                              [
-                                'Wall time',
-                                `${previous.durationMs.toFixed(1)} ms`,
-                                `${report.durationMs.toFixed(1)} ms`,
-                              ],
-                              [
-                                'Trace duration',
-                                ns(previous.trace?.duration ?? 0),
-                                ns(report.trace?.duration ?? 0),
-                              ],
-                              [
-                                'Goroutines',
-                                previous.trace?.goroutines.length ?? 'n/a',
-                                report.trace?.goroutines.length ?? 'n/a',
-                              ],
-                              [
-                                'Waiting sum',
-                                ns(waitingTime(previous.trace)),
-                                ns(waitingTime(report.trace)),
-                              ],
-                              [
-                                'Allocations',
-                                previous.stats?.allocObjects ?? 'n/a',
-                                report.stats?.allocObjects ?? 'n/a',
-                              ],
-                              [
-                                'GC cycles',
-                                previous.stats?.gcCycles ?? 'n/a',
-                                report.stats?.gcCycles ?? 'n/a',
-                              ],
-                            ].map(([label, a, b]) => (
-                              <tr key={label}>
-                                <td>{label}</td>
-                                <td>{a}</td>
-                                <td>{b}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      ) : (
-                        <p className="callout">
-                          Run at least two experiments or import a second report.
-                        </p>
-                      )}
-                      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-                        {[1, 2, 4, 8].map((n) => (
-                          <button
-                            type="button"
-                            key={n}
-                            disabled={busy}
-                            className="button"
-                            onClick={() => void run({ gomaxprocs: n })}
-                          >
-                            <Play size={14} aria-hidden="true" />
-                            Run with P={n}
-                          </button>
-                        ))}
-                      </div>
-                      <h3 className="subheading">Session captures</h3>
-                      {runs.map((r, i) => (
-                        <button
-                          type="button"
-                          className="run-entry"
-                          key={i}
-                          onClick={() => {
-                            setPrevious(report);
-                            setReport(r);
-                          }}
-                        >
-                          <span>
-                            <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />#
-                            {i + 1} · {r.mode}
-                          </span>
-                          <span>
-                            {r.durationMs.toFixed(1)} ms · {r.error ? 'failed' : 'completed'}
-                          </span>
-                        </button>
-                      ))}
-                    </>
-                  )}
-                  {view === 'Repository' && (
-                    <>
-                      <div className="section-intro">
-                        <h2>Run a local Go project</h2>
-                        <p>
-                          Connect a local runner, enter your repository path, and supply a Go
-                          command as a JSON argument array. The runner instruments and executes a
-                          disposable copy with your user permissions. Start any required services
-                          before running the experiment.
-                        </p>
-                      </div>
-                      <div className="form-stack">
-                        <label>
-                          Repository directory
-                          <input
-                            placeholder="/absolute/path/to/repository"
-                            value={repo}
-                            onChange={(e) => setRepo(e.target.value)}
-                          />
-                        </label>
-                        <label>
-                          Command arguments · JSON array
-                          <input value={command} onChange={(e) => setCommand(e.target.value)} />
-                        </label>
-                        <label>
-                          Main package directory · for automatic instrumentation
-                          <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-                        </label>
-                      </div>
-                      <p className="callout">
-                        For tests, trace/profile flags are added automatically. For a main package,
-                        a deferred collector is inserted in the copy. Start external services
-                        yourself. Symlinks and external workspace modules currently require a
-                        self-contained checkout.
-                      </p>
-                      <button
-                        type="button"
-                        disabled={!local || busy}
-                        className="button primary"
-                        onClick={() => void run()}
-                      >
-                        <Play size={14} />
-                        Run repository experiment
-                      </button>
-                    </>
-                  )}
-                  {view === 'Distributed' && (
-                    <>
-                      <div className="section-intro">
-                        <h2>Compare traces across processes</h2>
-                        <p>
-                          Import one trace or report per process. Matching{' '}
-                          <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations link
-                          events with the same request ID. Select a process capture to inspect its
-                          timeline. Add these annotations in your code before recording. The viewer
-                          does not align clocks across processes.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        className="button"
-                        onClick={() => {
-                          importTarget.current = 'distributed';
-                          file.current?.click();
-                        }}
-                      >
-                        <Plus size={14} />
-                        Add process capture
-                      </button>
-                      <div className="process-list">
-                        {distributed.map((p, i) => (
-                          <div key={i}>
-                            <FileCode2 size={16} />
-                            <span>{p.name}</span>
-                            <small>{p.report.trace?.events.length ?? 0} events</small>
                             <button
                               type="button"
-                              className="icon-button"
-                              aria-label={`Open ${p.name} capture`}
+                              className="button"
+                              onClick={() => void run({ mode: 'gc' })}
+                            >
+                              <Activity size={15} aria-hidden="true" />
+                              Run with GC diagnostics
+                            </button>
+                            <button
+                              type="button"
+                              className="button"
                               onClick={() => {
-                                setReport(p.report);
-                                setView('Timeline');
+                                setMode('escape');
+                                setView('Compiler');
                               }}
                             >
-                              <ArrowUpRight size={15} />
+                              <Braces size={15} aria-hidden="true" />
+                              Inspect escape analysis
                             </button>
                           </div>
-                        ))}
-                      </div>
-                      {[...new Set(annotations.map((a) => a.event.message))].map((id) => (
-                        <div className="correlation" key={id}>
-                          <h3>Request {id}</h3>
-                          {annotations
-                            .filter((a) => a.event.message === id)
-                            .map((a, i) => (
+                        </>
+                      )}
+                      {view === 'Tools' && (
+                        <>
+                          <div className="section-intro">
+                            <h2>Go engineering tools</h2>
+                            <p>
+                              Choose a Go tool, read its command description, then run it against
+                              the editor or a local repository. Inspect the output and any generated
+                              artifacts below. Available tools depend on the connected runner and
+                              its Go version.
+                            </p>
+                          </div>
+                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                            {modes.map((m) => (
                               <button
                                 type="button"
-                                key={i}
-                                onClick={() => {
-                                  setReport(distributed[a.index].report);
-                                  setEvent(a.event);
-                                }}
+                                key={m}
+                                className={`button ${mode === m ? 'primary' : ''}`}
+                                disabled={!local && !hostedModes.has(m)}
+                                onClick={() => setMode(m)}
                               >
-                                {a.process}
-                                <ArrowRight size={14} />G{a.event.g} at {ns(a.event.time)}
+                                <Settings2 size={14} aria-hidden="true" />
+                                {m}
                               </button>
                             ))}
-                          <small>
-                            Correlation by application-provided ID. Temporal order and causality
-                            across processes are not inferred.
-                          </small>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </LabScrollArea>
-                <div className="inspector" hidden={!event}>
-                  <div className="panel-heading">
-                    <span>
-                      <Search size={13} />
-                      EVENT INSPECTOR
-                    </span>
-                    <span className="evidence-tag">{event?.evidence ?? 'SELECT AN EVENT'}</span>
-                  </div>
-                  {event ? (
-                    <>
-                      <div className="event-title">
-                        <span
-                          className="state-chip"
-                          style={{
-                            background: waterfallColor(event.to ?? ''),
-                            color: Object.hasOwn(waterfallColors, event.to ?? '')
-                              ? '#fff'
-                              : '#171717',
-                          }}
-                        >
-                          {event.to ?? event.kind}
-                        </span>
-                        <strong>
-                          G{event.g} {event.reason && `· ${event.reason}`}
-                        </strong>
-                        <time>{ns(event.time)}</time>
-                      </div>
-                      <p>{event.explanation}</p>
-                      <div className="stack-list">
-                        {event.stack.map((f, i) => (
-                          <button type="button" key={i} onClick={() => selectEvent(event)}>
-                            <code>
-                              <Braces size={14} className="mr-2 inline-block" aria-hidden="true" />
-                              {f.function}
-                            </code>
-                            <span>
-                              {f.file.split('/').at(-1)}:{f.line}
-                            </span>
+                          </div>
+                          <p className="callout">{toolHelp[mode]}</p>
+                          {local && (
+                            <div className="form-stack">
+                              <label>
+                                Repository directory · leave empty to use the editor
+                                <input
+                                  value={repo}
+                                  onChange={(e) => setRepo(e.target.value)}
+                                  placeholder="/absolute/path/to/repository"
+                                />
+                              </label>
+                              <label>
+                                Package entry
+                                <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                              </label>
+                              {mode === 'tool' && (
+                                <label>
+                                  Explicit go tool command · JSON argument array
+                                  <input
+                                    value={command}
+                                    onChange={(e) => setCommand(e.target.value)}
+                                    placeholder={'["go","tool","pprof","-top","cpu.pprof"]'}
+                                  />
+                                </label>
+                              )}
+                              {(mode === 'fuzz' || mode === 'ssa') && (
+                                <label>
+                                  {mode === 'fuzz' ? 'Fuzz target' : 'SSA function'}
+                                  <input value={fn} onChange={(e) => setFn(e.target.value)} />
+                                </label>
+                              )}
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            className="button primary"
+                            disabled={busy}
+                            onClick={() => void run()}
+                          >
+                            <Play size={15} aria-hidden="true" />
+                            Run {mode}
                           </button>
+                          <ToolEvidence report={report} />
+                        </>
+                      )}
+                      {view === 'Profiles' && (
+                        <ProfileView
+                          profiles={report?.profiles}
+                          onRun={() => void run({ mode: 'profile' })}
+                        />
+                      )}
+                      {view === 'Compiler' && (
+                        <>
+                          <div className="section-intro">
+                            <h2>Inspect compiler output</h2>
+                            <p>
+                              Use escape analysis to see which values move to the heap and which
+                              functions Go can inline. View assembly for generated instructions, or
+                              enter a function name to inspect SSA. Results depend on your Go
+                              version and build flags.
+                            </p>
+                          </div>
+                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                            {['escape', 'asm', 'ssa'].map((m) => (
+                              <button
+                                type="button"
+                                key={m}
+                                className="button"
+                                onClick={() => void run({ mode: m, function: fn })}
+                              >
+                                <Braces size={14} aria-hidden="true" />
+                                {m === 'escape'
+                                  ? 'Escape + inlining'
+                                  : m === 'asm'
+                                    ? 'Assembly'
+                                    : 'SSA'}
+                              </button>
+                            ))}
+                            <input
+                              aria-label="SSA function"
+                              value={fn}
+                              onChange={(e) => setFn(e.target.value)}
+                              placeholder="SSA function"
+                            />
+                          </div>
+                          <pre className="tool-output">
+                            {report?.output || 'Run a compiler tool to inspect its output.'}
+                          </pre>
+                          {report?.artifacts?.['ssa.html'] && (
+                            <button
+                              type="button"
+                              className="button"
+                              onClick={() =>
+                                saveFile(
+                                  'ssa.html',
+                                  atob(report.artifacts!['ssa.html']),
+                                  'text/html',
+                                )
+                              }
+                            >
+                              Download compiler SSA document
+                              <Download size={14} />
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {(view === 'Learn' || view === 'Interview') &&
+                        (lab ? (
+                          <>
+                            <div className="section-intro">
+                              <span className="tag">{lab.category}</span>
+                              <h2>{view === 'Interview' ? lab.question : lab.title}</h2>
+                              <p>{lab.description}</p>
+                            </div>
+                            <div className="concept-diagram">
+                              <GitBranch size={20} />
+                              <span>{lab.diagram}</span>
+                              <small>Conceptual structure, not a runtime observation</small>
+                            </div>
+                            {variant === 'production' && (
+                              <p className="callout">{lab.productionNote}</p>
+                            )}
+                            <div className="lesson">
+                              <h3>Try an experiment</h3>
+                              <ol>
+                                {lab.experiments.map((s) => (
+                                  <li key={s}>{s}</li>
+                                ))}
+                              </ol>
+                              <h3>Explain what you observed</h3>
+                              <p>{lab.exercise}</p>
+                              <textarea
+                                aria-label="Interview answer"
+                                placeholder="Your reasoning, evidence, and remaining uncertainty…"
+                                value={prediction}
+                                onChange={(e) => setPrediction(e.target.value)}
+                              />
+                              <button
+                                type="button"
+                                className="button"
+                                onClick={() => setShowAnswer(!showAnswer)}
+                              >
+                                {showAnswer ? 'Hide explanation' : 'Reveal explanation'}
+                                <ChevronDown size={14} />
+                              </button>
+                              <MotionPresence present={showAnswer} kind="answer" className="answer">
+                                {lab.answer}
+                              </MotionPresence>
+                              <h3>Break this pattern</h3>
+                              <button
+                                type="button"
+                                className="button"
+                                onClick={() => choose(lab, 'broken')}
+                              >
+                                Load the broken variant
+                                <ArrowUpRight size={14} />
+                              </button>
+                              <h3>Prerequisites</h3>
+                              <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                                {lab.prerequisites.map((id) => (
+                                  <button
+                                    type="button"
+                                    key={id}
+                                    className="text-button inline-flex items-center gap-2"
+                                    onClick={() => {
+                                      const l = catalog.find((l) => l.id === id);
+                                      if (l) choose(l);
+                                    }}
+                                  >
+                                    <BookOpen size={14} aria-hidden="true" />
+                                    {catalog.find((l) => l.id === id)?.title ?? id}
+                                  </button>
+                                ))}
+                              </div>
+                              <h3>Primary references</h3>
+                              {lab.references.map((url) => (
+                                <a
+                                  className="reference-link"
+                                  href={url}
+                                  key={url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {new URL(url).hostname + new URL(url).pathname}
+                                  <ArrowUpRight size={12} />
+                                </a>
+                              ))}
+                            </div>
+                          </>
+                        ) : (
+                          <Empty
+                            icon={<BookOpen size={30} />}
+                            title="Try a concurrency pattern"
+                            text="Choose a concurrency pattern to read its Go code and explanation. Run the suggested experiments, change the example, and compare the trace. Use the questions to explain what happened and check your understanding."
+                            action={
+                              catalog[0] && (
+                                <button
+                                  type="button"
+                                  className="button"
+                                  onClick={() => choose(catalog[0])}
+                                >
+                                  <FileCode2 size={14} />
+                                  Open the first example
+                                </button>
+                              )
+                            }
+                          />
                         ))}
+                      {view === 'Compare' && (
+                        <>
+                          <div className="section-intro">
+                            <h2>Compare experiment results</h2>
+                            <p>
+                              Run an experiment twice or import a second report to compare durations
+                              and goroutine counts. Change the processor count to test parallelism.
+                              Timing includes instrumentation overhead, and waiting time sums across
+                              goroutines. These results are not a controlled benchmark.
+                            </p>
+                          </div>
+                          {previous && report ? (
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>Measurement</th>
+                                  <th>Previous</th>
+                                  <th>Current</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {[
+                                  [
+                                    'Wall time',
+                                    `${previous.durationMs.toFixed(1)} ms`,
+                                    `${report.durationMs.toFixed(1)} ms`,
+                                  ],
+                                  [
+                                    'Trace duration',
+                                    ns(previous.trace?.duration ?? 0),
+                                    ns(report.trace?.duration ?? 0),
+                                  ],
+                                  [
+                                    'Goroutines',
+                                    previous.trace?.goroutines.length ?? 'n/a',
+                                    report.trace?.goroutines.length ?? 'n/a',
+                                  ],
+                                  [
+                                    'Waiting sum',
+                                    ns(waitingTime(previous.trace)),
+                                    ns(waitingTime(report.trace)),
+                                  ],
+                                  [
+                                    'Allocations',
+                                    previous.stats?.allocObjects ?? 'n/a',
+                                    report.stats?.allocObjects ?? 'n/a',
+                                  ],
+                                  [
+                                    'GC cycles',
+                                    previous.stats?.gcCycles ?? 'n/a',
+                                    report.stats?.gcCycles ?? 'n/a',
+                                  ],
+                                ].map(([label, a, b]) => (
+                                  <tr key={label}>
+                                    <td>{label}</td>
+                                    <td>{a}</td>
+                                    <td>{b}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          ) : (
+                            <p className="callout">
+                              Run at least two experiments or import a second report.
+                            </p>
+                          )}
+                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                            {[1, 2, 4, 8].map((n) => (
+                              <button
+                                type="button"
+                                key={n}
+                                disabled={busy}
+                                className="button"
+                                onClick={() => void run({ gomaxprocs: n })}
+                              >
+                                <Play size={14} aria-hidden="true" />
+                                Run with P={n}
+                              </button>
+                            ))}
+                          </div>
+                          <h3 className="subheading">Session captures</h3>
+                          {runs.map((r, i) => (
+                            <button
+                              type="button"
+                              className="run-entry"
+                              key={i}
+                              onClick={() => {
+                                setPrevious(report);
+                                setReport(r);
+                              }}
+                            >
+                              <span>
+                                <Activity
+                                  size={14}
+                                  className="mr-2 inline-block"
+                                  aria-hidden="true"
+                                />
+                                #{i + 1} · {r.mode}
+                              </span>
+                              <span>
+                                {r.durationMs.toFixed(1)} ms · {r.error ? 'failed' : 'completed'}
+                              </span>
+                            </button>
+                          ))}
+                        </>
+                      )}
+                      {view === 'Repository' && (
+                        <>
+                          <div className="section-intro">
+                            <h2>Run a local Go project</h2>
+                            <p>
+                              Connect a local runner, enter your repository path, and supply a Go
+                              command as a JSON argument array. The runner instruments and executes
+                              a disposable copy with your user permissions. Start any required
+                              services before running the experiment.
+                            </p>
+                          </div>
+                          <div className="form-stack">
+                            <label>
+                              Repository directory
+                              <input
+                                placeholder="/absolute/path/to/repository"
+                                value={repo}
+                                onChange={(e) => setRepo(e.target.value)}
+                              />
+                            </label>
+                            <label>
+                              Command arguments · JSON array
+                              <input value={command} onChange={(e) => setCommand(e.target.value)} />
+                            </label>
+                            <label>
+                              Main package directory · for automatic instrumentation
+                              <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                            </label>
+                          </div>
+                          <p className="callout">
+                            For tests, trace/profile flags are added automatically. For a main
+                            package, a deferred collector is inserted in the copy. Start external
+                            services yourself. Symlinks and external workspace modules currently
+                            require a self-contained checkout.
+                          </p>
+                          <button
+                            type="button"
+                            disabled={!local || busy}
+                            className="button primary"
+                            onClick={() => void run()}
+                          >
+                            <Play size={14} />
+                            Run repository experiment
+                          </button>
+                        </>
+                      )}
+                      {view === 'Distributed' && (
+                        <>
+                          <div className="section-intro">
+                            <h2>Compare traces across processes</h2>
+                            <p>
+                              Import one trace or report per process. Matching{' '}
+                              <code>runtime/trace.Log(ctx, "request", requestID)</code> annotations
+                              link events with the same request ID. Select a process capture to
+                              inspect its timeline. Add these annotations in your code before
+                              recording. The viewer does not align clocks across processes.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => {
+                              importTarget.current = 'distributed';
+                              file.current?.click();
+                            }}
+                          >
+                            <Plus size={14} />
+                            Add process capture
+                          </button>
+                          <div className="process-list">
+                            {distributed.map((p, i) => (
+                              <div key={i}>
+                                <FileCode2 size={16} />
+                                <span>{p.name}</span>
+                                <small>{p.report.trace?.events.length ?? 0} events</small>
+                                <button
+                                  type="button"
+                                  className="icon-button"
+                                  aria-label={`Open ${p.name} capture`}
+                                  onClick={() => {
+                                    setReport(p.report);
+                                    setView('Timeline');
+                                  }}
+                                >
+                                  <ArrowUpRight size={15} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                          {[...new Set(annotations.map((a) => a.event.message))].map((id) => (
+                            <div className="correlation" key={id}>
+                              <h3>Request {id}</h3>
+                              {annotations
+                                .filter((a) => a.event.message === id)
+                                .map((a, i) => (
+                                  <button
+                                    type="button"
+                                    key={i}
+                                    onClick={() => {
+                                      setReport(distributed[a.index].report);
+                                      setEvent(a.event);
+                                    }}
+                                  >
+                                    {a.process}
+                                    <ArrowRight size={14} />G{a.event.g} at {ns(a.event.time)}
+                                  </button>
+                                ))}
+                              <small>
+                                Correlation by application-provided ID. Temporal order and causality
+                                across processes are not inferred.
+                              </small>
+                            </div>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                    <aside className="inspector" hidden={!event}>
+                      <div className="panel-heading">
+                        <span>
+                          <Search size={13} />
+                          EVENT INSPECTOR
+                        </span>
+                        <button
+                          type="button"
+                          className="inspector-toggle"
+                          aria-label={
+                            inspectorOpen ? 'Collapse event inspector' : 'Expand event inspector'
+                          }
+                          aria-expanded={inspectorOpen}
+                          onClick={() => setInspectorOpen(!inspectorOpen)}
+                        >
+                          <ChevronDown
+                            size={14}
+                            style={{ transform: inspectorOpen ? 'none' : 'rotate(-90deg)' }}
+                          />
+                        </button>
                       </div>
-                      <details>
-                        <summary>Raw event evidence</summary>
-                        <pre>{event.detail}</pre>
-                      </details>
-                    </>
-                  ) : (
-                    <p className="inspector-placeholder">
-                      Click a timeline segment to connect a runtime transition to its source and
-                      evidence.
-                    </p>
-                  )}
-                </div>
+                      {event && inspectorOpen ? (
+                        <>
+                          <div className="event-title">
+                            <span
+                              className="state-chip"
+                              style={{
+                                background: waterfallColor(event.to ?? ''),
+                                color: Object.hasOwn(waterfallColors, event.to ?? '')
+                                  ? '#fff'
+                                  : '#171717',
+                              }}
+                            >
+                              {event.to ?? event.kind}
+                            </span>
+                            <strong>
+                              G{event.g} {event.reason && `· ${event.reason}`}
+                            </strong>
+                            <time>{ns(event.time)}</time>
+                          </div>
+                          <dl className="event-context">
+                            {[
+                              ['Goroutine', 'G', event.g],
+                              ['Processor', 'P', event.p],
+                              ['OS thread', 'M', event.m],
+                            ].map(([label, prefix, id]) => (
+                              <div key={String(label)}>
+                                <dt>{label}</dt>
+                                <dd>
+                                  {typeof id === 'number' && id >= 0
+                                    ? `${prefix}${id}`
+                                    : 'Not recorded'}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                          <p>{event.explanation}</p>
+                          <div className="stack-list">
+                            {event.stack.map((f, i) => (
+                              <button type="button" key={i} onClick={() => selectEvent(event)}>
+                                <code>
+                                  <Braces
+                                    size={14}
+                                    className="mr-2 inline-block"
+                                    aria-hidden="true"
+                                  />
+                                  {f.function}
+                                </code>
+                                <span>
+                                  {f.file.split('/').at(-1)}:{f.line}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                          <details>
+                            <summary>Raw event evidence</summary>
+                            <pre>{event.detail}</pre>
+                          </details>
+                        </>
+                      ) : null}
+                    </aside>
+                  </div>
+                </LabScrollArea>
               </div>
             </section>
             <section className="console" hidden={view === 'Challenges'}>
@@ -3072,24 +3138,29 @@ function Empty({
 }
 function EventList({ events, select }: { events: Event[]; select: (e: Event) => void }) {
   const [page, setPage] = useState(0);
-  const pages = Math.ceil(events.length / 100);
+  const pages = Math.ceil(events.length / 12);
   return (
     <>
       <div className="event-list">
-        {events.slice(page * 100, (page + 1) * 100).map((e) => (
-          <button type="button" key={e.id} onClick={() => select(e)}>
-            <time>
-              <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />
-              {ns(e.time)}
-            </time>
-            <span>G{e.g}</span>
-            <strong>{e.to ?? e.kind}</strong>
-            <small>{e.reason ?? e.category}</small>
-            <span>
-              P{e.p} · M{e.m}
-            </span>
-          </button>
-        ))}
+        {events
+          .slice(
+            Math.min(page, Math.max(0, pages - 1)) * 12,
+            (Math.min(page, Math.max(0, pages - 1)) + 1) * 12,
+          )
+          .map((e) => (
+            <button type="button" key={e.id} onClick={() => select(e)}>
+              <time>
+                <Activity size={14} className="mr-2 inline-block" aria-hidden="true" />
+                {ns(e.time)}
+              </time>
+              <span>G{e.g}</span>
+              <strong>{e.to ?? e.kind}</strong>
+              <small>{e.reason ?? e.category}</small>
+              <span>
+                P{e.p} · M{e.m}
+              </span>
+            </button>
+          ))}
       </div>
       {pages > 1 && (
         <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
