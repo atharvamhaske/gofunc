@@ -17,8 +17,8 @@ Follow goroutines, inspect memory use, and find expensive functions in real trac
 </div>
 
 <p align="center">
-<img src="docs/readme/workspace.png" alt="gofunc running the Worker Pool example, with editable Go source beside its captured goroutine timeline" width="100%">
-<br><sub>A real Worker Pool capture. Change the code, run it, and inspect what changed.</sub>
+<img src="docs/readme/workspace.png" alt="gofunc running the Scheduler Distribution example, with editable Go source beside its captured goroutine timeline" width="100%">
+<br><sub>A real Scheduler Distribution capture. Change the code, run it, and inspect what changed.</sub>
 </p>
 
 ## What It Does
@@ -64,13 +64,13 @@ See the [operations runbook](docs/RUNBOOK.md) for runner settings, ports, pairin
 
 ## A Tour Of The Lab
 
-Screenshots below are from local runs and imported profiles, not mock data.
+Screenshots below are from local runs and imported profiles, not mock data. Open an image to view it at full resolution.
 
 ### Follow Goroutine Activity
 
 Read each goroutine's state along the time axis. Select an interval to inspect the recorded event, or step through events with the playback controls. Running, runnable, waiting, and syscall states have distinct colours.
 
-<img src="docs/readme/timeline.png" alt="Worker Pool goroutine waterfall showing recorded running and waiting intervals along a shared time axis" width="100%">
+<img src="docs/readme/timeline.png" alt="Scheduler Distribution goroutine waterfall showing recorded running and waiting intervals along a shared time axis" width="100%">
 
 ### Inspect The Scheduler
 
@@ -82,16 +82,14 @@ Filter goroutines, compare their running and waiting time, and open the event in
 
 Heap charts show recorded samples alongside the GC target. Flamegraph width represents sample weight, not elapsed time. Select a frame to read its full name, share of the total, and self weight.
 
-<table>
-<tr>
-<td width="50%"><img src="docs/readme/memory.png" alt="Blue heap memory samples with a violet dashed GC target"></td>
-<td width="50%"><img src="docs/readme/flamegraph.png" alt="Multicolour heap profile flamegraph with function labels and selected-frame sample weights"></td>
-</tr>
-<tr>
-<td><sub>Memory: heap in use and the last recorded GC target.</sub></td>
-<td><sub>Profiles: function stacks with self and cumulative weights.</sub></td>
-</tr>
-</table>
+<img src="docs/readme/memory.png" alt="Blue heap memory samples with a violet dashed GC target" width="100%">
+
+Heap in use and the last recorded GC target from a local run.
+
+<img src="docs/readme/flamegraph.png" alt="Multicolour heap profile flamegraph with function labels and selected-frame sample weights" width="100%">
+
+Function stacks from an imported heap profile, with self and cumulative weights.
+
 
 Open either image for a closer look. Hover or focus a flamegraph frame for a tooltip; click or tap to keep its details visible.
 
