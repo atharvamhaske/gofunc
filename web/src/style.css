@@ -1,23 +1,5 @@
 @import "tailwindcss";
 @font-face {
-  font-family: "Funnel Display";
-  src: url("/fonts/FunnelDisplay-latin.woff2") format("woff2");
-  font-weight: 400 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/fonts/IBMPlexMono-Regular-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/fonts/IBMPlexMono-Medium-latin.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
   font-family: "Inter Variable";
   font-style: normal;
   font-weight: 100 900;
@@ -113,11 +95,7 @@ pre {
 svg {
   flex-shrink: 0;
 }
-.app-shell :is(h1, h2, h3) {
-  font-family: "Funnel Display", var(--font-sans);
-}
 .app-shell {
-  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
   display: flex;
   min-height: 100vh;
 }
@@ -2451,7 +2429,7 @@ textarea::placeholder {
   border-radius: 6px;
   background: transparent;
   color: #171717;
-  font-family: var(--font-sans);
+  font-family: "Geist Variable", var(--font-sans);
   font-size: 15px;
   font-weight: 400;
   line-height: 1.4;
@@ -2476,7 +2454,7 @@ textarea::placeholder {
   margin: 3px 4px 6px;
 }
 .pattern-category .pattern-link {
-  font-family: var(--font-sans);
+  font-family: "Geist Variable", var(--font-sans);
   font-size: 13px;
   min-height: 30px;
   padding: 4px 6px 4px 20px;
@@ -2529,31 +2507,4 @@ textarea::placeholder {
   .source-pane > .cm-theme {
     height: 280px;
   }
-}
-
-.app-shell .section-intro h2 {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  letter-spacing: normal;
-}
-.app-shell .section-intro p,
-.app-shell .inspector p {
-  font-family: var(--font-sans);
-  font-size: clamp(16px, 1.2vw, 18px);
-  font-weight: 400;
-  line-height: 1.55;
-}
-.app-shell .gmp-table tbody,
-.app-shell .gmp-table td button,
-.app-shell .event-list > button {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-.app-shell .gmp-table tr[data-selected="true"],
-.app-shell .gmp-table tr[data-selected="true"] button,
-.app-shell .event-list strong {
-  font-weight: 500;
 }
