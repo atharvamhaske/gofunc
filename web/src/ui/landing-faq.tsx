@@ -76,7 +76,7 @@ function Question({
       layoutDependency={openId}
       transition={reduced ? INSTANT : SHIFT}
       whileTap={reduced ? undefined : { scale: 0.97 }}
-      className="max-w-[85%] cursor-pointer self-start rounded-[18px] rounded-bl-[6px] px-4 py-3 text-left text-[15px] leading-[1.4] tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50"
+      className="max-w-[85%] cursor-pointer self-start rounded-[18px] rounded-bl-[6px] px-3.5 py-2.5 text-left text-[15px] leading-[1.4] tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50"
     >
       {item.question}
     </motion.button>
@@ -106,7 +106,7 @@ function Answer({ item, ids, open, openId, reduced, avatar }: BubbleProps & { av
           <section
             id={ids.answer}
             aria-labelledby={ids.question}
-            className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[var(--faq-accent)] px-4 py-3 text-[15px] leading-[1.6] tracking-[-0.01em] text-white"
+            className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[var(--faq-accent)] px-3.5 py-2.5 text-[15px] leading-[1.6] tracking-[-0.01em] text-white"
           >
             {item.answer}
           </section>
@@ -172,7 +172,7 @@ export function Faq({
       data-slot="faq"
       onKeyDown={onKeyDown}
       style={{ '--faq-accent': accent, ...style } as CSSProperties}
-      className={cn('relative flex w-full flex-col gap-4 sm:gap-5', className)}
+      className={cn('relative flex w-full flex-col gap-2.5', className)}
       {...props}
     >
       {items.map((item) => {
@@ -203,28 +203,25 @@ const questions = [
   {
     question: 'Does my code run in the browser?',
     answer:
-      'Go programs run through the local Go runner. The browser can parse imported trace artifacts with WebAssembly. It does not compile and execute your Go programs.',
+      'The runner compiles and executes Go on your machine. You can open an existing trace in the browser without starting the runner.',
   },
   {
     question: 'Can I use this with my own code?',
     answer:
-      'Yes. Use the local CLI to inspect a project, or import supported trace and profile artifacts into the laboratory. Start with the repository’s setup guide for commands and supported inputs.',
+      'Yes. Run the CLI in your repository, or open a Go trace or pprof file you already have.',
   },
   {
     question: 'What can I learn beyond concurrency?',
     answer:
-      'Explore profiling, race detection, compiler diagnostics, and links to Go kata and Fly.io distributed systems challenges. The Fly.io challenges use their own Maelstrom workflow.',
+      'Inspect CPU and heap profiles, run the race detector, or see which variables the compiler moves to the heap.',
   },
 ];
 
 export function LandingFAQ() {
   return (
     <section className="landing-section landing-faq" aria-labelledby="faq-title">
-      <div className="mx-auto w-full max-w-[640px]">
-        <p className="landing-kicker">BEFORE YOU START</p>
-        <h2 id="faq-title" className="mb-8!">
-          A few things to know.
-        </h2>
+      <div className="faq-layout">
+        <h2 id="faq-title">Before you start</h2>
         <Faq
           items={questions.map((item) => ({ ...item, id: item.question }))}
           accent="#0055ff"

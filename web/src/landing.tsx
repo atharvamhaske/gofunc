@@ -56,14 +56,14 @@ export function Landing() {
                 Made <span className="hero-highlight">visible</span>.
               </>
             }
-            description="Run Go locally and inspect when goroutines run or block. Capture execution traces and CPU or memory profiles, or import a capture you already have."
+            description="Which goroutine was waiting when your program slowed down? Run a Go example, pick a wait on the timeline, and inspect the stack behind it. You can also bring a trace from your own service."
           >
             <HeroDitheringContainer>
               <HeroDitheringVisual>
                 <GopherDither />
               </HeroDitheringVisual>
               <HeroDitheringContent>
-                <p className="landing-kicker">A workspace for Go runtime analysis</p>
+                <p className="landing-kicker">Go traces and profiles</p>
                 <HeroDitheringHeading />
                 <HeroDitheringDescription />
                 <HeroDitheringActions />
@@ -78,12 +78,26 @@ export function Landing() {
             <a className="dashboard-image" href="/landing/lab-dashboard.webp" aria-label="View the full-resolution Go laboratory dashboard">
               <img src="/landing/lab-dashboard.webp" width="2880" height="1800" loading="lazy" alt="The Scheduler Distribution experiment with Go source beside its captured goroutine timeline." />
             </a>
+            <div className="lab-outcomes">
+              <article>
+                <h3>Find the wait.</h3>
+                <p>Select a goroutine on the timeline to see when it blocked, for how long, and which stack frames the trace recorded.</p>
+              </article>
+              <article>
+                <h3>Follow the allocations.</h3>
+                <p>Compare heap use with the GC target. Open a memory profile to see which call stacks account for the most sampled allocations.</p>
+              </article>
+              <article>
+                <h3>Test your prediction.</h3>
+                <p>Start with a worker pool. Predict what changing the worker count will do, then run it again and compare the traces.</p>
+              </article>
+            </div>
           </section>
           <section className="landing-section install-lab" id="local" aria-labelledby="local-title">
             <div>
               <p className="landing-kicker">Local setup</p>
-              <h2 id="local-title">Launch the runner.</h2>
-              <p>Build from source with Go 1.26.5 or later and Bun. Your code runs on your machine.</p>
+              <h2 id="local-title">Capture your first run.</h2>
+              <p>With Go 1.26.5+ and Bun installed, run these commands to start the lab on your computer. Try Worker Pool first to see when its workers run and wait.</p>
               <a className="landing-text-link" href={`${repository}/blob/main/docs/RUNBOOK.md`}>Setup guide <ArrowUpRight size={15} /></a>
             </div>
             <div className="install-panel">
