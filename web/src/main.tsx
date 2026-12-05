@@ -1,7 +1,6 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Waitlist } from '../../waitlist/waitlist';
 import { Landing, PolicyPage } from './landing';
 import './style.css';
 
@@ -54,23 +53,11 @@ function AppRoutes() {
         }
       >
         <Routes>
-          <Route
-            path="/"
-            element={
-              import.meta.env.VITE_HOMEPAGE === 'landing' ? (
-                <Home />
-              ) : (
-                <Waitlist endpoint={import.meta.env.VITE_WAITLIST_ENDPOINT} />
-              )
-            }
-          />
+          <Route path="/" element={<Home />} />
           {Object.keys(landingSections).map((path) => (
             <Route key={path} path={path} element={<Home />} />
           ))}
-          <Route
-            path="/wt"
-            element={<Waitlist endpoint={import.meta.env.VITE_WAITLIST_ENDPOINT} />}
-          />
+          <Route path="/wt" element={<Navigate to="/" replace />} />
           <Route path="/terms" element={<PolicyPage kind="terms" />} />
           <Route path="/data-policy" element={<PolicyPage kind="data-policy" />} />
           <Route path="/lab/:view?" element={<Workspace />} />
