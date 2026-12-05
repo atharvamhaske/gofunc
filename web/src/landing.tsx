@@ -17,68 +17,19 @@ import { LandingFooter } from './ui/landing-footer';
 import './landing.css';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
-const batch = [4, 2, 5, 3, 2, 4];
-
-function PoolPreview() {
-  const [workers, setWorkers] = useState(2);
-  const [selected, setSelected] = useState(2);
-  const lanes = Array<number>(workers).fill(0);
-  // Each queued job goes to the first available worker.
-  const jobs = batch.map((duration, index) => {
-    const start = Math.min(...lanes);
-    const lane = lanes.indexOf(start);
-    lanes[lane] += duration;
-    return { index, start, lane, duration };
-  });
-  const total = Math.max(...lanes);
-  const job = jobs[selected];
-  const fills = ['bg-blue-200', 'bg-violet-200', 'bg-cyan-200'];
-
+function LaboratoryPreview() {
   return (
-    <div id="demo" className="rounded-3xl bg-sky-200 bg-[radial-gradient(#78baf0_1px,transparent_1px)] bg-size-[8px_8px] p-2 sm:p-6">
-      <div className="overflow-hidden rounded-2xl border border-blue-950/10 bg-white shadow-lg">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm">
-          <span className="flex items-center gap-2 font-semibold"><img src="/landing/stovepipe-hat.svg" alt="" width="22" height="22" /> gofunc / laboratory</span>
-          <span className="font-mono text-xs text-slate-600">Interactive example</span>
+    <div id="demo" className="overflow-hidden rounded-2xl bg-gradient-to-br from-sky-300 via-blue-200 to-indigo-200 p-2 sm:rounded-3xl sm:p-5">
+      <div className="overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-blue-950/10">
+        <div className="flex items-center justify-between gap-2 border-b border-blue-100 px-3 py-2.5 sm:px-5">
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <img src="/landing/stovepipe-hat.svg" alt="" width="19" height="24" />
+            gofunc laboratory
+          </span>
+          <a href="/lab" target="_blank" rel="noopener noreferrer" className="landing-text-link">Open full screen <ArrowUpRight size={14} /></a>
         </div>
-        <div className="grid lg:grid-cols-[1fr_13rem]">
-          <div className="min-w-0 p-4 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-xl font-semibold tracking-tight">Worker pool</h3>
-              <div role="group" aria-label="Worker count" className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-sm">
-                <span className="px-2">Workers</span>
-                {[1, 2, 3].map(count => <button type="button" key={count} aria-label={count + ' workers'} aria-pressed={count === workers} onClick={() => setWorkers(count)} className="size-8 rounded-md font-mono aria-pressed:bg-blue-700 aria-pressed:text-white focus-visible:outline-2">{count}</button>)}
-              </div>
-            </div>
-            <p className="mt-2 text-sm text-slate-600">Six queued jobs. Change the pool size, then select a job to inspect its timing.</p>
-            <div className="mt-6 space-y-2">
-              {lanes.map((_, lane) => (
-                <div key={lane} className="grid grid-cols-[2rem_1fr] items-center gap-2">
-                  <span className="font-mono text-xs" title={'Worker ' + (lane + 1)}>W{lane + 1}</span>
-                  <div className="flex h-10 rounded-md bg-slate-50">
-                    {jobs.filter(item => item.lane === lane).map(item => (
-                      <button key={item.index} type="button" aria-label={'Inspect job ' + (item.index + 1)} aria-pressed={selected === item.index} onClick={() => setSelected(item.index)}
-                        style={{ width: (item.duration / total * 100) + '%' }}
-                        className={fills[lane] + ' min-w-0 rounded-md border border-white font-mono text-xs text-slate-900 aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-blue-700 focus-visible:z-10'}>
-                        J{item.index + 1}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 ml-10 flex justify-between font-mono text-xs text-slate-600"><span>0 ms</span><span>{total} ms</span></div>
-          </div>
-          <aside aria-live="polite" className="border-t border-slate-200 bg-slate-50 p-4 sm:p-6 lg:border-t-0 lg:border-l">
-            <span className="text-sm text-slate-600">Job inspector</span>
-            <h4 className="mt-2 text-xl font-semibold">Job {selected + 1}</h4>
-            <dl className="mt-3 space-y-2 text-sm">
-              {[['Worker', 'W' + (job.lane + 1)], ['Queued for', job.start + ' ms'], ['Running for', job.duration + ' ms'], ['Finished at', (job.start + job.duration) + ' ms']].map(([label, value]) => (
-                <div className="flex justify-between gap-3" key={label}><dt>{label}</dt><dd className="font-mono">{value}</dd></div>
-              ))}
-            </dl>
-          </aside>
-        </div>
+        <iframe src="/lab" title="Interactive Go laboratory dashboard" loading="lazy"
+          className="block h-[min(82svh,850px)] min-h-96 w-full border-0 bg-white" />
       </div>
     </div>
   );
@@ -148,16 +99,16 @@ export function Landing() {
               <h2 id="dashboard-title">Inside the laboratory</h2>
               <Link className="landing-text-link" to="/lab">Open lab <ArrowUpRight size={15} /></Link>
             </header>
-            <PoolPreview />
+            {window.self === window.top && <LaboratoryPreview />}
             <div id="features" className="mt-12 sm:mt-16">
               <h2 className="max-w-3xl text-balance text-3xl font-medium tracking-tight sm:text-5xl">See where Go waits, what it allocates, and what changes on the next run.</h2>
               <div className="mt-6 grid gap-3 md:grid-cols-3">
                 {examples.map(({ icon: Icon, color, title, copy, detail, visual }) => (
-                  <article key={title} className="flex min-w-0 flex-col rounded-2xl bg-stone-100 p-5">
+                  <article key={title} className="flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-sky-50 p-5 even:border-violet-100 even:bg-violet-50 last:border-amber-100 last:bg-amber-50">
                     <Icon size={22} className={color} aria-hidden="true" />
                     <h3 className="mt-4 text-xl font-semibold tracking-tight">{title}</h3>
                     <p className="mt-2 mb-5 text-sm leading-relaxed text-slate-600">{copy}</p>
-                    <figure className="mt-auto rounded-xl bg-white p-3">
+                    <figure className="mt-auto rounded-xl bg-white p-3 ring-1 ring-black/5">
                       <figcaption className="mb-3 text-xs font-medium text-slate-600">{detail}</figcaption>
                       {visual}
                     </figure>
