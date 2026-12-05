@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Landing, PolicyPage } from './landing';
+import { pageMeta } from './route-meta';
 import './style.css';
 
 const landingSections: Record<string, string> = {
@@ -12,6 +13,17 @@ const landingSections: Record<string, string> = {
 const Workspace = lazy(() => import('./workspace'));
 function NavigationScroll() {
   const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const { title, description, url } = pageMeta(pathname);
+    document.title = title;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    for (const [selector, value] of [
+      ['meta[name="description"]', description],
+      ['meta[property="og:title"]', title],
+      ['meta[property="og:description"]', description],
+      ['meta[property="og:url"]', url],
+    ]) document.querySelector(selector)?.setAttribute('content', value);
+  }, [pathname]);
   useEffect(() => {
     const pointer = () => {
       document.documentElement.dataset.motionInput = 'pointer';

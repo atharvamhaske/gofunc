@@ -32,23 +32,35 @@
       "destination": "/index.html"
     },
     {
-      "source": "/lab",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/lab/:view",
-      "destination": "/index.html"
-    },
-    {
       "source": "/inside",
-      "destination": "/index.html"
+      "destination": "/inside/index.html"
     },
     {
       "source": "/local",
-      "destination": "/index.html"
+      "destination": "/local/index.html"
     },
     {
       "source": "/footer",
+      "destination": "/footer/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/data-policy",
+      "destination": "/data-policy/index.html"
+    },
+    {
+      "source": "/lab",
+      "destination": "/lab/index.html"
+    },
+    {
+      "source": "/lab/:view(timeline|scheduler|memory|profiles|compiler|learn|compare|interview|repository|distributed|challenges|tools)",
+      "destination": "/lab/:view/index.html"
+    },
+    {
+      "source": "/lab/:view",
       "destination": "/index.html"
     }
   ]
