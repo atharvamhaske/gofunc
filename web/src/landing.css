@@ -1354,8 +1354,23 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
 .lab-outcomes h3 { margin: 0 0 8px; color: #192334; font-size: clamp(18px, 1.45vw, 21px); line-height: 1.25; }
 .lab-outcomes p { margin: 0; color: #485264; font-size: 15px; line-height: 1.55; }
 .landing-section.landing-faq { padding-block: clamp(22px,3vw,38px); }
-.faq-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 20px; align-items: start; }
-.faq-layout #faq-title { font-size: clamp(22px,2.2vw,30px); margin: 0; line-height: 1.2; }
+.faq-layout { display: grid; grid-template-columns: minmax(0,1fr); max-width: 52rem; gap: 24px; }
+.faq-layout #faq-title { font-size: clamp(28px,3.6vw,44px); margin: 0; line-height: 1.2; }
 @media (max-width: 700px) {
-  .lab-outcomes, .faq-layout { grid-template-columns: minmax(0,1fr); }
+  .lab-outcomes { grid-template-columns: minmax(0,1fr); }
+}
+
+
+.faq-layout [data-slot="faq-question"],
+.faq-layout [data-slot="faq-answer"] > section {
+  font-size: clamp(1rem, 1.3vw, 1.125rem) !important;
+}
+
+html.embedded-laboratory,
+html.embedded-laboratory * {
+  scrollbar-width: none;
+}
+html.embedded-laboratory::-webkit-scrollbar,
+html.embedded-laboratory *::-webkit-scrollbar {
+  display: none;
 }

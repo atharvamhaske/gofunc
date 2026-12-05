@@ -19,19 +19,16 @@ import './landing.css';
 const repository = 'https://github.com/atharvamhaske/gofunc';
 function LaboratoryPreview() {
   return (
-    <div id="demo" className="overflow-hidden rounded-2xl bg-gradient-to-br from-sky-300 via-blue-200 to-indigo-200 p-2 sm:rounded-3xl sm:p-5">
-      <div className="overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-blue-950/10">
-        <div className="flex items-center justify-between gap-2 border-b border-blue-100 px-3 py-2.5 sm:px-5">
-          <span className="flex items-center gap-2 text-sm font-semibold">
-            <img src="/landing/stovepipe-hat.svg" alt="" width="19" height="24" />
-            gofunc laboratory
-          </span>
-          <a href="/lab" target="_blank" rel="noopener noreferrer" className="landing-text-link">Open full screen <ArrowUpRight size={14} /></a>
-        </div>
-        <iframe src="/lab" title="Interactive Go laboratory dashboard" loading="lazy"
-          className="block h-[min(82svh,850px)] min-h-96 w-full border-0 bg-white" />
-      </div>
-    </div>
+    <iframe
+      id="demo"
+      src="/lab"
+      title="Interactive Go laboratory dashboard"
+      loading="lazy"
+      onLoad={(event) => {
+        event.currentTarget.contentDocument?.documentElement.classList.add('embedded-laboratory');
+      }}
+      className="block h-[min(86svh,900px)] min-h-96 w-full border-0 bg-white"
+    />
   );
 }
 
@@ -97,7 +94,6 @@ export function Landing() {
           <section className="landing-section dashboard-tour" id="inside" aria-labelledby="dashboard-title">
             <header>
               <h2 id="dashboard-title">Inside the laboratory</h2>
-              <Link className="landing-text-link" to="/lab">Open lab <ArrowUpRight size={15} /></Link>
             </header>
             {window.self === window.top && <LaboratoryPreview />}
             <div id="features" className="mt-12 sm:mt-16">
