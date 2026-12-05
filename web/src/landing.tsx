@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Activity, Layers, Flame } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
 import { GopherDither } from './ui/gopher-dither';
@@ -17,15 +17,8 @@ import { LandingFooter } from './ui/landing-footer';
 import './landing.css';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
-const captures = [
-  { name: 'Goroutine timeline', icon: Activity, detail: 'Follow a goroutine from running to waiting.' },
-  { name: 'Heap memory', icon: Layers, detail: 'Compare the live heap with the GC target.' },
-  { name: 'Profile flamegraph', icon: Flame, detail: 'Find the call stacks that account for a sample.' },
-];
 export function Landing() {
-  const [selected, select] = useState(0);
   const [terminal, setTerminal] = useState(false);
-  const capture = captures[selected];
   const commands = `git clone ${repository}.git\ncd gofunc\nbun install --frozen-lockfile\nmake LOW_MEMORY=1 ${terminal ? 'tui' : 'dev'}`;
   return (
     <div className="landing-page">
@@ -77,63 +70,29 @@ export function Landing() {
               </HeroDitheringContent>
             </HeroDitheringContainer>
           </HeroDitheringRoot>
-          <section className="landing-section capture-gallery" id="inside" aria-labelledby="capture-heading">
-            <div className="capture-menu">
-              <p className="landing-kicker">Inside the lab</p>
-              <h2 id="capture-heading">Explore a Go capture.</h2>
-              <div className="capture-options" aria-label="Choose a capture" role="group">
-                {captures.map(({ name, icon: Icon, detail }, index) => (
-                  <button key={name} type="button" aria-pressed={selected === index} onClick={() => select(index)}>
-                    <Icon size={18} aria-hidden="true" />
-                    <span><strong>{name}</strong><small>{detail}</small></span>
-                  </button>
-                ))}
-              </div>
-              <Link className="landing-text-link" to="/lab">Open the laboratory <ArrowUpRight size={15} /></Link>
-            </div>
-            <figure className="capture-stage">
-              <figcaption><strong>{capture.name}</strong><span>Example data</span></figcaption>
-              <div className="sample-plot" aria-live="polite">
-                {selected === 0 && <div className="sample-trace">
-                  {[[2, 8, 2], [4, 4, 4], [6, 2, 4]].map(([first, wait, last], i) => (
-                    <div className="sample-lane" key={i}><code>G{i + 1}</code>
-                      <div style={{ gridTemplateColumns: `${first}fr ${wait}fr ${last}fr` }} aria-label={`Running ${first} ms, waiting ${wait} ms, running ${last} ms`}><i /><i /><i /></div>
-                    </div>
-                  ))}
-                  <div className="sample-key"><span>0 ms</span><span>12 ms</span></div>
-                  <small>Blue · running　 Teal · waiting</small>
-                </div>}
-                {selected === 1 && <div className="sample-heap">
-                  <div className="sample-key"><span>GC target</span><strong>4 MiB</strong></div>
-                  <svg viewBox="0 0 400 96" preserveAspectRatio="none" role="img" aria-label="Example heap grows from 2 to 3 MiB beneath the 4 MiB GC target">
-                    <path d="M0 8H400" stroke="#8961bc" strokeDasharray="5 4" />
-                    <path d="M0 52H70V48H140V43H240V37H320V30H400V96H0Z" fill="#e5edff" />
-                    <path d="M0 52H70V48H140V43H240V37H320V30H400" fill="none" stroke="#3166db" strokeWidth="3" />
-                  </svg>
-                  <div className="sample-key"><span>Heap in use</span><strong>3 MiB</strong></div>
-                </div>}
-                {selected === 2 && <div className="sample-flame">
-                  <div>All samples · 100%</div><div>main.main · 100%</div>
-                  <div className="sample-branches"><span>parse · 65%</span><span>write · 35%</span></div>
-                  <small>Frame width shows the share of samples.</small>
-                </div>}
-              </div>
-            </figure>
+          <section className="landing-section dashboard-tour" id="inside" aria-labelledby="dashboard-title">
+            <header>
+              <h2 id="dashboard-title">Inside the laboratory</h2>
+              <Link className="landing-text-link" to="/lab">Open lab <ArrowUpRight size={15} /></Link>
+            </header>
+            <a className="dashboard-image" href="/landing/lab-dashboard.webp" aria-label="View the full-resolution Go laboratory dashboard">
+              <img src="/landing/lab-dashboard.webp" width="2880" height="1800" loading="lazy" alt="The Scheduler Distribution experiment with Go source beside its captured goroutine timeline." />
+            </a>
           </section>
-          <section className="landing-section runner-setup" id="local" aria-labelledby="local-title">
+          <section className="landing-section install-lab" id="local" aria-labelledby="local-title">
             <div>
-              <p className="landing-kicker">Local runner</p>
-              <h2 id="local-title">Start a local lab.</h2>
-              <p>Choose the browser or terminal. Both run your Go code locally and use the same capture engine.</p>
-              <a className="landing-text-link" href={`${repository}/blob/main/docs/RUNBOOK.md`}>Read the setup guide <ArrowUpRight size={15} /></a>
+              <p className="landing-kicker">Local setup</p>
+              <h2 id="local-title">Launch the runner.</h2>
+              <p>Build from source with Go 1.26.5 or later and Bun. Your code runs on your machine.</p>
+              <a className="landing-text-link" href={`${repository}/blob/main/docs/RUNBOOK.md`}>Setup guide <ArrowUpRight size={15} /></a>
             </div>
-            <div className="runner-shell">
-              <div className="runner-modes" role="group" aria-label="Setup instructions">
+            <div className="install-panel">
+              <div className="install-modes" role="group" aria-label="Choose setup commands">
                 <button type="button" aria-pressed={!terminal} onClick={() => setTerminal(false)}>Browser lab</button>
                 <button type="button" aria-pressed={terminal} onClick={() => setTerminal(true)}>Terminal UI</button>
               </div>
-              <CodeBlock code={commands} language="bash" filename="From source · Go 1.26.5+ and Bun" mode="light" accent="#2759c8" showLineNumbers={false} className="min-w-0 shadow-none!" />
-              <p>{terminal ? 'Choose a lab in your terminal to start a run.' : <>After the build, open <code>localhost:7070</code>.</>}</p>
+              <CodeBlock key={String(terminal)} code={commands} language="bash" filename="Shell" mode="light" accent="#2457c6" showLineNumbers={false} />
+              <p>{terminal ? 'Select an experiment in the terminal to capture a run.' : <>When the runner starts, open <code>localhost:7070</code>.</>}</p>
             </div>
           </section>
           <LandingFAQ />
