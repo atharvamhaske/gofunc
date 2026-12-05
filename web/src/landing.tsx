@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Activity, ArrowUpRight, Layers, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
 import { GopherDither } from './ui/gopher-dither';
@@ -78,18 +78,21 @@ export function Landing() {
             <a className="dashboard-image" href="/landing/lab-dashboard.webp" aria-label="View the full-resolution Go laboratory dashboard">
               <img src="/landing/lab-dashboard.webp" width="2880" height="1800" loading="lazy" alt="The Scheduler Distribution experiment with Go source beside its captured goroutine timeline." />
             </a>
-            <div className="lab-outcomes">
+            <div className="lab-outcomes" id="features">
               <article>
+                <Activity size={19} aria-hidden="true" />
                 <h3>Find the wait.</h3>
-                <p>Select a goroutine on the timeline to see when it blocked, for how long, and which stack frames the trace recorded.</p>
+                <p>Select a blocked goroutine to inspect its wait time and recorded stack.</p>
               </article>
               <article>
+                <Layers size={19} aria-hidden="true" />
                 <h3>Follow the allocations.</h3>
-                <p>Compare heap use with the GC target. Open a memory profile to see which call stacks account for the most sampled allocations.</p>
+                <p>Compare heap use with the GC target, then find the call stacks behind sampled allocations.</p>
               </article>
               <article>
+                <SlidersHorizontal size={19} aria-hidden="true" />
                 <h3>Test your prediction.</h3>
-                <p>Start with a worker pool. Predict what changing the worker count will do, then run it again and compare the traces.</p>
+                <p>Change the worker count in a pool. Run it again and see how the timeline changes.</p>
               </article>
             </div>
           </section>
