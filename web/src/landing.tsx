@@ -19,16 +19,17 @@ import './landing.css';
 const repository = 'https://github.com/atharvamhaske/gofunc';
 function LaboratoryPreview() {
   return (
-    <iframe
-      id="demo"
-      src="/lab"
-      title="Interactive Go laboratory dashboard"
-      loading="lazy"
-      onLoad={(event) => {
-        event.currentTarget.contentDocument?.documentElement.classList.add('embedded-laboratory');
-      }}
-      className="block h-[min(86svh,900px)] min-h-96 w-full border-0 bg-white"
-    />
+    <div id="demo" className="laboratory-surround">
+      <iframe
+        src="/lab"
+        title="Interactive Go laboratory dashboard"
+        loading="lazy"
+        onLoad={(event) => {
+          event.currentTarget.contentDocument?.documentElement.classList.add('embedded-laboratory');
+        }}
+        className="block h-[min(86svh,900px)] min-h-96 w-full rounded-lg border-0 bg-white"
+      />
+    </div>
   );
 }
 
