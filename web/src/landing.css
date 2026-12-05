@@ -19,7 +19,7 @@
 }
 .landing-frame {
   position: relative;
-  max-width: 960px;
+  max-width: 80rem;
   margin: 0 auto;
   background: white;
   border-inline: 1px solid #e5e5e5;
