@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Activity, ArrowUpRight, Layers, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
 import { GopherDither } from './ui/gopher-dither';
@@ -17,6 +18,41 @@ import { LandingFooter } from './ui/landing-footer';
 import './landing.css';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
+function GitHubStarLink() {
+  const [stars, setStars] = useState<number>();
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadStars() {
+      const response = await fetch('https://api.github.com/repos/atharvamhaske/gofunc', {
+        signal: controller.signal,
+      });
+      if (!response.ok) return;
+      const { stargazers_count: count } = await response.json();
+      if (Number.isSafeInteger(count) && count >= 0) setStars(count);
+    }
+    // The repository link also works while GitHub is unavailable or rate-limited.
+    void loadStars().catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <motion.a
+      href={repository}
+      className="nav-github"
+      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.14, ease: 'easeOut' }}
+    >
+      <Star size={15} aria-hidden="true" />
+      Star on GitHub
+      {stars !== undefined && (
+        <span className="star-count">{stars.toLocaleString()}<span className="sr-only"> stars</span></span>
+      )}
+    </motion.a>
+  );
+}
+
 function LaboratoryPreview() {
   return (
     <div id="demo" className="laboratory-surround">
@@ -53,14 +89,7 @@ export function Landing() {
             </span>
           </Link>
           <nav aria-label="Main navigation">
-            <a
-              className="nav-github"
-              href={repository}
-              aria-label="gofunc on GitHub"
-              title="GitHub"
-            >
-              <img src="/landing/github.svg" width="24" height="24" alt="" />
-            </a>
+            <GitHubStarLink />
             <Link className="landing-button primary" to="/lab">
               Open lab <ArrowUpRight size={15} />
             </Link>
