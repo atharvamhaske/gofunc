@@ -100,15 +100,10 @@ Windows and GitHub URL execution are outside this release.
 
 ```sh
 make check
-# All 138 variants compile; all 92 working variants execute:
 go test -tags=integration -v ./internal/labs
 # Requires the sandbox image and Docker:
 go test -tags=hosted ./internal/server
 ```
-
-Race-enabled Go tests, vet, lint, compiler/trace integration tests, all catalog
-variants, TypeScript builds, OpenTUI rendering, and isolated hosted execution have
-passed locally.
 
 ## Vercel Website With Local Execution
 

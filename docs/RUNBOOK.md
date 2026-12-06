@@ -230,11 +230,6 @@ For a build's timing/resource counters, macOS supports `/usr/bin/time -l make
 LOW_MEMORY=1 build`; its maximum RSS is not a simultaneous process-tree sum.
 Linux GNU time uses `/usr/bin/time -v` and reports different units.
 
-Local measurements on the development 16 GiB Mac found 8–12 MiB idle backend,
-52–104 MiB for small lab process trees, and roughly 308–320 MiB low-memory cold Go
-builds versus 593–726 MiB normal builds. Browser RAM was excluded. These are sampled
-observations, not limits or an SLO for other workloads.
-
 | Symptom | Check | Recovery |
 | --- | --- | --- |
 | Address already in use | lsof on chosen port | Stop your old runner or choose another port |
