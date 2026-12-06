@@ -87,7 +87,7 @@ function LandingPrompt() {
   }
 
   if (!visible || dismissed) return null;
-  const action = "flex min-h-11 items-center justify-center gap-2 rounded-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[.98]";
+  const socialAction = "flex min-h-11 items-center justify-center gap-2 rounded-lg bg-neutral-100 font-medium text-neutral-800 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97]";
   return (
     <motion.aside
       aria-labelledby="landing-prompt-title"
@@ -103,13 +103,13 @@ function LandingPrompt() {
       <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">Try a Go experiment</h2>
       <p className="mt-1 text-sm leading-snug text-neutral-600">Follow a goroutine through its first run.</p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <a href={repository} aria-label="Star gofunc on GitHub" className={`${action} bg-amber-50 text-amber-900 hover:bg-amber-100`}>
+        <a href={repository} aria-label="Star gofunc on GitHub" className={socialAction}>
           <img src="/landing/github.svg" width="14" height="14" alt="" /> Star
         </a>
-        <a href="https://x.com/atharvaxdevs" aria-label="Follow @atharvaxdevs on X" className={`${action} bg-neutral-100 text-neutral-800 hover:bg-neutral-200`}>
+        <a href="https://x.com/atharvaxdevs" aria-label="Follow @atharvaxdevs on X" className={socialAction}>
           <span aria-hidden="true">𝕏</span> Follow
         </a>
-        <Link to="/lab" className={`${action} col-span-2 bg-blue-600 text-white hover:bg-blue-700`}>
+        <Link to="/lab" className="landing-button primary col-span-2 mt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)]">
           Try now <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
