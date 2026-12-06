@@ -56,6 +56,20 @@ import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-mot
 import { PatternList } from './ui/pattern-list';
 import './style.css';
 
+const categoryIcons: Record<string, typeof Layers> = {
+  Foundations: Boxes,
+  Channels: GitBranch,
+  'Core Patterns': Layers,
+  Synchronization: Unplug,
+  Advanced: Braces,
+  Runtime: MemoryStick,
+  'Failure Modes': Activity,
+  'Advanced Channels': GitBranch,
+  Resilience: Monitor,
+  'Distributed Workflows': Cloud,
+  'Go Design Patterns': Boxes,
+};
+
 const waterfallColors: Record<string, string> = {
   Running: '#2563eb',
   Runnable: '#b45309',
@@ -65,6 +79,19 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
+@media (min-width: 601px) {
+  .app-shell .sidebar { overflow-x: hidden; }
+  .app-shell .nav-item .sidebar-label { white-space: nowrap; }
+  .app-shell .sidebar[data-collapsed="true"] .nav-item .sidebar-label { opacity: 0; pointer-events: none; }
+}
+@media (min-width: 601px) and (prefers-reduced-motion: no-preference) {
+  .app-shell .sidebar { transition: width 300ms cubic-bezier(.32,.72,0,1), padding 300ms cubic-bezier(.32,.72,0,1); }
+  .app-shell .main-shell { transition: width 300ms cubic-bezier(.32,.72,0,1), margin-left 300ms cubic-bezier(.32,.72,0,1); }
+  .app-shell .nav-item .sidebar-label { transition: opacity 200ms ease; }
+}
+.app-shell .sidebar .nav-item.active > svg, .app-shell .category-toggle.expanded > svg:first-child { color: #0055ff; }
+.app-shell .profile-table td:first-child { padding-bottom: 12px; }
+.app-shell .profile-table i { top: auto; bottom: 4px; height: 4px; border-radius: 4px; background: #5788fa; }
 .app-shell .compact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
 .app-shell .compact-actions .button { min-height: 32px; padding: 5px 10px !important; border-radius: 6px !important; font-size: 12px !important; gap: 6px !important; box-shadow: 0 1px 2px #0f172a08 !important; }
 .app-shell .compiler-function { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 12px; color: #64748b; margin-top: 4px; }
@@ -134,7 +161,7 @@ const labFeedbackStyles = `
 .app-shell .timeline-footer .legend { font-size: 12px; color: #475569; }
 .app-shell .timeline-footer .legend i { width: 7px; height: 7px; border-radius: 50%; }
 .app-shell .chart-summary { gap: 8px; border: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.app-shell .chart-summary .metric { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; min-width: 0; }
+.app-shell .chart-summary .metric { padding: 16px; border: 0; border-radius: 12px; background: #f5f5f7; min-width: 0; }
 .app-shell .chart-summary .metric small { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; color: #64748b; font-size: 12px; }
 .app-shell .chart-summary .metric strong { font-family: var(--font-sans); font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; color: #0f172a; }
 .app-shell .chart-notes { margin: 12px 0; font-size: 12px; line-height: 1.6; color: #64748b; }
@@ -180,18 +207,23 @@ const labFeedbackStyles = `
 .app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
 .app-shell .interval-navigation button:disabled { opacity: 0.35; }
 .app-shell .interval-navigation span { font-size: 11px; color: #475569; font-variant-numeric: tabular-nums; }
-.app-shell .memory-trend { margin: 12px 0; padding: 0; border: 0; border-radius: 0; background: #fff; }
+.app-shell .memory-trend { margin: 12px 0; padding: clamp(14px, 2vw, 22px); border: 0; border-radius: 14px; background: #f5f5f7; }
 .app-shell .memory-trend h3 { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
 .app-shell .memory-trend p { color: #64748b; font-size: 12px; line-height: 1.6; margin: 0; }
 .app-shell .memory-series { margin: 14px 0; }
 .app-shell .memory-series > span { font-size: 12px; color: #475569; }
 .app-shell .memory-series i { width: 16px; border-top: 2px solid var(--series-color); }
 .app-shell .memory-series .target i { border-top-style: dashed; }
-.app-shell .memory-plot { position: relative; height: 160px; margin: 0; background: repeating-linear-gradient(to top,#f1f5f9 0,#f1f5f9 1px,transparent 1px,transparent 25%); }
+.app-shell .memory-plot { position: relative; height: 160px; margin: 0; background: none; }
 .app-shell .memory-plot > svg { width: 100%; height: 100%; overflow: visible; }
 .app-shell .memory-point { position: absolute; width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: transparent; border: 0; }
-.app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--series-color); }
+.app-shell .memory-point::after { content: ''; position: absolute; inset: 2px; border: 1px solid white; border-radius: 50%; background: var(--series-color); }
 .app-shell .memory-point[aria-pressed="true"]::after { inset: 1px; box-shadow: 0 0 0 3px #fff,0 0 0 4px var(--series-color); }
+.app-shell .memory-tip { display: none; position: absolute; bottom: 100%; right: 0; width: max-content; padding: 8px 10px; border-radius: 7px; background: white; box-shadow: 0 2px 10px #17171720; color: #252932; font-size: 12px; pointer-events: none; }
+.app-shell .memory-tip small { display: block; color: #586276; text-align: left; }
+.app-shell .memory-point[data-align=start] .memory-tip { left: 0; right: auto; }
+.app-shell .memory-point:is(:hover,:focus-visible) { z-index: 3; }
+.app-shell .memory-point:is(:hover,:focus-visible) .memory-tip { display: block; }
 .app-shell .memory-point:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .memory-scale { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app-shell .memory-reading { min-height: 38px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #f1f5f9; }
@@ -905,9 +937,10 @@ export default function App() {
       <style>{labFeedbackStyles}</style>
       <aside
         aria-label="Workspace navigation"
-        className={`sidebar border-r-0! bg-white! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-[#eaecef]! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
+        data-collapsed={sidebarCollapsed}
+        className={`sidebar border-r-0! bg-[#ececee]! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-white! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
           sidebarCollapsed
-            ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! min-[601px]:[&_.nav-item]:justify-center min-[601px]:[&_.nav-item]:px-0!'
+            ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label:not(.nav-item>span)]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! '
             : ''
         }`}
       >
@@ -976,7 +1009,7 @@ export default function App() {
             to="/lab"
             aria-label="Home"
             title="Home"
-            className={`nav-item ${isHome ? 'active bg-blue-50! text-blue-700!' : ''}`}
+            className={`nav-item ${isHome ? 'active' : ''}`}
           >
             <House size={16} />
             <span className="sidebar-label">Home</span>
@@ -1033,6 +1066,7 @@ export default function App() {
             {categories.map((category, index) => {
               const items = catalog.filter((l) => l.category === category);
               const expanded = expandedCategories.includes(category);
+              const CategoryIcon = categoryIcons[category] ?? Layers;
               if (!items.length) return null;
               return (
                 <div className="pattern-category" key={category}>
@@ -1049,7 +1083,7 @@ export default function App() {
                       )
                     }
                   >
-                    <Layers size={15} className="text-neutral-500" aria-hidden="true" />
+                    <CategoryIcon size={17} strokeWidth={1.6} aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">{category}</span>
                     <span className="category-count">{items.length}</span>
                     <ChevronRight
@@ -3374,6 +3408,9 @@ function MemoryTrend({
         <span className="memory-axis-label">0 MiB</span>
         <div className="memory-plot">
           <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+            {[0, 40, 80, 120, 160].map(y => (
+              <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#dcdde2" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
+            ))}
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#2563eb" stopOpacity="0.18" />
@@ -3408,8 +3445,8 @@ function MemoryTrend({
                     d={path}
                     fill="none"
                     stroke={item.color}
-                    strokeWidth="2"
-                    strokeDasharray={index === 1 ? '5 4' : undefined}
+                    strokeWidth="1.5"
+                    strokeDasharray={index === 1 ? '6 4' : '2 3'}
                     vectorEffect="non-scaling-stroke"
                   />
                 </React.Fragment>
@@ -3430,10 +3467,15 @@ function MemoryTrend({
                   } as React.CSSProperties
                 }
                 aria-label={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
-                title={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
+                data-align={x(point.time) < 0.4 ? "start" : "end"}
                 aria-pressed={point.id === selected}
                 onClick={() => onSelect(point)}
-              />
+              >
+                <span className="memory-tip" aria-hidden="true">
+                  <small>{ns(point.time)}</small>
+                  {item.label} · {memorySize(point.value ?? 0)}
+                </span>
+              </button>
             )),
           )}
         </div>
