@@ -89,7 +89,15 @@ const labFeedbackStyles = `
   .app-shell .main-shell { transition: width 300ms cubic-bezier(.32,.72,0,1), margin-left 300ms cubic-bezier(.32,.72,0,1); }
   .app-shell .nav-item .sidebar-label { transition: opacity 200ms ease; }
 }
-.app-shell .sidebar .nav-item.active > svg, .app-shell .category-toggle.expanded > svg:first-child { color: #0055ff; }
+.app-shell .sidebar .nav-item.active > svg, .app-shell .category-toggle[aria-expanded=true] > svg:first-child { color: #0055ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .pattern-folder {
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height 300ms cubic-bezier(.32,.72,0,1), opacity 200ms ease;
+  }
+  .pattern-folder[data-starting-style], .pattern-folder[data-ending-style] { height: 0; opacity: 0; }
+}
 .app-shell .profile-table td:first-child { padding-bottom: 12px; }
 .app-shell .profile-table i { top: auto; bottom: 4px; height: 4px; border-radius: 4px; background: #5788fa; }
 .app-shell .compact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
@@ -460,7 +468,6 @@ export default function App() {
   const [commandCopy, setCommandCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
-  const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [catalog, setCatalog] = useState<Lab[]>([]),
     [lab, setLab] = useState<Lab>(),
     [variant, setVariant] = useState('minimal');
@@ -1063,41 +1070,26 @@ export default function App() {
             Patterns <span>{catalog.length}</span>
           </div>
           <div className="catalog-scroll sidebar-detail">
-            {categories.map((category, index) => {
+            {categories.map((category) => {
               const items = catalog.filter((l) => l.category === category);
-              const expanded = expandedCategories.includes(category);
               const CategoryIcon = categoryIcons[category] ?? Layers;
               if (!items.length) return null;
               return (
-                <div className="pattern-category" key={category}>
-                  <button
-                    type="button"
-                    className={`category-toggle gap-2! hover:bg-neutral-100${expanded ? ' expanded' : ''}`}
-                    aria-expanded={expanded}
-                    aria-controls={`pattern-category-${index}`}
-                    onClick={() =>
-                      setExpandedCategories((current) =>
-                        current.includes(category)
-                          ? current.filter((value) => value !== category)
-                          : [...current, category],
-                      )
-                    }
-                  >
+                <Collapsible.Root className="pattern-category" key={category}>
+                  <Collapsible.Trigger className="category-toggle group gap-2! hover:bg-neutral-100">
                     <CategoryIcon size={17} strokeWidth={1.6} aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">{category}</span>
                     <span className="category-count">{items.length}</span>
                     <ChevronRight
                       size={14}
                       aria-hidden="true"
-                      className={`text-neutral-400 transition-transform duration-150 motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`}
+                      className="text-neutral-400 transition-transform duration-200 group-aria-expanded:rotate-90 motion-reduce:transition-none"
                     />
-                  </button>
-                  {expanded && (
-                    <div id={`pattern-category-${index}`}>
-                      <PatternList items={items} selected={lab?.id} onSelect={choose} />
-                    </div>
-                  )}
-                </div>
+                  </Collapsible.Trigger>
+                  <Collapsible.Panel className="pattern-folder">
+                    <PatternList items={items} selected={lab?.id} onSelect={choose} />
+                  </Collapsible.Panel>
+                </Collapsible.Root>
               );
             })}
           </div>
