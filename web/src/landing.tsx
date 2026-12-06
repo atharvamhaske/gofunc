@@ -47,7 +47,10 @@ function GitHubStarLink() {
       <Star size={15} aria-hidden="true" />
       Star on GitHub
       {stars !== undefined && (
-        <span className="star-count">{stars.toLocaleString()}<span className="sr-only"> stars</span></span>
+        <span className="star-count">
+          <span className="star-digits">{stars.toLocaleString()}</span>
+          <span className="sr-only"> stars</span>
+        </span>
       )}
     </motion.a>
   );
