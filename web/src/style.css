@@ -213,7 +213,10 @@ svg {
   scrollbar-width: thin;
   scrollbar-color: #e5e5e5 transparent;
   flex: 1;
-  padding-bottom: 20px;
+  --catalog-fade: 10px;
+  padding-block: var(--catalog-fade) 20px;
+  scroll-padding-block: var(--catalog-fade);
+  mask-image: linear-gradient(to bottom, transparent, black var(--catalog-fade), black calc(100% - var(--catalog-fade)), transparent);
 }
 .category-label {
   font-size: 12px;
