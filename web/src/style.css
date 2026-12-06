@@ -272,6 +272,10 @@ svg {
   font-size: 12px;
   margin-top: 3px;
 }
+.sidebar button[aria-controls="workspace-navigation"] > svg {
+  width: 24px;
+  height: 24px;
+}
 .sidebar-bottom .icon-button {
   margin-left: auto;
 }
