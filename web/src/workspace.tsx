@@ -266,6 +266,7 @@ const labFeedbackStyles = `
   .app-shell .run-controls label { display: flex; flex-wrap: wrap; min-width: 0; }
 }
 @media (max-width: 600px) {
+  .app-shell :is(.button, .text-button, .view-tabs button, .view-tabs a) { min-height: 44px; }
   .app-shell .run-controls > .button { flex-basis: 100%; width: 100%; min-width: 0; min-height: 44px; justify-content: center; }
   .app-shell .run-controls .shortcut { display: none; }
   .app-shell .source-pane > .cm-theme { height: clamp(240px,55dvh,440px) !important; }
@@ -946,7 +947,7 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell [&_.view-content_.section-intro]:grid [&_.view-content_.section-intro]:gap-y-2 [&_.view-content_.section-intro>.tag]:justify-self-center [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[14px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
@@ -2129,7 +2130,7 @@ export default function App() {
                         <>
                           <div className="section-intro">
                             <div
-                              className="memory-intro-icon mx-auto mb-6 flex size-10 items-center justify-center text-[#0055ff]"
+                              className="memory-intro-icon mx-auto mb-2 flex size-10 items-center justify-center text-[#0055ff]"
                               aria-hidden="true"
                             >
                               <MemoryStick size={30} />
@@ -2356,7 +2357,7 @@ export default function App() {
                             {variant === 'production' && (
                               <p className="callout">{lab.productionNote}</p>
                             )}
-                            <div className="lesson">
+                            <div className="lesson [&_h3]:text-[15px] [&_h3]:leading-snug [&_li+li]:mt-1 [&_textarea]:mt-2 [&_textarea]:text-[16px]">
                               <h3>Try an experiment</h3>
                               <ol>
                                 {lab.experiments.map((s) => (
@@ -2392,7 +2393,7 @@ export default function App() {
                                 <ArrowUpRight size={14} />
                               </button>
                               <h3>Prerequisites</h3>
-                              <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                              <div className="flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
                                 {lab.prerequisites.map((id) => (
                                   <button
                                     type="button"
