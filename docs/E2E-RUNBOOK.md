@@ -16,19 +16,9 @@ Keep the runner terminal open. Open `http://127.0.0.1:7177/inside` and `/lab/tim
 
 `make check` runs race tests, integration tests, vet, TUI type checks, TUI/model tests, and the frontend build. It does not test browser layout or scrolling.
 
-## TestSprite Setup
-
-Install and register the official MCP server, then provide its `API_KEY` privately in the client's MCP environment configuration. Never put a key in this repository, test output, screenshots, or chat. Reconnect the client and confirm TestSprite tools are available before calling the run a TestSprite test.
-
-See [official installation instructions](https://docs.testsprite.com/mcp/getting-started/installation).
-
-TestSprite runs tests remotely. Use a disposable test environment with only fixture programs for execution tests. Do not tunnel a personal runner with access to private repositories or credentials. Browser-only checks can target a static test deployment; report execution tests as blocked there unless an isolated backend is provided.
-
-Suggested task:
-
-> Test gofunc against the cases below. Use only supplied fixture programs. Test at 360, 390, 768, and 1440 CSS pixels. Capture screenshots and console errors for failures, and record actual results for each case. Do not mark mocked execution or a successful HTTP response as a successful real trace capture. Do not edit implementation, publish, or spend additional credits without reporting the findings first.
-
 ## Browser Acceptance Cases
+
+Run the cases at viewport widths of 360, 390, 768, and 1440 CSS pixels. Record the actual result for each case. For failures, save a screenshot and the browser console errors. For execution checks, use trusted fixtures on an isolated runner and inspect the captured trace events.
 
 | Case | Steps | Required result |
 | --- | --- | --- |
@@ -71,7 +61,6 @@ Revision: `8be8203c0fdc8138c449876f927fe2b3ad4f3662`.
 
 - Pass: `GOMAXPROCS=2 GOFLAGS=-p=1 make check`, exit 0. Log: `/tmp/gofunc-launch-check/check.log` on the test machine.
 - Observation: frontend build warns about chunks larger than 500 kB. This is not a measured performance failure.
-- TestSprite: package 0.0.48 installed in an isolated temporary directory and registered in Codex. API key and tool reconnection pending; no TestSprite tests executed.
 - Browser acceptance matrix: Not Run. Brave installation encountered an existing Homebrew cask/application mismatch.
 - Clean checkout, hosted pairing, and independent CLI/import acceptance cases: Not Run.
 
