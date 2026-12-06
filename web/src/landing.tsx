@@ -87,23 +87,31 @@ function LandingPrompt() {
   }
 
   if (!visible || dismissed) return null;
+  const action = "flex min-h-11 items-center justify-center gap-2 rounded-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[.98]";
   return (
     <motion.aside
       aria-labelledby="landing-prompt-title"
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="fixed right-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 w-72 max-w-[calc(100%-24px)] rounded-2xl bg-neutral-900 p-4 text-white shadow-xl ring-1 ring-white/10 sm:right-6 sm:bottom-6"
+      className="fixed right-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 w-72 max-w-[calc(100%-24px)] rounded-2xl bg-white p-4 text-neutral-900 shadow-lg ring-1 ring-black/10 sm:right-6 sm:bottom-6"
     >
       <img src="/landing/stovepipe-hat.svg" width="26" height="26" alt="" />
-      <button type="button" onClick={dismiss} aria-label="Dismiss lab prompt" className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-400 hover:text-white focus-visible:outline-2">
+      <button type="button" onClick={dismiss} aria-label="Dismiss lab prompt" className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2">
         <X size={15} />
       </button>
       <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">Try a Go experiment</h2>
-      <p className="mt-1 text-sm leading-snug text-neutral-300">Follow a goroutine through its first run.</p>
-      <div className="mt-3 flex gap-2 text-sm font-medium">
-        <a href={repository} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-white/10 text-amber-200 hover:bg-white/15"><Star size={15} />Star</a>
-        <Link to="/lab" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500">Try now <ArrowUpRight size={15} /></Link>
+      <p className="mt-1 text-sm leading-snug text-neutral-600">Follow a goroutine through its first run.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+        <a href={repository} aria-label="Star gofunc on GitHub" className={`${action} bg-amber-50 text-amber-900 hover:bg-amber-100`}>
+          <img src="/landing/github.svg" width="14" height="14" alt="" /> Star
+        </a>
+        <a href="https://x.com/atharvaxdevs" aria-label="Follow @atharvaxdevs on X" className={`${action} bg-neutral-100 text-neutral-800 hover:bg-neutral-200`}>
+          <span aria-hidden="true">𝕏</span> Follow
+        </a>
+        <Link to="/lab" className={`${action} col-span-2 bg-blue-600 text-white hover:bg-blue-700`}>
+          Try now <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
       </div>
     </motion.aside>
   );
