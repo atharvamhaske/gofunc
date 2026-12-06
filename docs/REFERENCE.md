@@ -93,9 +93,7 @@ must finish their workload and return normally to flush main instrumentation;
 automatic service orchestration and graceful capture of arbitrary processes are
 not implemented. Detached processes are outside local process-group cleanup.
 
-The broader [specification](../SPEC.md) remains the product target. Remaining work
-includes AST views, automated benchmark statistics, richer race and
-deadlock explanations, service/dependency orchestration. The browser UI uses CodeMirror, Base UI, and custom trace and profile views.
+The browser UI uses CodeMirror, Base UI, and custom trace and profile views.
 Windows and GitHub URL execution are outside this release.
 
 ## Validation
@@ -110,7 +108,7 @@ go test -tags=hosted ./internal/server
 
 Race-enabled Go tests, vet, lint, compiler/trace integration tests, all catalog
 variants, TypeScript builds, OpenTUI rendering, and isolated hosted execution have
-passed locally. See [research](../RESEARCH.md) for source references.
+passed locally.
 
 ## Vercel Website With Local Execution
 
