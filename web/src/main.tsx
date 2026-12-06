@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
@@ -11,6 +12,19 @@ const landingSections: Record<string, string> = {
   '/footer': 'footer',
 };
 const Workspace = lazy(() => import('./workspace'));
+const publicSite = import.meta.env.PROD && window.self === window.top &&
+  ['gofunc.xyz', 'www.gofunc.xyz', 'gofunc.vercel.app'].includes(window.location.hostname);
+
+if (publicSite && import.meta.env.VITE_DATABUDDY_CLIENT_ID) {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.databuddy.cc/databuddy.js';
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.dataset.clientId = import.meta.env.VITE_DATABUDDY_CLIENT_ID;
+  script.dataset.trackInteractions = 'false';
+  document.head.appendChild(script);
+}
+
 function NavigationScroll() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -57,6 +71,7 @@ function AppRoutes() {
   return (
     <>
       <NavigationScroll />
+      {publicSite && <Analytics />}
       <Suspense
         fallback={
           <p role="status" style={{ padding: 32 }}>

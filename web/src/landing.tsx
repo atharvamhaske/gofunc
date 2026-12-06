@@ -236,8 +236,8 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                   profile instead.
                 </p>
                 <p>
-                  The waitlist includes Vercel Web Analytics for page-view statistics. Its
-                  configured event filter limits reporting to waitlist routes. Vercel describes the
+                  The public website uses Vercel Web Analytics to count visits and page views.
+                  Databuddy also measures page views when configured. Vercel describes the
                   collected URL, referrer, device, browser, and approximate location data in its{' '}
                   <a
                     className="text-blue-600 underline underline-offset-4"
