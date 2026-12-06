@@ -328,7 +328,7 @@
   .landing-button.primary:hover {
     background: color-mix(in srgb, var(--landing-accent) 88%, var(--landing-ink));
   }
-  .landing-nav nav > a:not(.landing-button):hover,
+  .landing-nav nav > a:not(.landing-button, .nav-github):hover,
   .landing-features a:hover,
   .landing-text-link:hover,
   .landing-footer a:hover {
@@ -846,7 +846,7 @@ button.gopher-stage {
   color: var(--landing-paper);
 }
 @media (hover: hover) and (pointer: fine) {
-  .landing-nav nav > a:not(.landing-button):hover {
+  .landing-nav nav > a:not(.landing-button, .nav-github):hover {
     color: var(--landing-accent);
   }
 }
@@ -1261,8 +1261,7 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
 }
 @media (hover: hover) and (pointer: fine) {
   .landing-nav nav > a.nav-github:hover {
-    text-decoration: none;
-    background: #333;
+    background: #303030;
   }
 }
 .landing-nav nav > a.nav-github:active {
@@ -1280,8 +1279,7 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .nav-github > svg { transition: transform 160ms ease-out; }
-  .nav-github:hover > svg { transform: rotate(-12deg); }
+  .nav-github { transition: background-color 120ms ease-out; }
 }
 @media (max-width: 540px) {
   .landing-nav {
