@@ -54,14 +54,3 @@ Do not compare aggregate waiting time directly with wall-clock duration: overlap
 ## Release Gate
 
 Block launch for inaccessible editor content, overlapping controls, unhandled run/import failures, incorrect event selection, unauthorized runner requests, or broken clean setup. Track cosmetic issues separately. Every result must be Pass, Fail, or Not Run with evidence. Never infer a pass from source inspection.
-
-## Execution Record: 2026-11-17
-
-Revision: `8be8203c0fdc8138c449876f927fe2b3ad4f3662`.
-
-- Pass: `GOMAXPROCS=2 GOFLAGS=-p=1 make check`, exit 0. Log: `/tmp/gofunc-launch-check/check.log` on the test machine.
-- Observation: frontend build warns about chunks larger than 500 kB. This is not a measured performance failure.
-- Browser acceptance matrix: Not Run. Brave installation encountered an existing Homebrew cask/application mismatch.
-- Clean checkout, hosted pairing, and independent CLI/import acceptance cases: Not Run.
-
-Temporary evidence paths are machine-local and may be removed by the OS. Save sanitized failure evidence with the release record before relying on it long term.
