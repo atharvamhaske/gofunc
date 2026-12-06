@@ -36,6 +36,8 @@ func run(ctx context.Context, args []string) error {
 		return printHelp(os.Stdout)
 	}
 	switch args[0] {
+	case "diff":
+		return diffCaptures(args[1:], os.Stdout)
 	case "labs":
 		all, err := labs.All()
 		if err != nil {
