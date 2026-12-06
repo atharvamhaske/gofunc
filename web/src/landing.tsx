@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star } from 'lucide-react';
+import { Activity, ArrowUpRight, Layers, SlidersHorizontal } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
@@ -44,8 +44,8 @@ function GitHubStarLink() {
       whileTap={reduceMotion ? undefined : { scale: 0.97 }}
       transition={{ duration: 0.14, ease: 'easeOut' }}
     >
-      <Star size={15} aria-hidden="true" />
-      Star on GitHub
+      <img src="/landing/github.svg" width="18" height="18" className="brightness-0 invert" alt="" />
+      <span className="sr-only">Star gofunc on GitHub</span>
       {stars !== undefined && (
         <span className="star-count">
           <span className="star-digits">{stars.toLocaleString()}</span>
