@@ -11,8 +11,14 @@ Install the CLI on macOS or Linux with Homebrew. The formula also installs Go fo
 
 ```sh
 brew install atharvamhaske/tap/gofunc
-gofunc labs
+gofunc tui
+```
+
+Press Enter to run Worker Pool. Use ↑/↓ to select a goroutine, ←/→ to inspect its intervals, and `q` to quit. To save a capture and reopen it later, run
+
+```sh
 gofunc lab worker-pool -mode trace > worker-pool.gofunc.json
+gofunc tui worker-pool.gofunc.json
 ```
 
 Open the browser lab, choose Import a capture, and select the JSON report. In Timeline, select a colored interval to see which goroutine was running or waiting, for how long, and which stack frames the trace recorded. To compare behavior, repeat the capture with `-variant production` or `-variant broken`. [Open the lab](https://gofunc.xyz/lab)
@@ -21,14 +27,14 @@ Open the browser lab, choose Import a capture, and select the JSON report. In Ti
 
 ## Explore and compare captures
 
-The following commands are available on `main` after building with `make build`. Homebrew v0.1.0 predates them.
+With gofunc v0.2.0 installed, run the demo or compare two captures from the same workload.
 
 ```sh
-./bin/gofunc demo worker-pool
-./bin/gofunc open worker-pool.gofunc.json
-./bin/gofunc lab worker-pool -workers 1 > before.json
-./bin/gofunc lab worker-pool -workers 4 > after.json
-./bin/gofunc diff -markdown before.json after.json
+gofunc demo worker-pool
+gofunc open worker-pool.gofunc.json
+gofunc lab worker-pool -workers 1 > before.json
+gofunc lab worker-pool -workers 4 > after.json
+gofunc diff -markdown before.json after.json
 ```
 
 The demo runs eight jobs twice and opens both goroutine timelines on the same time scale. The orange marker identifies the last recorded job completion in each run. Select a goroutine and an interval to inspect its wait reason and stack.
@@ -67,7 +73,7 @@ Local workloads run with your user permissions. Choose a workload that finishes 
 
 ## Run the interfaces locally
 
-For the local browser dashboard or terminal UI, clone the repository, install Bun 1.3+, and run these commands from the repository root.
+For the full browser workspace or OpenTUI source editor, clone the repository, install Bun 1.3+, and run these commands from the repository root.
 
 ```sh
 bun install --frozen-lockfile
@@ -92,9 +98,9 @@ Use `.trace` or `.out` for execution traces and `.pprof` or `.prof` for profiles
 
 ## CLI releases and Homebrew
 
-[Download v0.1.0](https://github.com/atharvamhaske/gofunc/releases/tag/v0.1.0) for macOS or Linux on ARM64 or AMD64. Each archive contains the CLI and license. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
+[Download v0.2.0](https://github.com/atharvamhaske/gofunc/releases/tag/v0.2.0) for macOS or Linux on ARM64 or AMD64. Each archive contains the CLI and license. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
 
-The [Homebrew tap](https://github.com/atharvamhaske/homebrew-tap) selects the archive for your platform and verifies its checksum. To smoke-test an installation, run `brew test atharvamhaske/tap/gofunc`. It runs the Worker Pool lab and checks the resulting trace for events and goroutines.
+The [Homebrew tap](https://github.com/atharvamhaske/homebrew-tap) selects the archive for your platform and verifies its checksum. To upgrade an existing installation, run `brew update` followed by `brew upgrade atharvamhaske/tap/gofunc`. To smoke-test an installation, run `brew test atharvamhaske/tap/gofunc`. It runs the Worker Pool lab and checks the resulting trace for events and goroutines.
 
 To build the CLI from source, use Go 1.26.5 or later and Make:
 
