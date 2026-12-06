@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star } from 'lucide-react';
+import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
@@ -56,6 +56,56 @@ function GitHubStarLink() {
         </span>
       )}
     </motion.a>
+  );
+}
+
+function LandingPrompt() {
+  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (dismissed) return;
+    try {
+      if (sessionStorage.getItem('gofunc:landing-prompt-dismissed')) return;
+    } catch { /* In restricted browsing, dismissal lasts for this mount. */ }
+    const update = () => setVisible(window.scrollY >= window.innerHeight);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [dismissed]);
+
+  function dismiss() {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem('gofunc:landing-prompt-dismissed', '1');
+    } catch { /* Component state still dismisses the prompt. */ }
+  }
+
+  if (!visible || dismissed) return null;
+  return (
+    <motion.aside
+      aria-labelledby="landing-prompt-title"
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+      className="fixed right-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 w-72 max-w-[calc(100%-24px)] rounded-2xl bg-neutral-900 p-4 text-white shadow-xl ring-1 ring-white/10 sm:right-6 sm:bottom-6"
+    >
+      <img src="/landing/stovepipe-hat.svg" width="26" height="26" alt="" />
+      <button type="button" onClick={dismiss} aria-label="Dismiss lab prompt" className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-400 hover:text-white focus-visible:outline-2">
+        <X size={15} />
+      </button>
+      <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">Try a Go experiment</h2>
+      <p className="mt-1 text-sm leading-snug text-neutral-300">Follow a goroutine through its first run.</p>
+      <div className="mt-3 flex gap-2 text-sm font-medium">
+        <a href={repository} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-white/10 text-amber-200 hover:bg-white/15"><Star size={15} />Star</a>
+        <Link to="/lab" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500">Try now <ArrowUpRight size={15} /></Link>
+      </div>
+    </motion.aside>
   );
 }
 
@@ -168,6 +218,7 @@ export function Landing() {
           <LandingFAQ />
         </main>
         <LandingFooter />
+        <LandingPrompt />
       </div>
     </div>
   );
