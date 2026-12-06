@@ -17,6 +17,7 @@ const helpText = `gofunc
   lab <id> [-variant minimal|production|broken] [-mode trace|profile|race]
   <mode> [-dir path] [-entry .] [-timeout 120000] [-- go run .]
   tool [-dir path] -- <tool-name> [arguments]
+  open [-out viewer.html] <capture.json>
   diff [-markdown] <before.json> <after.json>
   inspect <trace or pprof file>
   request  (JSON request on stdin)
