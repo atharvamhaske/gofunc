@@ -218,6 +218,35 @@ svg {
   scroll-padding-block: var(--catalog-fade);
   mask-image: linear-gradient(to bottom, transparent, black var(--catalog-fade), black calc(100% - var(--catalog-fade)), transparent);
 }
+
+/* Each edge follows its own scroll axis. An inactive timeline leaves the
+   corresponding fade at zero when the content fits. */
+@property --lab-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --lab-fade-bottom { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --lab-fade-left { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --lab-fade-right { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes lab-fade-top { from { --lab-fade-top: 0px; } to { --lab-fade-top: 8px; } }
+@keyframes lab-fade-bottom { from { --lab-fade-bottom: 8px; } to { --lab-fade-bottom: 0px; } }
+@keyframes lab-fade-left { from { --lab-fade-left: 0px; } to { --lab-fade-left: 8px; } }
+@keyframes lab-fade-right { from { --lab-fade-right: 8px; } to { --lab-fade-right: 0px; } }
+
+@supports (animation-timeline: scroll(self)) and (mask-composite: intersect) {
+  .app-shell :is(.catalog-scroll, .cm-scroller, .lab-scroll-viewport, .view-tabs,
+    .timeline-scroll, .stack-list, .inspector pre, .console pre, .event-list,
+    .tool-output, .compiler-output, .tool-evidence-scroll, .result-table-scroll,
+    .metric-chart, .waterfall, .flamegraph, .challenge-list) {
+    mask-image:
+      linear-gradient(to bottom, transparent, black var(--lab-fade-top), black calc(100% - var(--lab-fade-bottom)), transparent),
+      linear-gradient(to right, transparent, black var(--lab-fade-left), black calc(100% - var(--lab-fade-right)), transparent);
+    mask-composite: intersect;
+    animation-name: lab-fade-top, lab-fade-bottom, lab-fade-left, lab-fade-right;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self y), scroll(self y), scroll(self x), scroll(self x);
+    animation-range: 0px 8px, calc(100% - 8px) 100%, 0px 8px, calc(100% - 8px) 100%;
+  }
+}
 .category-label {
   font-size: 12px;
   color: #525252;
