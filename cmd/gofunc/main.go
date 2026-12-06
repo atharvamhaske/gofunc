@@ -38,6 +38,8 @@ func run(ctx context.Context, args []string) error {
 	switch args[0] {
 	case "open":
 		return openCapture(args[1:])
+	case "demo":
+		return workerPoolDemo(ctx, args[1:])
 	case "diff":
 		return diffCaptures(args[1:], os.Stdout)
 	case "labs":

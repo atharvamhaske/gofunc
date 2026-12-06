@@ -23,6 +23,12 @@ function timeline(card,t,domain){
  add(card,'p','Trace elapsed · '+ms(t.duration)+(t.incomplete?' · Incomplete trace':''));
  const picker=add(add(card,'label','Goroutine '),'select');
  for(const g of groups)add(picker,'option','G'+g.id+' · '+g.name);
+ const last=t.events.findLast(e=>e.category==='worker-pool.completed');
+ if(last){
+ const lane=groups.findIndex(g=>g.id===last.g);
+ if(lane>=0)picker.selectedIndex=lane;
+ add(card,'p',last.message+' · last recorded completion at '+ms(last.time)+' on G'+last.g);
+ }
  const canvas=add(card,'canvas');canvas.setAttribute('aria-hidden','true');
  const intervals=add(add(card,'label','Interval '),'select');
  const detail=add(card,'pre');
@@ -32,6 +38,7 @@ function timeline(card,t,domain){
  const width=canvas.width=Math.max(1,Math.round(canvas.clientWidth*devicePixelRatio));
  const h=canvas.height=38*devicePixelRatio;const ctx=canvas.getContext('2d');
  for(const s of group().segments){ctx.fillStyle=colors[s.state]||'#c6cdd8';ctx.fillRect(width*s.start/domain,6,width*(s.end-s.start)/domain,h-12)}
+ if(last&&group().id===last.g){const x=width*last.time/domain;ctx.fillStyle='#d34a10';ctx.fillRect(Math.min(x,width-3),0,3,h)}
  const s=group().segments[intervals.selectedIndex];if(!s)return;
  ctx.strokeStyle='#132342';ctx.strokeRect(width*s.start/domain,2,Math.max(2,width*(s.end-s.start)/domain),h-4);
  const ev=t.events[s.event];detail.textContent=[s.state+' · '+ms(s.start)+' to '+ms(s.end),ev?.reason,...(ev?.resourceStack?.length?ev.resourceStack:ev?.stack||[]).map(f=>f.function+' · '+f.file+':'+f.line)].filter(Boolean).join('\n');
@@ -39,7 +46,12 @@ function timeline(card,t,domain){
  function choose(){intervals.replaceChildren();for(const s of group().segments)add(intervals,'option',s.state+' · '+ms(s.end-s.start));draw()}
  picker.onchange=choose;intervals.onchange=draw;
  canvas.onclick=e=>{const at=e.offsetX/canvas.clientWidth*domain;const i=group().segments.findIndex(s=>s.start<=at&&at<s.end);if(i>=0){intervals.selectedIndex=i;draw()}};
- choose();new ResizeObserver(draw).observe(canvas);
+ choose();
+ if(last&&group().id===last.g){
+ const i=group().segments.findIndex(s=>s.start<=last.time&&last.time<s.end);
+ if(i>=0){intervals.selectedIndex=i;draw()}
+ }
+ new ResizeObserver(draw).observe(canvas);
 }
 const domain=Math.max(1,...captures.map(c=>c.Report.trace?.duration||0));
 for(const c of captures){
