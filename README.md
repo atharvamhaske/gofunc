@@ -19,6 +19,24 @@ Open the browser lab, choose Import a capture, and select the JSON report. In Ti
 
 <img src="docs/readme/workspace.png" alt="Go source beside a captured goroutine timeline in the Scheduler Distribution experiment" width="100%">
 
+## Explore and compare captures
+
+The following commands are available on `main` after building with `make build`. Homebrew v0.1.0 predates them.
+
+```sh
+./bin/gofunc demo worker-pool
+./bin/gofunc open worker-pool.gofunc.json
+./bin/gofunc lab worker-pool -workers 1 > before.json
+./bin/gofunc lab worker-pool -workers 4 > after.json
+./bin/gofunc diff -markdown before.json after.json
+```
+
+The demo runs eight jobs twice and opens both goroutine timelines on the same time scale. The orange marker identifies the last recorded job completion in each run. Select a goroutine and an interval to inspect its wait reason and stack.
+
+`open` writes a standalone dashboard to a private temporary HTML file and launches your default browser. For a headless machine, use `gofunc open -out capture.html capture.json` or `gofunc demo worker-pool -out demo.html`. The HTML includes capture data such as source and command output.
+
+`diff` compares two complete trace reports. Trace elapsed is wall-clock time within the capture. Cumulative wait sums waiting intervals across goroutines, including overlapping waits. Rows below those totals rank wait reasons by absolute change. Omit `-markdown` for terminal output.
+
 ## Use the CLI with your project
 
 Pass a local checkout with `-dir` and a package relative to that checkout with `-entry`. For an existing capture, pass the file directly to `inspect`.
