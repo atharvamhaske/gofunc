@@ -50,6 +50,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph } from './flamegraph';
 import type { Event, Lab, Profile, Report } from './model';
+import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import { importJSON, modes, ns, saveFile, waitingTime } from './model';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
 import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-motion';
@@ -494,6 +495,28 @@ export default function App() {
     [event, setEvent] = useState<Event>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
+  const [demo, setDemo] = useState<ReturnType<typeof readWorkerPoolPair>>();
+  useEffect(() => {
+    if (window.location.pathname !== '/lab/compare' || new URLSearchParams(window.location.search).get('demo') !== 'worker-pool') return;
+    const request = new AbortController();
+    void fetch('/api/demo/worker-pool', {signal: request.signal})
+      .then(response => {
+        if (!response.ok) throw new Error('Worker Pool captures unavailable');
+        return response.json();
+      })
+      .then(readWorkerPoolPair)
+      .then(pair => {
+        if (request.signal.aborted) return;
+        setDemo(pair);
+        setPrevious(pair[0].report);
+        setReport(pair[1].report);
+        setRuns(pair.map(run => run.report));
+        setSource(pair[1].report.source ?? starter);
+        setProgress(100);
+      })
+      .catch(err => { if (!request.signal.aborted) setError(String(err)); });
+    return () => request.abort();
+  }, []);
   const [sameOriginLocal, setLocal] = useState(false),
     [settings, setSettings] = useState(false),
     [endpoint, setEndpoint] = useState(''),
@@ -638,6 +661,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [playing]);
   const accept = (r: Report) => {
+    setDemo(undefined);
     if (isHome) setView(r.trace ? 'Timeline' : r.profiles ? 'Profiles' : 'Tools');
     setPrevious(report);
     setReport(r);
@@ -647,6 +671,7 @@ export default function App() {
     if (r.source) setSource(r.source);
   };
   function clearCapture() {
+    setDemo(undefined);
     controller.current?.abort();
     setReport(undefined);
     setEvent(undefined);
@@ -1140,7 +1165,7 @@ export default function App() {
                 ? 'Home'
                 : view === 'Challenges'
                   ? 'Challenges'
-                  : (lab?.title ?? 'Scratch experiment')}
+                  : demo?.some(run => run.report === report) ? 'Worker Pool' : (lab?.title ?? 'Scratch experiment')}
             </h1>
           </div>
           {!isHome && report && (
@@ -1154,6 +1179,15 @@ export default function App() {
             </button>
           )}
         </header>
+        {view === 'Compare' && demo && (
+          <WorkerPoolComparison runs={demo} inspect={capture => {
+            setReport(capture);
+            setSource(capture.source ?? starter);
+            setEvent(undefined);
+            setProgress(100);
+            setView('Timeline');
+          }} />
+        )}
         {isHome ? (
           <WorkspaceHome
             catalog={catalog}
