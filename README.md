@@ -7,14 +7,12 @@
 
 ## Capture your first trace
 
-On macOS or Linux, install Go 1.26.5 and Make. The CLI builds independently of the web interface.
+Install the CLI on macOS or Linux with Homebrew. The formula also installs Go for compiling workloads.
 
 ```sh
-git clone https://github.com/atharvamhaske/gofunc.git
-cd gofunc
-make build
-./bin/gofunc labs
-./bin/gofunc lab worker-pool -mode trace > worker-pool.gofunc.json
+brew install atharvamhaske/tap/gofunc
+gofunc labs
+gofunc lab worker-pool -mode trace > worker-pool.gofunc.json
 ```
 
 Open the browser lab, choose Import a capture, and select the JSON report. In Timeline, select a colored interval to see which goroutine was running or waiting, for how long, and which stack frames the trace recorded. To compare behavior, repeat the capture with `-variant production` or `-variant broken`. [Open the lab](https://gofunc.xyz/lab)
@@ -26,10 +24,10 @@ Open the browser lab, choose Import a capture, and select the JSON report. In Ti
 Pass a local checkout with `-dir` and a package relative to that checkout with `-entry`. For an existing capture, pass the file directly to `inspect`.
 
 ```sh
-./bin/gofunc trace -dir /path/to/repo -- go test .
-./bin/gofunc bench -dir /path/to/repo -entry ./pkg
-./bin/gofunc coverage -dir /path/to/repo -entry ./pkg
-./bin/gofunc inspect cpu.pprof > profile.gofunc.json
+gofunc trace -dir /path/to/repo -- go test .
+gofunc bench -dir /path/to/repo -entry ./pkg
+gofunc coverage -dir /path/to/repo -entry ./pkg
+gofunc inspect cpu.pprof > profile.gofunc.json
 ```
 
 | Question | Tool | What to inspect |
@@ -51,7 +49,7 @@ Local workloads run with your user permissions. Choose a workload that finishes 
 
 ## Run the interfaces locally
 
-For the browser or the terminal UI, install Bun 1.3+ and run these commands from the repository root.
+For the local browser dashboard or terminal UI, clone the repository, install Bun 1.3+, and run these commands from the repository root.
 
 ```sh
 bun install --frozen-lockfile
@@ -63,7 +61,7 @@ Open [localhost:7070](http://localhost:7070). Choose Worker Pool, then Run exper
 To run code from the hosted lab, start the CLI with the site's exact HTTPS origin and paste the printed session token into Connect runner → My computer. Stopping the runner revokes the token.
 
 ```sh
-./bin/gofunc serve -allow-origin https://gofunc.xyz
+gofunc serve -allow-origin https://gofunc.xyz
 ```
 
 ## How browser imports work
@@ -76,9 +74,18 @@ Use `.trace` or `.out` for execution traces and `.pprof` or `.prof` for profiles
 
 ## CLI releases and Homebrew
 
-Build from source with `make build` for the current CLI. There is no published GitHub release or project-provided Homebrew formula yet.
+[Download v0.1.0](https://github.com/atharvamhaske/gofunc/releases/tag/v0.1.0) for macOS or Linux on ARM64 or AMD64. Each archive contains the CLI and license. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
 
-A first Homebrew release can use a source formula in a project tap. The formula would pin a tagged source archive and its SHA-256 checksum, declare Go as a dependency, build `./cmd/gofunc`, and install the executable. A package smoke test should run `gofunc labs` outside the checkout and capture a Worker Pool trace. The browser dashboard also needs the built `dist/` assets if it is to ship with the package. [Homebrew tap guide](https://docs.brew.sh/How-to-Create-and-Maintain-a-Tap)
+The [Homebrew tap](https://github.com/atharvamhaske/homebrew-tap) selects the archive for your platform and verifies its checksum. To smoke-test an installation, run `brew test atharvamhaske/tap/gofunc`. It runs the Worker Pool lab and checks the resulting trace for events and goroutines.
+
+To build the CLI from source, use Go 1.26.5 or later and Make:
+
+```sh
+git clone https://github.com/atharvamhaske/gofunc.git
+cd gofunc
+make build
+./bin/gofunc --help
+```
 
 ## Development and documentation
 
