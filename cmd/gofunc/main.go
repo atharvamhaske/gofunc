@@ -36,6 +36,8 @@ func run(ctx context.Context, args []string) error {
 		return printHelp(os.Stdout)
 	}
 	switch args[0] {
+	case "tui":
+		return inspectTerminal(ctx, args[1:])
 	case "open":
 		return openCapture(args[1:])
 	case "demo":

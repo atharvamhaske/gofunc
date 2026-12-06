@@ -17,6 +17,7 @@ const helpText = `gofunc
   lab <id> [-variant minimal|production|broken] [-mode trace|profile|race]
   <mode> [-dir path] [-entry .] [-timeout 120000] [-- go run .]
   tool [-dir path] -- <tool-name> [arguments]
+  tui [capture.json]  (inspect a trace or capture Worker Pool)
   demo worker-pool [-out viewer.html]
   open [-out viewer.html] <capture.json>
   diff [-markdown] <before.json> <after.json>
@@ -41,7 +42,7 @@ Toolexec uses the built-in audit wrapper and exports its invocation log.
 Bench uses existing benchmarks, three samples, and 100ms per benchmark.
 Coverage exports coverage.out. Metrics exports runtime/metrics as metrics.json.
 Fuzz runs one existing target for two seconds; use -entry for its package.
-Interactive terminal: bun run tui
+OpenTUI source editor and full lab catalog: make tui
 All experiment commands emit a JSON report. Local execution trusts supplied code.`
 
 func printHelp(w io.Writer) error {
