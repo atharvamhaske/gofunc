@@ -27,7 +27,7 @@ Open the browser lab, choose Import a capture, and select the JSON report. In Ti
 
 ## Explore and compare captures
 
-With gofunc v0.2.0 installed, run the demo or compare two captures from the same workload.
+With gofunc v0.2.1 installed, run the demo or compare two captures from the same workload.
 
 ```sh
 gofunc demo worker-pool
@@ -37,9 +37,9 @@ gofunc lab worker-pool -workers 4 > after.json
 gofunc diff -markdown before.json after.json
 ```
 
-The demo runs eight jobs twice and opens both goroutine timelines on the same time scale. The orange marker identifies the last recorded job completion in each run. Select a goroutine and an interval to inspect its wait reason and stack.
+The demo opens the local lab’s Compare view. The two finish times show when the last of eight jobs completed with one worker and with four. Each mark on the shared time scale represents one completed job. Choose `Inspect trace` under either run to open its goroutine timeline. Keep the CLI running while exploring and press Ctrl+C to stop it. Use `gofunc demo worker-pool -no-browser` to print the URL without opening a browser.
 
-`open` writes a standalone dashboard to a private temporary HTML file and launches your default browser. For a headless machine, use `gofunc open -out capture.html capture.json` or `gofunc demo worker-pool -out demo.html`. The HTML includes capture data such as source and command output.
+For a single saved capture, `open` writes a standalone dashboard to a private temporary HTML file. Use `gofunc open -out capture.html capture.json` to export it. The HTML includes capture data such as source and command output.
 
 `diff` compares two complete trace reports. Trace elapsed is wall-clock time within the capture. Cumulative wait sums waiting intervals across goroutines, including overlapping waits. Rows below those totals rank wait reasons by absolute change. Omit `-markdown` for terminal output.
 
@@ -98,7 +98,7 @@ Use `.trace` or `.out` for execution traces and `.pprof` or `.prof` for profiles
 
 ## CLI releases and Homebrew
 
-[Download v0.2.0](https://github.com/atharvamhaske/gofunc/releases/tag/v0.2.0) for macOS or Linux on ARM64 or AMD64. Each archive contains the CLI and license. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
+[Download v0.2.1](https://github.com/atharvamhaske/gofunc/releases/tag/v0.2.1) for macOS or Linux on ARM64 or AMD64. Each archive contains the CLI, license, and compiled lab. Keep the extracted `lab-ui` directory beside the executable for manual installs. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
 
 The [Homebrew tap](https://github.com/atharvamhaske/homebrew-tap) selects the archive for your platform and verifies its checksum. To upgrade an existing installation, run `brew update` followed by `brew upgrade atharvamhaske/tap/gofunc`. To smoke-test an installation, run `brew test atharvamhaske/tap/gofunc`. It runs the Worker Pool lab and checks the resulting trace for events and goroutines.
 
