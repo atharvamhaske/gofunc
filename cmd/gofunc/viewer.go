@@ -69,17 +69,21 @@ func showCaptures(output string, views []captureView) error {
 	if output != "" {
 		return nil
 	}
+	return launchBrowser(f.Name())
+}
+
+func launchBrowser(target string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("open", f.Name())
+		cmd = exec.Command("open", target)
 	case "linux":
-		cmd = exec.Command("xdg-open", f.Name())
+		cmd = exec.Command("xdg-open", target)
 	default:
-		return errors.New("open the printed dashboard path in your browser")
+		return errors.New("open the printed dashboard location in your browser")
 	}
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("browser launch failed; open the printed file in your browser: %w", err)
+		return fmt.Errorf("browser launch failed; open the printed location in your browser: %w", err)
 	}
 	return nil
 }

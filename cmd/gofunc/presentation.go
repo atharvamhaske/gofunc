@@ -18,7 +18,7 @@ const helpText = `gofunc
   <mode> [-dir path] [-entry .] [-timeout 120000] [-- go run .]
   tool [-dir path] -- <tool-name> [arguments]
   tui [capture.json]  (inspect a trace or capture Worker Pool)
-  demo worker-pool [-out viewer.html]
+  demo worker-pool [-no-browser]
   open [-out viewer.html] <capture.json>
   diff [-markdown] <before.json> <after.json>
   inspect <trace or pprof file>
