@@ -2824,7 +2824,7 @@ export default function App() {
       >
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-40 bg-white/65 backdrop-blur-[3px]" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[520px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-[20px] text-[14px] text-neutral-700 shadow-[0_12px_32px_#17171712,0_2px_6px_#17171708] outline-none sm:p-[28px] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0 [&_input]:w-full [&_input]:min-h-[44px] [&_input]:rounded-lg [&_input]:text-[14px] [&_input]:focus:border-[#0055ff]! [&_input]:focus:outline-2 [&_input]:focus:outline-offset-1 [&_input]:focus:outline-[#0055ff]/20 [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary]:border-[#0045cf]! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20] [&_.button.primary]:enabled:hover:bg-[#004be0]!">
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[760px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-[20px] text-[14px] text-neutral-700 shadow-[0_12px_32px_#17171712,0_2px_6px_#17171708] outline-none sm:p-8 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0 [&_input]:w-full [&_input]:min-h-[44px] [&_input]:rounded-lg [&_input]:text-[14px] [&_input]:focus:border-[#0055ff]! [&_input]:focus:outline-2 [&_input]:focus:outline-offset-1 [&_input]:focus:outline-[#0055ff]/20 [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary]:border-[#0045cf]! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20] [&_.button.primary]:enabled:hover:bg-[#004be0]!">
             <button
               type="button"
               aria-label="Close runner settings"
@@ -2833,190 +2833,197 @@ export default function App() {
             >
               <X size={18} />
             </button>
-            <Dialog.Title className="mb-2 pr-7 text-[20px] font-semibold tracking-tight text-neutral-950">
-              Connect a runner
-            </Dialog.Title>
-            <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500">
-              Run Go on your computer, or use an invited lab runner.
-            </Dialog.Description>
-            <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white [&>button]:aria-pressed:text-neutral-950 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500">
-              <button
-                type="button"
-                className={runnerKind === 'local' ? 'current' : ''}
-                aria-pressed={runnerKind === 'local'}
-                onClick={() => {
-                  setRunnerKind('local');
-                  setError('');
-                }}
-              >
-                <Monitor size={15} aria-hidden="true" />
-                My computer
-              </button>
-              <button
-                type="button"
-                className={runnerKind === 'hosted' ? 'current' : ''}
-                aria-pressed={runnerKind === 'hosted'}
-                onClick={() => {
-                  setRunnerKind('hosted');
-                  setError('');
-                }}
-              >
-                <Cloud size={15} aria-hidden="true" />
-                Invited runner
-              </button>
-            </div>
-            {runnerKind === 'local' ? (
-              sameOriginLocal ? (
-                <p className="mb-5 flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-blue-700">
-                  <Check size={16} />
-                  Already connected to this computer.
-                </p>
-              ) : (
-                <div className="mb-5">
-                  <p className="mb-2 font-medium text-neutral-900">
-                    1. Start the runner in your terminal
-                  </p>
-                  <div className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
-                    <div className="flex items-center justify-between gap-3 px-3 pt-2">
-                      <span className="inline-flex items-center gap-2 text-[12px] text-neutral-500">
-                        <Terminal size={14} />
-                        Terminal
-                      </span>
-                      <button
-                        type="button"
-                        className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(localRunnerCommand);
-                            setCommandCopy('copied');
-                          } catch {
-                            setCommandCopy('failed');
-                          }
-                        }}
-                      >
-                        {commandCopy === 'copied' ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                    <pre className="m-0! min-w-0 border-0! bg-transparent! p-3! text-[12px]! leading-6! whitespace-pre-wrap! [overflow-wrap:anywhere]">
-                      <code>{localRunnerCommand}</code>
-                    </pre>
-                  </div>
-                  {!canPairLocal && (
-                    <p className="mt-3 text-[13px] leading-6 text-neutral-600">
-                      Stop any paired runner first, then run this command and leave the terminal
-                      open. Local development connects through the API proxy without a token. You
-                      can also open <a href="http://127.0.0.1:7070/lab">the localhost lab</a>.
-                      Website pairing requires an HTTPS page with the exact allowed origin.
-                    </p>
-                  )}
-                  <span role="status" className="text-[12px] text-neutral-500">
-                    {commandCopy === 'failed'
-                      ? 'Could not copy. Select the command and copy it manually.'
-                      : commandCopy === 'copied'
-                        ? 'Command copied.'
-                        : 'Run from your gofunc checkout after building.'}
-                  </span>
-                </div>
-              )
-            ) : (
-              <p className="mb-5 text-[14px] leading-6 text-neutral-500">
-                Use the URL and invitation token from your host. Hosted runners support curated
-                labs.
-              </p>
-            )}
-            {((!sameOriginLocal && canPairLocal) || runnerKind === 'hosted') && (
-              <div className="form-stack">
-                <details
-                  open={runnerKind === 'hosted'}
-                  className="order-2 text-[13px] text-neutral-500"
-                >
-                  <summary className="mb-2 cursor-pointer">
-                    {runnerKind === 'local' ? 'Runner address (optional)' : 'Runner address'}
-                  </summary>
-                  <label>
-                    {runnerKind === 'local' ? 'Local runner URL' : 'Invited runner URL'}
-                    <input
-                      value={endpoint}
-                      placeholder={
-                        runnerKind === 'local'
-                          ? 'http://127.0.0.1:7070'
-                          : 'https://your-runner.example'
-                      }
-                      onChange={(e) => setEndpoint(e.target.value)}
-                    />
-                  </label>
-                </details>
-                <label>
-                  {runnerKind === 'local' ? '2. Paste your session token' : 'Invitation token'}
-                  <input
-                    type="password"
-                    autoComplete="off"
-                    placeholder="Token from your terminal"
-                    value={token}
-                    onChange={(e) => setToken(e.target.value)}
-                  />
-                </label>
+            <div className="grid items-center gap-4 sm:grid-cols-[minmax(110px,1fr)_minmax(0,3fr)] sm:gap-8">
+              <div aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-blue-50 sm:mx-auto sm:size-28">
+                <img src="/landing/stovepipe-hat.svg" alt="" className="h-12 w-auto sm:h-24" />
               </div>
-            )}
-            <p className="my-4 text-[12px] leading-5 text-neutral-500">
-              {canPairLocal || runnerKind === 'hosted' ? 'The token stays in this tab. ' : ''}A
-              connected local runner executes code with your user permissions.
-            </p>
-            {error && (
-              <p role="alert" className="notice error">
-                {error}
-              </p>
-            )}
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
-              <button
-                type="button"
-                className="border-0 bg-transparent py-2 text-neutral-600 hover:bg-neutral-100"
-                onClick={() => setSettings(false)}
-              >
-                Cancel
-              </button>
-              {runnerKind === 'local' && !sameOriginLocal ? (
-                <button
-                  type="button"
-                  className="button primary"
-                  disabled={connecting || busy || (canPairLocal && token.trim().length < 24)}
-                  onClick={() => void connectLocal()}
-                >
-                  {connecting ? <Loader2 size={15} className="spin" /> : <Monitor size={15} />}
-                  {connecting
-                    ? 'Connecting…'
-                    : canPairLocal
-                      ? 'Connect local runner'
-                      : 'Check local runner'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="button primary"
-                  onClick={() => {
-                    if (runnerKind === 'hosted') setPaired(undefined);
-                    setSettings(false);
-                  }}
-                >
-                  Done
-                </button>
-              )}
-              {paired && (
-                <button
-                  type="button"
-                  className="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setPaired(undefined);
-                    setToken('');
-                    setEndpoint('');
-                    setError('');
-                  }}
-                >
-                  <Unplug size={15} aria-hidden="true" />
-                  Disconnect
-                </button>
-              )}
+              <div className="min-w-0">
+                <Dialog.Title className="mb-2 pr-7 text-[clamp(24px,3vw,32px)] font-semibold tracking-tight text-neutral-950">
+                  {local ? 'Runner settings' : 'Connect a runner'}
+                </Dialog.Title>
+                <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500">
+                  Connect your computer to capture a Go run, or enter an invitation from your lab host.
+                </Dialog.Description>
+                <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white [&>button]:aria-pressed:text-neutral-950 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500">
+                  <button
+                    type="button"
+                    className={runnerKind === 'local' ? 'current' : ''}
+                    aria-pressed={runnerKind === 'local'}
+                    onClick={() => {
+                      setRunnerKind('local');
+                      setError('');
+                    }}
+                  >
+                    <Monitor size={15} aria-hidden="true" />
+                    My computer
+                  </button>
+                  <button
+                    type="button"
+                    className={runnerKind === 'hosted' ? 'current' : ''}
+                    aria-pressed={runnerKind === 'hosted'}
+                    onClick={() => {
+                      setRunnerKind('hosted');
+                      setError('');
+                    }}
+                  >
+                    <Cloud size={15} aria-hidden="true" />
+                    Invited runner
+                  </button>
+                </div>
+                {runnerKind === 'local' ? (
+                  sameOriginLocal ? (
+                    <p className="mb-5 flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-blue-700">
+                      <Check size={16} />
+                      Already connected to this computer.
+                    </p>
+                  ) : (
+                    <div className="mb-5">
+                      <p className="mb-2 font-medium text-neutral-900">
+                        1. Start the runner in your terminal
+                      </p>
+                      <div className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+                        <div className="flex items-center justify-between gap-3 px-3 pt-2">
+                          <span className="inline-flex items-center gap-2 text-[12px] text-neutral-500">
+                            <Terminal size={14} />
+                            Terminal
+                          </span>
+                          <button
+                            type="button"
+                            className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(localRunnerCommand);
+                                setCommandCopy('copied');
+                              } catch {
+                                setCommandCopy('failed');
+                              }
+                            }}
+                          >
+                            {commandCopy === 'copied' ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
+                        <pre className="m-0! min-w-0 border-0! bg-transparent! p-3! text-[12px]! leading-6! whitespace-pre-wrap! [overflow-wrap:anywhere]">
+                          <code>{localRunnerCommand}</code>
+                        </pre>
+                      </div>
+                      {!canPairLocal && (
+                        <p className="mt-3 text-[13px] leading-6 text-neutral-600">
+                          Stop any paired runner first, then run this command and leave the terminal
+                          open. Local development connects through the API proxy without a token. You
+                          can also open <a href="http://127.0.0.1:7070/lab">the localhost lab</a>.
+                          Website pairing requires an HTTPS page with the exact allowed origin.
+                        </p>
+                      )}
+                      <span role="status" className="text-[12px] text-neutral-500">
+                        {commandCopy === 'failed'
+                          ? 'Could not copy. Select the command and copy it manually.'
+                          : commandCopy === 'copied'
+                            ? 'Command copied.'
+                            : 'Run from your gofunc checkout after building.'}
+                      </span>
+                    </div>
+                  )
+                ) : (
+                  <p className="mb-5 text-[14px] leading-6 text-neutral-500">
+                    Use the URL and invitation token from your host. Hosted runners support curated
+                    labs.
+                  </p>
+                )}
+                {((!sameOriginLocal && canPairLocal) || runnerKind === 'hosted') && (
+                  <div className="form-stack rounded-xl bg-neutral-100 p-4 [&_input]:bg-white">
+                    <details
+                      open={runnerKind === 'hosted'}
+                      className="order-2 text-[13px] text-neutral-500"
+                    >
+                      <summary className="mb-2 cursor-pointer">
+                        {runnerKind === 'local' ? 'Runner address (optional)' : 'Runner address'}
+                      </summary>
+                      <label>
+                        {runnerKind === 'local' ? 'Local runner URL' : 'Invited runner URL'}
+                        <input
+                          value={endpoint}
+                          placeholder={
+                            runnerKind === 'local'
+                              ? 'http://127.0.0.1:7070'
+                              : 'https://your-runner.example'
+                          }
+                          onChange={(e) => setEndpoint(e.target.value)}
+                        />
+                      </label>
+                    </details>
+                    <label>
+                      {runnerKind === 'local' ? '2. Paste your session token' : 'Invitation token'}
+                      <input
+                        type="password"
+                        autoComplete="off"
+                        placeholder={runnerKind === 'hosted' ? 'Token from your host' : 'Token from your terminal'}
+                        value={token}
+                        onChange={(e) => setToken(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                )}
+                <p className="my-4 text-[12px] leading-5 text-neutral-500">
+                  {canPairLocal || runnerKind === 'hosted' ? 'The token stays in this tab. ' : ''}A
+                  connected local runner executes code with your user permissions.
+                </p>
+                {error && (
+                  <p role="alert" className="notice error">
+                    {error}
+                  </p>
+                )}
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                  <button
+                    type="button"
+                    className="border-0 bg-transparent py-2 text-neutral-600 hover:bg-neutral-100"
+                    onClick={() => setSettings(false)}
+                  >
+                    Cancel
+                  </button>
+                  {runnerKind === 'local' && !sameOriginLocal ? (
+                    <button
+                      type="button"
+                      className="button primary"
+                      disabled={connecting || busy || (canPairLocal && token.trim().length < 24)}
+                      onClick={() => void connectLocal()}
+                    >
+                      {connecting ? <Loader2 size={15} className="spin" /> : <Monitor size={15} />}
+                      {connecting
+                        ? 'Connecting…'
+                        : canPairLocal
+                          ? 'Connect local runner'
+                          : 'Check local runner'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="button primary"
+                      onClick={() => {
+                        if (runnerKind === 'hosted') setPaired(undefined);
+                        setSettings(false);
+                      }}
+                    >
+                      Done
+                    </button>
+                  )}
+                  {paired && (
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setPaired(undefined);
+                        setToken('');
+                        setEndpoint('');
+                        setError('');
+                      }}
+                    >
+                      <Unplug size={15} aria-hidden="true" />
+                      Disconnect
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </Dialog.Popup>
         </Dialog.Portal>
@@ -3090,8 +3097,8 @@ function WorkspaceHome({
             Import a capture
           </button>
         </div>
-        <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 py-2 text-[14px]">
-          <Monitor size={16} className={local ? 'text-blue-600' : 'text-neutral-500'} />
+        <div className="mt-7 flex flex-wrap items-center gap-3 rounded-xl bg-neutral-100 p-4 text-[14px]">
+          <img src="/landing/stovepipe-hat.svg" width="26" height="38" alt="" />
           <p className="m-0! flex-1 basis-64 leading-[1.6] text-neutral-600">
             {local
               ? 'Local runner connected. Your code runs on this machine.'
@@ -3100,7 +3107,7 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onConnect}
-            className="inline-flex items-center gap-2 rounded px-1 py-1 font-medium text-blue-600 hover:text-blue-800"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 py-2 font-medium text-blue-700 hover:bg-blue-50"
           >
             <Settings2 size={15} />
             {local ? 'Runner settings' : 'Connect runner'}
