@@ -1381,11 +1381,13 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
   font-size: clamp(1rem, 1.3vw, 1.125rem) !important;
 }
 
-html.embedded-laboratory,
-html.embedded-laboratory * {
-  scrollbar-width: none;
-}
-html.embedded-laboratory::-webkit-scrollbar,
-html.embedded-laboratory *::-webkit-scrollbar {
-  display: none;
+/* The preview's document scrolls with touch. Its internal panes retain
+   their own native scrollbar when code or tables overflow. */
+html.embedded-laboratory { scrollbar-width: none; }
+html.embedded-laboratory::-webkit-scrollbar { display: none; }
+@media (max-width: 600px) {
+  .dashboard-tour .laboratory-surround { margin-inline: -8px; padding: 3px; border-radius: 12px; }
+  .laboratory-surround iframe { height: min(72svh, 640px); min-height: min(340px, 72svh); }
+  .embedded-laboratory .app-shell .main-shell { padding-inline: 8px !important; }
+  .embedded-laboratory .app-shell .main-shell > section { padding-inline: 12px; }
 }

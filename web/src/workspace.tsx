@@ -3,7 +3,6 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu as DropdownMenu } from '@base-ui/react/menu';
 import { NumberField } from '@base-ui/react/number-field';
-import { ScrollArea } from '@base-ui/react/scroll-area';
 import { Select } from '@base-ui/react/select';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { go } from '@codemirror/lang-go';
@@ -80,12 +79,12 @@ const waterfallColors: Record<string, string> = {
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 
 const labFeedbackStyles = `
-@media (min-width: 601px) {
+@media (min-width: 851px) {
   .app-shell .sidebar { overflow-x: hidden; }
   .app-shell .nav-item .sidebar-label { white-space: nowrap; }
   .app-shell .sidebar[data-collapsed="true"] .nav-item .sidebar-label { opacity: 0; pointer-events: none; }
 }
-@media (min-width: 601px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 851px) and (prefers-reduced-motion: no-preference) {
   .app-shell .sidebar { transition: width 300ms cubic-bezier(.32,.72,0,1), padding 300ms cubic-bezier(.32,.72,0,1); }
   .app-shell .main-shell { transition: width 300ms cubic-bezier(.32,.72,0,1), margin-left 300ms cubic-bezier(.32,.72,0,1); }
   .app-shell .nav-item .sidebar-label { transition: opacity 200ms ease; }
@@ -127,10 +126,7 @@ const labFeedbackStyles = `
 
 .app-shell .source-pane > .cm-theme { min-width: 0; max-width: 100%; }
 .app-shell .source-pane .cm-editor { min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }
-.app-shell .source-pane .cm-scroller { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: auto; scrollbar-width: auto; scrollbar-color: #94a3b8 #f8fafc; scrollbar-gutter: stable; }
-.app-shell .source-pane .cm-scroller::-webkit-scrollbar { width: 12px; height: 12px; }
-.app-shell .source-pane .cm-scroller::-webkit-scrollbar-track { background: #f8fafc; }
-.app-shell .source-pane .cm-scroller::-webkit-scrollbar-thumb { background-color: #94a3b8; }
+.app-shell .source-pane .cm-scroller { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: auto; }
 
 .app-shell .observation-pane[data-has-results="true"] .memory-intro-icon,
 .app-shell .observation-pane[data-has-results="true"] .section-intro > p,
@@ -249,22 +245,18 @@ const labFeedbackStyles = `
 .app-shell *::-webkit-scrollbar-track, .app-shell *::-webkit-scrollbar-corner { background: transparent; }
 .app-shell *::-webkit-scrollbar-thumb { background: #c4c8ce; border: 2px solid transparent; background-clip: padding-box; border-radius: 999px; }
 .app-shell *::-webkit-scrollbar-thumb:hover { background-color: #9299a3; }
-.app-shell .lab-scroll-area { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; max-height: 580px; }
-@media (max-width: 1100px) { .app-shell .lab-scroll-area { max-height: 600px; } }
-.app-shell .challenge-workbench .lab-scroll-area { max-height: none; }
-.app-shell .lab-scroll-viewport { min-width: 0; width: 100%; max-width: 100%; overscroll-behavior: contain; scrollbar-width: none; }
+.app-shell .lab-scroll-viewport { min-width: 0; width: 100%; max-width: 100%; overflow: auto; }
 .app-shell .lab-scroll-content { min-width: 0; width: 100%; overflow-wrap: anywhere; display: flow-root; }
 .app-shell .lab-scroll-content > * { min-width: 0; max-width: 100%; }
-.app-shell .lab-scroll-viewport::-webkit-scrollbar { display: none; }
-.app-shell .lab-scrollbar { position: absolute; z-index: 2; display: flex; padding: 3px; border-radius: 999px; opacity: .2; touch-action: none; user-select: none; }
-.app-shell .lab-scrollbar[data-orientation="vertical"] { top: 3px; bottom: 3px; right: 1px; width: 12px; }
-.app-shell .lab-scrollbar[data-orientation="horizontal"] { bottom: 1px; left: 3px; right: 3px; height: 12px; }
-.app-shell .lab-scroll-area:hover .lab-scrollbar, .app-shell .lab-scrollbar:hover, .app-shell .lab-scrollbar[data-scrolling], .app-shell .lab-scroll-area:focus-within .lab-scrollbar { opacity: 1; }
-.app-shell .lab-scroll-thumb { flex: 1; border-radius: 999px; background: #94a3b8; }
-.app-shell .lab-scroll-thumb:active { background: #858d98; }
-@media (prefers-reduced-motion: no-preference) { .app-shell .lab-scrollbar { transition: opacity 120ms ease-out; } }
-@media (forced-colors: active) { .app-shell .lab-scroll-thumb { background: CanvasText; } }
-
+@media (max-width: 850px) {
+  .app-shell { display: block; }
+  .app-shell .sidebar { position: relative; inset: auto; width: 100%; height: auto; padding: 12px 16px; }
+  .app-shell .main-shell { margin-left: 0; width: 100%; }
+  .app-shell .lab-scroll-viewport { flex: none; min-height: 0; max-height: none; }
+  .app-shell .source-pane > .cm-theme { overflow: hidden; }
+  .app-shell .run-controls label:nth-child(n) { display: flex; }
+  .app-shell .catalog-scroll { flex: 0 1 auto; }
+}
 .app-shell .run-controls > .button { min-width: 190px; margin-left: auto; }
 @media (max-width: 999px) {
   .app-shell .control-bar { flex-direction: column; align-items: stretch; }
@@ -386,20 +378,9 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 
 function LabScrollArea({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollArea.Root className="lab-scroll-area">
-      <ScrollArea.Viewport
-        className="view-content lab-scroll-viewport"
-        aria-label="Experiment results"
-      >
-        <div className="lab-scroll-content">{children}</div>
-      </ScrollArea.Viewport>
-      <ScrollArea.Scrollbar className="lab-scrollbar" orientation="vertical">
-        <ScrollArea.Thumb className="lab-scroll-thumb" />
-      </ScrollArea.Scrollbar>
-      <ScrollArea.Scrollbar className="lab-scrollbar" orientation="horizontal">
-        <ScrollArea.Thumb className="lab-scroll-thumb" />
-      </ScrollArea.Scrollbar>
-    </ScrollArea.Root>
+    <div className="view-content lab-scroll-viewport" role="region" aria-label="Experiment results" tabIndex={0}>
+      <div className="lab-scroll-content">{children}</div>
+    </div>
   );
 }
 
@@ -690,6 +671,7 @@ export default function App() {
     setView('Timeline');
   }
   function choose(item: Lab, version = 'minimal') {
+    setMobileNavigationOpen(false);
     if (isHome) setView('Timeline');
     else if (view === 'Challenges') setView('Learn');
     clearCapture();
@@ -964,7 +946,7 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&_*]:[scrollbar-width:thin] [&_*]:[scrollbar-color:#d4d4d4_transparent] [&_*::-webkit-scrollbar]:w-[6px] [&_*::-webkit-scrollbar]:h-[6px] [&_*::-webkit-scrollbar-track]:bg-transparent [&_*::-webkit-scrollbar-thumb]:rounded-full [&_*::-webkit-scrollbar-thumb]:bg-neutral-300 [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
@@ -972,11 +954,11 @@ export default function App() {
         data-collapsed={sidebarCollapsed}
         className={`sidebar border-r-0! bg-[#ececee]! pt-4! [&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-white! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:hover]:bg-neutral-200/60! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
           sidebarCollapsed
-            ? 'min-[601px]:w-[52px]! min-[601px]:px-2! min-[601px]:[&_.sidebar-bottom]:px-0! min-[601px]:[&_.sidebar-label:not(.nav-item>span)]:hidden! min-[601px]:[&_.sidebar-detail]:hidden! '
+            ? 'min-[851px]:w-[52px]! min-[851px]:px-2! min-[851px]:[&_.sidebar-bottom]:px-0! min-[851px]:[&_.sidebar-label:not(.nav-item>span)]:hidden! min-[851px]:[&_.sidebar-detail]:hidden! '
             : ''
         }`}
       >
-        <div className="flex h-9 shrink-0 items-center justify-between gap-2 min-[601px]:mb-6">
+        <div className="flex h-9 shrink-0 items-center justify-between gap-2 min-[851px]:mb-6">
           <div className="sidebar-label">
             <Link
               className="brand mb-0! flex-row! items-center! gap-2! px-2!"
@@ -994,7 +976,7 @@ export default function App() {
           </div>
           <button
             type="button"
-            className="icon-button hidden! min-[601px]:inline-flex! hover:bg-neutral-100"
+            className="icon-button hidden! min-[851px]:inline-flex! hover:bg-neutral-100"
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!sidebarCollapsed}
@@ -1005,7 +987,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-md border-0 bg-transparent! p-0 text-neutral-600! min-[601px]:hidden! [@media(hover:hover)]:hover:bg-neutral-100! active:bg-neutral-100!"
+            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-md border-0 bg-transparent! p-0 text-neutral-600! min-[851px]:hidden! [@media(hover:hover)]:hover:bg-neutral-100! active:bg-neutral-100!"
             aria-label={mobileNavigationOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileNavigationOpen}
             aria-controls="workspace-navigation"
@@ -1015,7 +997,7 @@ export default function App() {
           </button>
         </div>
         <WorkspaceSelect
-          className={isHome ? 'hidden!' : 'mt-3 w-full min-[601px]:hidden!'}
+          className={isHome ? 'hidden!' : 'mt-3 w-full min-[851px]:hidden!'}
           label="Choose a lab"
           value={lab?.id ?? ''}
           onChange={(value) => {
@@ -1035,7 +1017,7 @@ export default function App() {
         />
         <div
           id="workspace-navigation"
-          className={`min-h-0 flex-1 flex-col min-[601px]:flex ${mobileNavigationOpen ? 'flex max-[600px]:mt-5 [&_.nav-item]:flex! [&_.catalog-scroll]:block! [&_.section-label]:flex! [&_.sidebar-bottom]:flex! [&_.workspace-label]:block! [&_.sidebar-divider]:block! max-[600px]:[&_.catalog-scroll]:max-h-[50dvh]' : 'hidden'}`}
+          className={`min-h-0 flex-1 flex-col min-[851px]:flex ${mobileNavigationOpen ? 'flex max-[850px]:mt-5 [&_.nav-item]:flex! [&_.catalog-scroll]:block! [&_.section-label]:flex! [&_.sidebar-bottom]:flex! [&_.workspace-label]:block! [&_.sidebar-divider]:block! max-[850px]:[&_.catalog-scroll]:max-h-[50dvh]' : 'hidden'}`}
         >
           <Link
             to="/lab"
@@ -1082,7 +1064,7 @@ export default function App() {
           {sidebarCollapsed && (
             <button
               type="button"
-              className="nav-item hidden! min-[601px]:flex!"
+              className="nav-item hidden! min-[851px]:flex!"
               aria-label="Expand concurrency patterns"
               title="Concurrency patterns"
               onClick={() => setSidebarCollapsed(false)}
@@ -1118,7 +1100,7 @@ export default function App() {
               );
             })}
           </div>
-          <div className="sidebar-bottom mt-auto min-[601px]:gap-2">
+          <div className="sidebar-bottom mt-auto min-[851px]:gap-2">
             <span className={`status-dot sidebar-detail ${local ? 'online' : ''}`} />
             <div className="sidebar-label min-w-0 flex-1 text-[12px] font-medium leading-5 text-neutral-800 [&>small]:mt-1! [&>small]:text-[11px]! [&>small]:font-normal [&>small]:leading-4 [&>small]:text-neutral-500!">
               {local ? 'Local runtime connected' : 'Browser workspace'}
@@ -1152,7 +1134,7 @@ export default function App() {
         </div>
       </aside>
       <main
-        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! ${sidebarCollapsed ? 'min-[601px]:ml-[52px]! min-[601px]:w-[calc(100%-52px)]!' : ''}`}
+        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! ${sidebarCollapsed ? 'min-[851px]:ml-[52px]! min-[851px]:w-[calc(100%-52px)]!' : ''}`}
       >
         <header className={isHome ? 'sr-only' : 'topbar mb-3! min-h-16! border-b-0! py-3!'}>
           <div className="flex min-w-0 items-center gap-3">
