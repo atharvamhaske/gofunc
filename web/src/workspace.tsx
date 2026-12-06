@@ -3019,7 +3019,7 @@ function WorkspaceHome({
     .filter((item): item is Lab => Boolean(item));
   const suggestions = featured.length ? featured : catalog.slice(0, 3);
   return (
-    <section className="@container min-h-[calc(100dvh-100px)] rounded-xl border border-neutral-200/70 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
+    <section className="@container mt-3 sm:mt-4 min-h-[calc(100dvh-100px)] rounded-xl border border-neutral-200/70 bg-white px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
       <div className="mx-auto w-full max-w-[1040px]">
         <div className="mb-7 flex items-center gap-2" role="img" aria-label="gofunc.xyz">
           <span
