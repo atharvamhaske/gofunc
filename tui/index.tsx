@@ -5,8 +5,9 @@ import { TerminalApp } from './app';
 import { importJSON, modes } from '../web/src/model';
 import type { Lab, Report } from '../web/src/model';
 
-const binary=process.env.GOFUNC_BIN??resolve(import.meta.dir,'../bin/gofunc');
-if(!await Bun.file(binary).exists())throw new Error('Build the engine first: make build');
+const exe=process.platform==='win32'?'.exe':'';
+const binary=process.env.GOFUNC_BIN??resolve(import.meta.dir,`../bin/gofunc${exe}`);
+if(!await Bun.file(binary).exists())throw new Error(`Build the engine first: go build -o bin/gofunc${exe} ./cmd/gofunc`);
 const catalog=await Bun.file(resolve(import.meta.dir,'../internal/labs/catalog.json')).json() as Lab[];
 const args=process.argv.slice(2);
 const option=(name:string)=>{const i=args.indexOf(name);if(i<0)return undefined;if(!args[i+1])throw new Error(`${name} requires a value`);return args[i+1]};
