@@ -26,6 +26,19 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.gofunc.xyz"
+        }
+      ],
+      "destination": "https://gofunc.xyz/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/wt",
@@ -58,6 +71,14 @@
     {
       "source": "/lab/:view(timeline|scheduler|memory|profiles|compiler|learn|compare|interview|repository|distributed|challenges|tools)",
       "destination": "/lab/:view/index.html"
+    },
+    {
+      "source": "/labs/:id",
+      "destination": "/labs/:id/index.html"
+    },
+    {
+      "source": "/challenges/:id",
+      "destination": "/challenges/:id/index.html"
     },
     {
       "source": "/lab/:view",
