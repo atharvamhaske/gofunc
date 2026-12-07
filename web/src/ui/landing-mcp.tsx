@@ -1,4 +1,4 @@
-import { Check, Copy, GitCompare, Library, Play, Radio, ScanSearch } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -12,36 +12,180 @@ const clients = [
   },
   { name: 'Any client', step: 'Use this stdio command:', command: 'gofunc mcp' },
 ];
+// Line drawings in the style of a system diagram, one per tool.
+const ink = '#2563eb';
+const line = '#bcd0f7';
+const fill = '#eef4ff';
+const node = { fill: '#fff', stroke: ink, strokeWidth: 1.5 };
+const pin = (x: number, y: number) => (
+  <rect
+    x={x - 3}
+    y={y - 3}
+    width="6"
+    height="6"
+    rx="1.5"
+    fill="#fff"
+    stroke={ink}
+    strokeWidth="1.2"
+  />
+);
 const tools = [
   {
     name: 'list_labs',
     copy: 'Lists the 46 built-in concurrency labs.',
-    icon: Library,
-    tint: 'bg-violet-100 text-violet-700',
+    art: (
+      <>
+        {[22, 48, 74].map((y, i) => (
+          <g key={y}>
+            <rect
+              x="56"
+              y={y}
+              width="128"
+              height="22"
+              rx="6"
+              {...node}
+              stroke={i === 1 ? ink : line}
+              fill={i === 1 ? fill : '#fff'}
+            />
+            <rect
+              x="66"
+              y={y + 8}
+              width={i === 1 ? 54 : 44}
+              height="6"
+              rx="3"
+              fill={i === 1 ? ink : line}
+            />
+            <rect
+              x="126"
+              y={y + 8}
+              width="28"
+              height="6"
+              rx="3"
+              fill={line}
+              opacity={i === 1 ? 1 : 0.6}
+            />
+          </g>
+        ))}
+        <circle cx="168" cy="59" r="6" fill={ink} />
+        <path
+          d="m165.5 59 1.8 1.8 3.2-3.6"
+          stroke="#fff"
+          strokeWidth="1.5"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    ),
   },
   {
     name: 'run',
     copy: 'Runs a lab or your project and summarizes its waits.',
-    icon: Play,
-    tint: 'bg-blue-100 text-blue-700',
+    art: (
+      <>
+        {[30, 59, 88].map((y) => (
+          <path
+            key={y}
+            d={`M76 59 C 96 59, 92 ${y}, 112 ${y}`}
+            stroke={line}
+            strokeWidth="1.5"
+            fill="none"
+          />
+        ))}
+        <rect x="38" y="41" width="36" height="36" rx="9" {...node} />
+        <path d="m51 52 v14 l11-7z" fill={ink} />
+        {pin(76, 59)}
+        {[
+          { y: 30, run: 40, wait: [168, 30] },
+          { y: 59, run: 20, wait: [150, 52] },
+          { y: 88, run: 64, wait: [194, 14] },
+        ].map(({ y, run, wait: [x, w] }) => (
+          <g key={y}>
+            <line x1="112" x2="212" y1={y} y2={y} stroke={line} strokeDasharray="3 4" />
+            <rect x="112" y={y - 5} width={run} height="10" rx="3" fill={ink} />
+            <rect x={x} y={y - 5} width={w} height="10" rx="3" fill={ink} opacity="0.35" />
+          </g>
+        ))}
+      </>
+    ),
   },
   {
     name: 'attach',
     copy: 'Captures a service that is slow right now, through net/http/pprof.',
-    icon: Radio,
-    tint: 'bg-emerald-100 text-emerald-700',
+    art: (
+      <>
+        <path d="M94 59 H146" stroke={ink} strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
+        <rect x="36" y="27" width="56" height="64" rx="8" {...node} stroke={line} />
+        {[39, 55, 71].map((y) => (
+          <g key={y}>
+            <rect x="46" y={y} width="36" height="10" rx="3" fill={fill} stroke={line} />
+            <circle cx="76" cy={y + 5} r="1.6" fill={ink} />
+          </g>
+        ))}
+        {pin(92, 59)}
+        {pin(148, 59)}
+        <rect x="150" y="39" width="40" height="40" rx="10" {...node} />
+        <circle cx="170" cy="59" r="3" fill={ink} />
+        <path
+          d="M163 52a10 10 0 0 0 0 14M177 52a10 10 0 0 1 0 14"
+          stroke={ink}
+          strokeWidth="1.5"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </>
+    ),
   },
   {
     name: 'inspect',
     copy: 'Reads a saved report, a trace or a pprof file.',
-    icon: ScanSearch,
-    tint: 'bg-amber-100 text-amber-700',
+    art: (
+      <>
+        <rect x="40" y="20" width="124" height="78" rx="8" {...node} stroke={line} />
+        {[
+          [34, 70],
+          [50, 96],
+          [66, 52],
+          [82, 84],
+        ].map(([y, w]) => (
+          <rect key={y} x="52" y={y} width={w} height="7" rx="3.5" fill={y === 66 ? ink : line} />
+        ))}
+        <circle cx="150" cy="70" r="20" fill="#ffffffcc" stroke={ink} strokeWidth="1.5" />
+        <rect x="138" y="66" width="20" height="7" rx="3.5" fill={ink} />
+        <path d="m164.5 84.5 13 13" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      </>
+    ),
   },
   {
     name: 'diff',
     copy: 'Ranks how wait reasons changed between two runs.',
-    icon: GitCompare,
-    tint: 'bg-rose-100 text-rose-700',
+    art: (
+      <>
+        <line x1="148" x2="148" y1="18" y2="100" stroke={line} strokeDasharray="3 4" />
+        <line x1="200" x2="200" y1="18" y2="100" stroke={line} strokeDasharray="3 4" />
+        <rect x="40" y="30" width="160" height="16" rx="5" fill={fill} stroke={line} />
+        <rect x="40" y="30" width="96" height="16" rx="5" fill={line} />
+        <rect
+          x="40"
+          y="72"
+          width="108"
+          height="16"
+          rx="5"
+          fill={fill}
+          stroke={ink}
+          strokeWidth="1.5"
+        />
+        <rect x="40" y="72" width="44" height="16" rx="5" fill={ink} />
+        <path
+          d="M196 59 H154 m5 -4 -5 4 5 4"
+          stroke={ink}
+          strokeWidth="1.5"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    ),
   },
 ];
 
@@ -210,31 +354,28 @@ export function LandingMCP() {
         </figure>
       </div>
 
-      <div className="mt-3 rounded-3xl bg-neutral-100 p-5 sm:p-6">
-        <h3 className="m-0 text-lg font-semibold tracking-tight text-neutral-900">
-          Five tools, one job each
-        </h3>
-        <ul className="m-0 mt-4 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-5">
-          {tools.map(({ name, copy, icon: Icon, tint }) => (
-            <li
-              key={name}
-              className="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5 lg:block"
+      <h3 className="mt-14 mb-4 text-lg font-semibold tracking-tight text-neutral-900">
+        Five tools, one job each
+      </h3>
+      <ul className="m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 p-0 sm:grid-cols-2 lg:grid-cols-5">
+        {tools.map(({ name, copy, art }) => (
+          <li key={name} className="bg-white sm:last:col-span-2 lg:last:col-span-1">
+            <svg
+              viewBox="0 0 240 118"
+              aria-hidden="true"
+              className="block h-auto max-h-32 w-full border-b border-neutral-200 bg-[#fbfcff] sm:max-h-none bg-[linear-gradient(#eef2f9_1px,transparent_1px),linear-gradient(90deg,#eef2f9_1px,transparent_1px)] bg-size-[14px_14px]"
             >
-              <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tint}`}>
-                <Icon size={16} aria-hidden="true" />
+              {art}
+            </svg>
+            <div className="p-5">
+              <span className="block text-[14px] font-medium text-neutral-900">{name}</span>
+              <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">
+                {copy}
               </span>
-              <span className="min-w-0">
-                <span className="block text-[14px] font-medium text-neutral-900 lg:mt-3">
-                  {name}
-                </span>
-                <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">
-                  {copy}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
