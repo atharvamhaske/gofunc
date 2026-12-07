@@ -5,6 +5,7 @@ import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { ArrowUpRight } from 'lucide-react';
 import { IconMagnifierOutline18 as Search } from 'nucleo-ui-essential-outline-18';
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import challenges from './challenges.json';
 import { applyMeta, challengeMeta, challengeSlug } from './route-meta';
 import { CodeBlock } from './ui/code-block';
@@ -187,18 +188,17 @@ export function Challenges({
           className="flex max-h-[260px] min-w-0 flex-col gap-1 overflow-y-auto rounded-lg border border-neutral-200 p-1.5 min-[1101px]:max-h-[620px]"
         >
           {visible.map((c) => (
-            <button
-              type="button"
+            <Link
               key={c.id}
-              className={`flex w-full flex-col gap-1 rounded-md border-0 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 ${current?.id === c.id ? 'bg-blue-50 text-blue-700' : 'bg-transparent text-neutral-700 hover:bg-neutral-50'}`}
-              aria-current={current?.id === c.id ? 'true' : undefined}
-              onClick={() => setSelected(c.id)}
+              to={`/challenges/${challengeSlug(c)}`}
+              className={`flex w-full flex-col gap-1 rounded-md border-0 px-3 py-2.5 text-left no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 ${current?.id === c.id ? 'bg-blue-50 text-blue-700' : 'bg-transparent text-neutral-700 hover:bg-neutral-50'}`}
+              aria-current={current?.id === c.id ? 'page' : undefined}
             >
               <small className="text-[11px] leading-relaxed text-neutral-500">
                 {c.id.replace('fly-', '').replace('kata-', '')} · {c.category}
               </small>
               <span className="text-[13px] font-medium leading-normal">{c.title}</span>
-            </button>
+            </Link>
           ))}
           {!visible.length && (
             <p role="status" className="m-0 px-3 py-6 text-[13px] leading-relaxed text-neutral-500">
