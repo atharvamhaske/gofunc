@@ -6,6 +6,7 @@ import (
 	"runtime/trace"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseRealTrace(t *testing.T) {
@@ -15,8 +16,15 @@ func TestParseRealTrace(t *testing.T) {
 	}
 	ctx, task := trace.NewTask(context.Background(), "test-task")
 	trace.Log(ctx, "request", "abc")
-	done := make(chan struct{})
-	go func() { close(done) }()
+	started, release, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	go func() {
+		close(started)
+		<-release
+		close(done)
+	}()
+	<-started
+	time.Sleep(time.Millisecond)
+	close(release)
 	<-done
 	task.End()
 	trace.Stop()
