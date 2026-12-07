@@ -1,3 +1,5 @@
+import { comparisons } from './compare-content';
+
 const pages: Record<string, [string, string]> = {
   '/': [
     'Go Runtime Visualizer and Execution Trace Viewer',
@@ -69,6 +71,9 @@ const pages: Record<string, [string, string]> = {
     'Go Runtime Tools in One Lab',
     'Explore Go runtime tools in the lab: execution trace, pprof, benchmarks, coverage, and escape analysis.',
   ],
+  ...Object.fromEntries(
+    comparisons.map((c): [string, [string, string]] => [`/vs/${c.id}`, [c.name, c.description]]),
+  ),
 };
 
 export const pagePaths = Object.keys(pages);

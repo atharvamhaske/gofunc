@@ -73,6 +73,10 @@
       "destination": "/lab/:view/index.html"
     },
     {
+      "source": "/vs/:id",
+      "destination": "/vs/:id/index.html"
+    },
+    {
       "source": "/labs/:id",
       "destination": "/labs/:id/index.html"
     },

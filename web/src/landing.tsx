@@ -148,26 +148,32 @@ const featuredLabs = [
   ['goroutine-leak', 'Goroutine Leak', 'Does a waiting goroutine prove a leak?'],
 ];
 
+export function LandingHeader() {
+  return (
+    <header className="landing-nav">
+      <Link className="landing-brand" to="/" aria-label="gofunc.xyz home">
+        <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
+        <span className="landing-wordmark">
+          gofunc<span className="landing-domain">.xyz</span>
+        </span>
+      </Link>
+      <nav aria-label="Main navigation">
+        <GitHubStarLink />
+        <Link className="landing-button primary" to="/lab">
+          Open lab <ArrowUpRight size={15} />
+        </Link>
+      </nav>
+    </header>
+  );
+}
+
 export function Landing() {
   const [terminal, setTerminal] = useState(false);
   const commands = `git clone ${repository}.git\ncd gofunc\nbun install --frozen-lockfile\nmake LOW_MEMORY=1 ${terminal ? 'tui' : 'dev'}`;
   return (
     <div className="landing-page">
       <div className="landing-frame">
-        <header className="landing-nav">
-          <Link className="landing-brand" to="/" aria-label="gofunc.xyz home">
-            <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
-            <span className="landing-wordmark">
-              gofunc<span className="landing-domain">.xyz</span>
-            </span>
-          </Link>
-          <nav aria-label="Main navigation">
-            <GitHubStarLink />
-            <Link className="landing-button primary" to="/lab">
-              Open lab <ArrowUpRight size={15} />
-            </Link>
-          </nav>
-        </header>
+        <LandingHeader />
         <main>
           <HeroDitheringRoot
             title={

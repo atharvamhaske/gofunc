@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import labs from './internal/labs/catalog.json' with { type: 'json' };
 import challenges from './web/src/challenges.json' with { type: 'json' };
+import { type Comparison, comparisons } from './web/src/compare-content.ts';
 import {
   challengeMeta,
   challengeSlug,
@@ -238,8 +239,67 @@ function challengePage(challenge: (typeof challenges)[number]): Page {
   };
 }
 
+function comparePage(comparison: Comparison): Page {
+  const path = `/vs/${comparison.id}`;
+  const meta = pageMeta(path);
+  const cell = (value: boolean | string) =>
+    value === true ? 'Yes' : value === false ? 'No' : escapeHTML(value);
+  const others = comparisons.filter((item) => item.id !== comparison.id);
+  const parts = [
+    `<h1>${escapeHTML(meta.name)}</h1>`,
+    `<p>${escapeHTML(comparison.lede)}</p>`,
+    ...comparison.highlights.map(
+      ([title, copy]) => `<h2>${escapeHTML(title)}</h2><p>${escapeHTML(copy)}</p>`,
+    ),
+    `<table><thead><tr><th>Feature</th><th>gofunc</th><th>${escapeHTML(comparison.rival)}</th></tr></thead><tbody>${comparison.rows.map(([feature, ours, theirs]) => `<tr><td>${escapeHTML(feature)}</td><td>${cell(ours)}</td><td>${cell(theirs)}</td></tr>`).join('')}</tbody></table>`,
+    `<h2>Choose gofunc when</h2>${list(comparison.chooseGofunc.map(escapeHTML))}`,
+    `<h2>Choose ${escapeHTML(comparison.rival)} when</h2>${list(comparison.chooseRival.map(escapeHTML))}`,
+    '<h2>Questions</h2>',
+    ...comparison.faq.map(([q, a]) => `<h3>${escapeHTML(q)}</h3><p>${escapeHTML(a)}</p>`),
+    `<h2>More comparisons</h2>${list(others.map((item) => link(`/vs/${item.id}`, item.name)))}`,
+    `<p>${link('/lab', 'Open the Go trace viewer')}</p>`,
+  ];
+  const text = [
+    comparison.lede,
+    ...comparison.highlights.map(([title, copy]) => `${title}: ${copy}`),
+    ...comparison.rows.map(
+      ([feature, ours, theirs]) =>
+        `- ${feature}: gofunc ${cell(ours)}; ${comparison.rival} ${cell(theirs)}`,
+    ),
+    `Choose gofunc when: ${comparison.chooseGofunc.join(' ')}`,
+    `Choose ${comparison.rival} when: ${comparison.chooseRival.join(' ')}`,
+    ...comparison.faq.map(([q, a]) => `Q: ${q}\nA: ${a}`),
+  ].join('\n');
+  const schema = [
+    breadcrumbs(path, meta),
+    {
+      '@type': 'TechArticle',
+      headline: meta.name,
+      description: meta.description,
+      url: meta.url,
+      inLanguage: 'en',
+      author: { '@id': `${site}/#author` },
+    },
+  ];
+  return {
+    path,
+    meta,
+    body: parts.join(''),
+    schema,
+    lastmod: lastModified('web/src/compare-content.ts'),
+    text,
+  };
+}
+
 function allPages() {
-  return [...pagePaths.map(toolPage), ...labs.map(labPage), ...challenges.map(challengePage)];
+  return [
+    ...pagePaths.map((path) => {
+      const comparison = comparisons.find((item) => path === `/vs/${item.id}`);
+      return comparison ? comparePage(comparison) : toolPage(path);
+    }),
+    ...labs.map(labPage),
+    ...challenges.map(challengePage),
+  ];
 }
 
 function pageHTML(template: string, page: Page) {
@@ -263,7 +323,10 @@ function pageHTML(template: string, page: Page) {
 
 function llmsFull(pages: Page[]) {
   const section = (page: Page) => `### ${page.meta.name}\nURL: ${page.meta.url}\n\n${page.text}`;
-  const tools = pages.filter((page) => indexedPaths.includes(page.path) && page.text);
+  const tools = pages.filter(
+    (page) => indexedPaths.includes(page.path) && !page.path.startsWith('/vs/') && page.text,
+  );
+  const comparePages = pages.filter((page) => page.path.startsWith('/vs/'));
   const labPages = pages.filter((page) => page.path.startsWith('/labs/'));
   const challengePages = pages.filter((page) => page.path.startsWith('/challenges/'));
   return `# gofunc.xyz
@@ -277,6 +340,8 @@ ${tools.map(section).join('\n\n')}
 ## Comparison and limits
 
 ${comparison.join('\n\n')}
+
+${comparePages.map(section).join('\n\n')}
 
 ## Labs
 

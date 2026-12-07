@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/react';
 import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
+import { ComparePage } from './compare';
 import { Landing, PolicyPage } from './landing';
 import { applyMeta, pageMeta } from './route-meta';
 import './style.css';
@@ -81,6 +82,7 @@ function AppRoutes() {
           <Route path="/wt" element={<Navigate to="/" replace />} />
           <Route path="/terms" element={<PolicyPage kind="terms" />} />
           <Route path="/data-policy" element={<PolicyPage kind="data-policy" />} />
+          <Route path="/vs/:rival" element={<ComparePage />} />
           <Route path="/lab/:view?" element={<Workspace />} />
           <Route path="/labs/:labId" element={<Workspace />} />
           <Route path="/challenges/:challengeId" element={<Workspace />} />
