@@ -20,6 +20,21 @@ const arrow = (x: number, y: number) => (
   />
 );
 
+// Constant motion uses linear easing; both helpers stay still for reduced-motion users.
+const march = 'motion-safe:animate-[diagram-march_2.4s_linear_infinite]';
+const travel = (path: string, begin = 0, extra?: { keyPoints: string; keyTimes: string }) => (
+  <circle r="3.5" fill={ink} stroke="#fff" strokeWidth="1.5" className="motion-reduce:hidden">
+    <animateMotion
+      path={path}
+      dur="4.8s"
+      begin={`${begin}s`}
+      repeatCount="indefinite"
+      calcMode="linear"
+      {...extra}
+    />
+  </circle>
+);
+
 const labs: Diagram[] = [
   {
     name: 'Goroutines',
@@ -37,6 +52,8 @@ const labs: Diagram[] = [
         />
         {bar(94, 60, 104, true)}
         {bar(94, 90, 80, true)}
+        {travel('M70 30 C 84 30, 80 60, 94 60 H198')}
+        {travel('M70 30 C 84 30, 80 90, 94 90 H174', 1.6)}
         <line
           x1="136"
           x2="136"
@@ -56,7 +73,14 @@ const labs: Diagram[] = [
     to: '/labs/unbuffered',
     art: (
       <>
-        <path d="M84 59 H156" stroke={ink} strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
+        <path
+          d="M84 59 H156"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+          fill="none"
+          className={march}
+        />
         <rect x="44" y="39" width="40" height="40" rx="10" {...node} />
         <rect x="156" y="39" width="40" height="40" rx="10" {...node} />
         {pin(84, 59)}
@@ -64,7 +88,7 @@ const labs: Diagram[] = [
         <path d="M58 59 h12 M64 53 v12" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
         <path d="M170 59 h12" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
         <circle cx="120" cy="59" r="9" fill={fill} stroke={ink} strokeWidth="1.5" />
-        <circle cx="120" cy="59" r="3.5" fill={ink} />
+        {travel('M84 59 H156', 0, { keyPoints: '0;0.5;0.5;1', keyTimes: '0;0.35;0.65;1' })}
       </>
     ),
   },
@@ -88,8 +112,9 @@ const labs: Diagram[] = [
           <rect key={y} x="49" y={y} width="34" height="10" rx="3" fill={fill} stroke={line} />
         ))}
         {pin(92, 59)}
-        {[28, 59, 90].map((y) => (
+        {[28, 59, 90].map((y, index) => (
           <g key={y}>
+            {travel(`M92 59 C 112 59, 108 ${y}, 128 ${y}`, index * 1.6)}
             <rect x="128" y={y - 11} width="22" height="22" rx="6" {...node} />
             <rect x="133" y={y - 2} width="12" height="4" rx="2" fill={ink} />
             <path d={`M150 ${y} H180`} stroke={line} strokeWidth="1.5" />
@@ -121,7 +146,14 @@ const labs: Diagram[] = [
         <line x1="124" x2="124" y1="22" y2="96" stroke={ink} strokeWidth="1.5" />
         <circle cx="124" cy="20" r="9" {...node} />
         <path d="m120 16 8 8m0-8-8 8" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="152" x2="152" y1="62" y2="96" stroke={line} strokeDasharray="3 3" />
+        <path
+          d="M152 76 H208"
+          stroke={ink}
+          strokeWidth="2"
+          strokeDasharray="4 4"
+          opacity="0.5"
+          className={march}
+        />
       </>
     ),
   },
@@ -131,8 +163,22 @@ const labs: Diagram[] = [
     to: '/labs/deadlock',
     art: (
       <>
-        <path d="M84 48 C 104 24, 136 24, 156 48" stroke={ink} strokeWidth="1.5" fill="none" />
-        <path d="M156 70 C 136 94, 104 94, 84 70" stroke={ink} strokeWidth="1.5" fill="none" />
+        <path
+          d="M84 48 C 104 24, 136 24, 156 48"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+          fill="none"
+          className={march}
+        />
+        <path
+          d="M156 70 C 136 94, 104 94, 84 70"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+          fill="none"
+          className={march}
+        />
         <path
           d="m150 42 6 6-8 2"
           stroke={ink}
@@ -173,7 +219,13 @@ const labs: Diagram[] = [
         {[42, 76].map(lane)}
         {bar(40, 42, 120)}
         {bar(40, 76, 52)}
-        <path d="M92 76 H228" stroke="url(#leak-fade)" strokeWidth="2" strokeDasharray="5 4" />
+        <path
+          d="M92 76 H228"
+          stroke="url(#leak-fade)"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+          className={march}
+        />
         <line
           x1="168"
           x2="168"

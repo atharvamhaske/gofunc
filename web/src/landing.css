@@ -1311,6 +1311,9 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
   background: #171717;
   box-shadow: inset 0 1px 2px #0005;
 }
+@keyframes diagram-march {
+  to { stroke-dashoffset: -16; }
+}
 @keyframes star-count-in {
   from { transform: translateY(65%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
