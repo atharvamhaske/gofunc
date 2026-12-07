@@ -79,6 +79,12 @@ const waterfallColors: Record<string, string> = {
 };
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 const goroutineColor = (id: number) => `hsl(${(id * 47) % 360} 55% 42%)`;
+const laneLabel = 104;
+const shortName = (name: string) => {
+  const base = name.split('/').at(-1) ?? name;
+  return base.startsWith('main.') ? base.slice(5) : base;
+};
+const laneStyle = { '--lane-label': `${laneLabel}px` } as React.CSSProperties;
 const waitColors: Record<string, string> = {
   'chan receive': '#0f766e',
   'chan send': '#059669',
@@ -158,7 +164,7 @@ const labFeedbackStyles = `
 .app-shell .view-content table td:not(:first-child) { font-variant-numeric: tabular-nums; }
 .app-shell .view-content table tbody tr:last-child td { border-bottom: 0; }
 .app-shell .result-table-scroll thead { position: sticky; top: 0; z-index: 5; background: #f8fafc; }
-.app-shell .gmp-table { min-width: 480px; }
+.app-shell .gmp-table { min-width: 340px; }
 .app-shell .gmp-table :is(th,td):nth-child(2), .app-shell .gmp-table :is(th,td):nth-child(3) { text-align: right; }
 .app-shell .gmp-table tr[data-selected="true"] td { background: #eff6ff; }
 .app-shell .gmp-table td:last-child { overflow-wrap: anywhere; max-width: 180px; }
@@ -205,24 +211,36 @@ const labFeedbackStyles = `
 .app-shell .trace-toolbar .live-label { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; color: #475569; }
 .app-shell .timeline-footer .legend { flex-basis: 100%; gap: 12px; }
 
-.app-shell .waterfall { overflow: auto; max-height: 420px; border: 1px solid #e5e7eb; border-radius: 8px; }
-.app-shell .waterfall-line { display: grid; grid-template-columns: 140px minmax(0,1fr); min-height: 30px; align-items: center; }
-.app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fafafa; min-height: 36px; border-bottom: 1px solid #e5e7eb; }
-.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #fff; border-right: 1px solid #e5e7eb; overflow: hidden; }
-.app-shell .waterfall-label strong { flex-shrink: 0; font-size: 12px; font-weight: 500; }
-.app-shell .waterfall-label small { font-size: 11px; line-height: 1.5; color: #64748b; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-.app-shell button.waterfall-label { width: 100%; text-align: left; cursor: pointer; border: 0; border-right: 1px solid #e5e7eb; }
+.app-shell .waterfall { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); overflow: auto; max-height: 420px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; }
+.app-shell .waterfall-line { display: grid; grid-template-columns: var(--lane-label) minmax(0,1fr); min-height: 28px; align-items: center; }
+.app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fbfcfd; min-height: 30px; border-bottom: 1px solid #eef1f5; }
+.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; align-items: center; gap: 5px; padding: 0 8px; background: #fff; border-right: 1px solid #eef1f5; overflow: hidden; }
+.app-shell .waterfall-label strong { flex-shrink: 0; font: 500 11px var(--font-mono); color: #0f172a; }
+.app-shell .waterfall-label small { font-size: 10px; line-height: 1.5; color: #94a3b8; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.app-shell button.waterfall-label { width: 100%; text-align: left; cursor: pointer; border: 0; border-right: 1px solid #eef1f5; }
 .app-shell button.waterfall-label:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
-.app-shell .waterfall-axis .waterfall-label { background: #fafafa; }
+.app-shell .waterfall-axis .waterfall-label { background: #fbfcfd; font-size: 11px; color: #64748b; }
 .app-shell .waterfall-line[data-selected="true"] .waterfall-label { background: #eff6ff; }
-.app-shell .waterfall-track { position: relative; height: 30px; margin-right: 12px; background: repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 25%); }
-.app-shell .waterfall-track .segment { top: 6px; height: 18px; min-width: 1px; opacity: 0.85; border-radius: 3px; overflow: hidden; padding: 0; text-indent: 3px; color: #fff; font-size: 10px; line-height: 18px; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.app-shell .waterfall-track .segment.chosen { outline: 2px solid #172554; outline-offset: 2px; box-shadow: none; z-index: 2; }
+.app-shell .waterfall-track { position: relative; height: 28px; margin-right: 12px; background: repeating-linear-gradient(90deg,#f1f4f8 0,#f1f4f8 1px,transparent 1px,transparent 25%); }
+.app-shell .waterfall-track .segment { top: 5px; height: 18px; min-width: 1px; opacity: 0.9; border-radius: 4px; box-shadow: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #0f172a14; overflow: hidden; padding: 0; text-indent: 4px; color: #fff; font: 500 10px/18px var(--font-sans); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px #0f172a33; }
+.app-shell .waterfall-track .segment.chosen { outline: 2px solid #172554; outline-offset: 1px; z-index: 2; }
 .app-shell .waterfall-track .segment:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
-.app-shell .waterfall-ticks { position: relative; height: 36px; margin-right: 12px; }
-.app-shell .waterfall-ticks small { position: absolute; top: 10px; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; }
+.app-shell .waterfall-ticks { position: relative; height: 30px; margin-right: 12px; }
+.app-shell .waterfall-ticks small { position: absolute; top: 8px; font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; }
 .app-shell .waterfall-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .app-shell .waterfall-controls button { min-height: 32px; }
+.app-shell .zoom-group { display: inline-flex; align-items: center; min-width: 0; margin: 0; padding: 2px; border: 1px solid #e5e7eb; border-radius: 9px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; }
+.app-shell .zoom-group button { min-height: 28px; min-width: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: #334155; font-size: 12px; transition: transform 140ms var(--ease-out, ease-out), background-color 140ms ease; }
+.app-shell .zoom-group button:disabled { color: #cbd5e1; }
+.app-shell .zoom-group output { min-width: 32px; font-size: 12px; text-align: center; color: #0f172a; font-variant-numeric: tabular-nums; }
+.app-shell .zoom-group .zoom-reset { margin-left: 2px; border-left: 1px solid #eef1f5; border-radius: 0 7px 7px 0; }
+.app-shell .zoom-group { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: no-preference) { .app-shell .zoom-group button:not(:disabled):active { transform: scale(0.97); } }
+@media (hover: hover) and (pointer: fine) { .app-shell .zoom-group button:not(:disabled):hover { background: #f1f5f9; } .app-shell .waterfall-line:not(.waterfall-axis):hover .waterfall-label { background: #f8fafc; } }
+.app-shell .timeline-footer .legend > span { padding: 2px 8px 2px 6px; border: 1px solid #eef1f5; border-radius: 999px; background: #fbfcfd; font-size: 11px; }
+.app-shell .timeline-footer .legend i { width: 6px; height: 6px; border-radius: 2px; }
+.app-shell .runwait { display: flex; height: 4px; margin-top: 4px; overflow: hidden; border-radius: 999px; background: #f1f5f9; }
+.app-shell .runwait i { display: block; height: 100%; }
 .app-shell .waterfall-playhead { position: absolute; top: 0; bottom: 0; border-left: 1px solid #172554; pointer-events: none; z-index: 2; }
 .app-shell .timeline-footer { flex-wrap: wrap; }
 .app-shell .waterfall-track .segment.chosen { opacity: 1; }
@@ -368,7 +386,7 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 @media (hover: hover) { .app-shell .stack-frame-trigger:hover { color: #2563eb; background: #f8fafc; } }
 .app-shell .event-context dd { margin: 0; color: #334155; font-family: var(--font-mono); overflow-wrap: anywhere; }
 .app-shell .results-layout .result-table-scroll { max-height: none; margin: 0; border-radius: 6px; }
-.app-shell .results-layout .gmp-table { min-width: 420px; table-layout: fixed; }
+.app-shell .results-layout .gmp-table { min-width: 340px; table-layout: fixed; }
 .app-shell .gmp-table .observed-ids { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-shell .results-layout .gmp-table :is(th,td) { padding: 7px 10px; font-size: 12px; vertical-align: middle; }
 .app-shell .results-layout .gmp-table th { font-size: 11px; color: #64748b; background: #fafafa; }
@@ -937,9 +955,9 @@ export default function App() {
     return () => observer.disconnect();
   }, [trace, view]);
   const tickCount =
-    (waterfallWidth - 140) * timelineZoom >= 420
+    (waterfallWidth - laneLabel) * timelineZoom >= 420
       ? 5
-      : (waterfallWidth - 140) * timelineZoom >= 200
+      : (waterfallWidth - laneLabel) * timelineZoom >= 200
         ? 3
         : 2;
   const eventsById = useMemo(() => new Map(trace?.events.map((item) => [item.id, item])), [trace]);
@@ -1660,6 +1678,7 @@ export default function App() {
                             </div>
                             <section
                               className="waterfall"
+                              style={laneStyle}
                               ref={waterfallViewport}
                               aria-label="Goroutine waterfall"
                               // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable waterfall needs keyboard access.
@@ -1667,7 +1686,7 @@ export default function App() {
                             >
                               <div
                                 style={{
-                                  width: `calc(140px + (100% - 140px) * ${timelineZoom})`,
+                                  width: `calc(var(--lane-label) + (100% - var(--lane-label)) * ${timelineZoom})`,
                                   minWidth: 360,
                                 }}
                               >
@@ -1722,7 +1741,7 @@ export default function App() {
                                       }}
                                     >
                                       <strong>G{g.id}</strong>
-                                      <small>{g.name || 'Unnamed goroutine'}</small>
+                                      <small>{shortName(g.name) || 'Unnamed goroutine'}</small>
                                     </button>
                                     <div className="waterfall-track">
                                       {g.segments
@@ -1987,6 +2006,7 @@ export default function App() {
                                 </div>
                                 <section
                                   className="waterfall processor-lanes"
+                                  style={laneStyle}
                                   ref={processorViewport}
                                   aria-label="Goroutines running on each processor"
                                   // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable processor lanes need keyboard access.
@@ -1994,7 +2014,7 @@ export default function App() {
                                 >
                                   <div
                                     style={{
-                                      width: `calc(140px + (100% - 140px) * ${timelineZoom})`,
+                                      width: `calc(var(--lane-label) + (100% - var(--lane-label)) * ${timelineZoom})`,
                                       minWidth: 360,
                                     }}
                                   >
@@ -2087,21 +2107,19 @@ export default function App() {
                               <table className="gmp-table text-left">
                                 <caption className="sr-only">
                                   Recorded running and waiting time per goroutine, with observed
-                                  processor and thread IDs
+                                  processors; hover a processor list for thread IDs
                                 </caption>
                                 <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
                                   <tr>
-                                    {['Goroutine', 'Running', 'Waiting', 'Observed P / M'].map(
-                                      (label) => (
-                                        <th
-                                          scope="col"
-                                          key={label}
-                                          className="px-3 py-3 font-medium whitespace-nowrap"
-                                        >
-                                          {label}
-                                        </th>
-                                      ),
-                                    )}
+                                    {['Goroutine', 'Run · wait', 'P'].map((label) => (
+                                      <th
+                                        scope="col"
+                                        key={label}
+                                        className="px-3 py-3 font-medium whitespace-nowrap"
+                                      >
+                                        {label}
+                                      </th>
+                                    ))}
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -2168,18 +2186,27 @@ export default function App() {
                                             </button>
                                           </td>
                                           <td className="px-3 py-3 whitespace-nowrap tabular-nums">
-                                            {ns(duration(running))}
-                                          </td>
-                                          <td className="px-3 py-3 whitespace-nowrap tabular-nums">
-                                            {ns(duration(waiting))}
+                                            {ns(duration(running))} · {ns(duration(waiting))}
+                                            <span className="runwait" aria-hidden="true">
+                                              {[running, waiting].map((segments, i) => (
+                                                <i
+                                                  key={i}
+                                                  style={{
+                                                    width: `${(duration(segments) / Math.max(1, trace.duration)) * 100}%`,
+                                                    background: waterfallColor(
+                                                      i ? 'Waiting' : 'Running',
+                                                    ),
+                                                  }}
+                                                />
+                                              ))}
+                                            </span>
                                           </td>
                                           <td className="px-3 py-3 text-neutral-500">
                                             <span
                                               className="observed-ids"
-                                              title={`${processors.map((id) => `P${id}`).join(', ') || '—'} / ${threads.map((id) => `M${id}`).join(', ') || '—'}`}
+                                              title={`Threads: ${threads.map((id) => `M${id}`).join(', ') || 'none recorded'}`}
                                             >
-                                              {processors.map((id) => `P${id}`).join(', ') || '—'} /{' '}
-                                              {threads.map((id) => `M${id}`).join(', ') || '—'}
+                                              {processors.map((id) => `P${id}`).join(', ') || '—'}
                                             </span>
                                           </td>
                                         </tr>
@@ -3522,35 +3549,28 @@ function WaterfallTicks({ count, duration }: { count: number; duration: number }
 
 function TimelineZoom({ zoom, onZoom }: { zoom: number; onZoom: (zoom: number) => void }) {
   return (
-    <>
+    <fieldset className="zoom-group" aria-label="Timeline zoom">
       <button
         type="button"
-        className="icon-button"
         aria-label="Zoom out timeline"
         disabled={zoom === 1}
         onClick={() => onZoom(Math.max(1, zoom / 2))}
       >
         −
       </button>
-      <output
-        className="min-w-10 text-center text-[12px] tabular-nums"
-        aria-label="Timeline zoom level"
-      >
-        {zoom}×
-      </output>
+      <output aria-label="Timeline zoom level">{zoom}×</output>
       <button
         type="button"
-        className="icon-button"
         aria-label="Zoom in timeline"
         disabled={zoom === 8}
         onClick={() => onZoom(Math.min(8, zoom * 2))}
       >
         +
       </button>
-      <button type="button" className="icon-button px-2! text-[12px]" onClick={() => onZoom(1)}>
-        Reset zoom
+      <button type="button" className="zoom-reset" disabled={zoom === 1} onClick={() => onZoom(1)}>
+        Reset
       </button>
-    </>
+    </fieldset>
   );
 }
 
@@ -3586,7 +3606,7 @@ function CounterRow({
     <div className="waterfall-line">
       <span className="waterfall-label" title={summary}>
         <strong>{label}</strong>
-        <small>{format(peak)}</small>
+        <small style={{ color: series[0].color }}>{format(peak)}</small>
       </span>
       <div className="waterfall-track counter-track">
         <svg viewBox="0 0 1000 30" preserveAspectRatio="none" role="img" aria-label={summary}>

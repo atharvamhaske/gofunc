@@ -187,7 +187,9 @@ export function Flamegraph({
         .profile-flame .profile-frame[data-dim=true] { opacity: 0.3; }
         .profile-flame .profile-frame[data-match=true] { box-shadow: inset 0 0 0 2px #b45309; }
         .profile-flame-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
-        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: 500 12px var(--font-sans); color: #0f172a; }
+        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; font: 500 12px var(--font-sans); color: #0f172a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease; }
+        @media (prefers-reduced-motion: no-preference) { .profile-flame-actions button:active { transform: scale(0.97); } }
+        @media (hover: hover) and (pointer: fine) { .profile-flame-actions button:hover { background: #f8fafc; } .profile-flame-related button:hover span:first-child { text-decoration: underline; } }
         .profile-flame-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
         .profile-flame-related h4 { margin: 0 0 4px; font: 500 11px var(--font-sans); color: #64748b; }
         .profile-flame-related button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; background: none; text-align: left; font: 12px/1.5 var(--font-mono); color: #0f172a; cursor: pointer; }
