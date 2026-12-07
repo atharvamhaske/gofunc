@@ -4,22 +4,22 @@ import { defineConfig, type Plugin } from 'vite';
 import { pageMeta, pagePaths } from './web/src/route-meta.ts';
 
 const indexedPaths = pagePaths.filter((path) => path !== '/footer');
-const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const escapeHTML = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
 function pageContent(path: string) {
   const { name, description } = pageMeta(path);
   const links = indexedPaths.map((page) => {
     const meta = pageMeta(page);
-    return `<li><a href="${page}">${escape(meta.name)}</a>: ${escape(meta.description)}</li>`;
+    return `<li><a href="${page}">${escapeHTML(meta.name)}</a>: ${escapeHTML(meta.description)}</li>`;
   });
-  return `<main><h1>${escape(name)}</h1><p>${escape(description)}</p><nav><ul>${links.join('')}</ul></nav></main>`;
+  return `<main><h1>${escapeHTML(name)}</h1><p>${escapeHTML(description)}</p><nav><ul>${links.join('')}</ul></nav></main>`;
 }
 
 function pageHTML(template: string, path: string) {
   const { title, description, url } = pageMeta(path);
-  return template.replaceAll('__PAGE_TITLE__', escape(title))
-    .replaceAll('__PAGE_DESCRIPTION__', escape(description))
-    .replaceAll('__PAGE_URL__', escape(url))
+  return template.replaceAll('__PAGE_TITLE__', escapeHTML(title))
+    .replaceAll('__PAGE_DESCRIPTION__', escapeHTML(description))
+    .replaceAll('__PAGE_URL__', escapeHTML(url))
     .replace('<div id="root"></div>', `<div id="root">${pageContent(path)}</div>`);
 }
 
