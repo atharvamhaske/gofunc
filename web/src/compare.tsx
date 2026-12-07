@@ -11,23 +11,14 @@ const tints = [
 ];
 
 function Value({ value, ours }: { value: boolean | string; ours?: boolean }) {
-  if (value === true)
-    return (
-      <span
-        className={`inline-grid size-6 place-items-center rounded-full ${ours ? 'bg-blue-600 text-white' : 'bg-neutral-200 text-neutral-700'}`}
-      >
-        <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-        <span className="sr-only">Yes</span>
-      </span>
-    );
-  if (value === false)
-    return (
-      <span className="inline-grid size-6 place-items-center text-neutral-400">
-        <Minus size={14} aria-hidden="true" />
-        <span className="sr-only">No</span>
-      </span>
-    );
-  return <span>{value}</span>;
+  if (typeof value === 'string') return <span>{value}</span>;
+  const Icon = value ? Check : Minus;
+  return (
+    <span className={value ? (ours ? 'text-blue-600' : 'text-neutral-800') : 'text-neutral-300'}>
+      <Icon size={16} strokeWidth={value ? 2.25 : 2} aria-hidden="true" />
+      <span className="sr-only">{value ? 'Yes' : 'No'}</span>
+    </span>
+  );
 }
 
 export function ComparePage() {
@@ -88,47 +79,74 @@ export function ComparePage() {
 
           <section className="landing-section" aria-labelledby="table-title">
             <h2 id="table-title">Feature by feature</h2>
-            <div className="overflow-hidden rounded-2xl border border-neutral-200">
-              <table className="w-full table-fixed border-collapse text-left text-[13px] sm:text-sm">
-                <thead>
-                  <tr className="border-b border-neutral-200">
-                    <th
-                      scope="col"
-                      className="w-[38%] px-3 py-3 font-medium text-neutral-500 sm:px-5"
-                    >
-                      Feature
-                    </th>
-                    <th
-                      scope="col"
-                      className="bg-blue-50 px-3 py-3 font-semibold text-blue-700 sm:px-5"
-                    >
+            <table className="w-full table-fixed border-separate! wrap-break-word border-spacing-0 text-left text-[13px]! text-neutral-700! sm:text-sm! [&_td]:border-b-0! [&_th]:border-b-0! [&_th]:tracking-normal!">
+              <colgroup>
+                <col className="w-[30%] sm:w-[40%]" />
+                <col />
+                <col />
+              </colgroup>
+              <thead>
+                <tr>
+                  <td />
+                  <th
+                    scope="col"
+                    className="rounded-t-2xl border-x border-t border-blue-100 bg-sky-50 px-2.5! pt-5! pb-3! align-top sm:px-5!"
+                  >
+                    <span className="flex items-center gap-1.5 text-[15px] font-semibold text-neutral-900 sm:text-base">
+                      <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
                       gofunc
-                    </th>
-                    <th scope="col" className="px-3 py-3 font-semibold text-neutral-800 sm:px-5">
+                    </span>
+                    <span className="mt-0.5 block text-xs font-normal text-blue-700">
+                      Browser lab and CLI
+                    </span>
+                  </th>
+                  <th scope="col" className="px-2.5! pt-5! pb-3! align-top sm:px-5!">
+                    <span className="block text-[15px] font-semibold text-neutral-900 sm:text-base">
                       {comparison.rival}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-normal text-neutral-500">
+                      {comparison.tagline}
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              {comparison.groups.map(([group, rows], groupIndex) => (
+                <tbody key={group}>
+                  <tr>
+                    <th
+                      scope="rowgroup"
+                      className="px-0! pt-6! pb-2! text-[11px]! font-medium! tracking-[0.06em]! text-neutral-400! uppercase"
+                    >
+                      {group}
                     </th>
+                    <td className="border-x border-blue-100 bg-sky-50 p-0!" />
+                    <td className="p-0!" />
                   </tr>
-                </thead>
-                <tbody>
-                  {comparison.rows.map(([feature, ours, theirs]) => (
-                    <tr key={feature} className="border-b border-neutral-100 last:border-0">
-                      <th
-                        scope="row"
-                        className="px-3 py-3 align-top font-medium text-neutral-800 sm:px-5"
-                      >
-                        {feature}
-                      </th>
-                      <td className="bg-blue-50/60 px-3 py-3 align-top text-neutral-700 sm:px-5">
-                        <Value value={ours} ours />
-                      </td>
-                      <td className="px-3 py-3 align-top text-neutral-600 sm:px-5">
-                        <Value value={theirs} />
-                      </td>
-                    </tr>
-                  ))}
+                  {rows.map(([feature, ours, theirs], rowIndex) => {
+                    const last =
+                      groupIndex === comparison.groups.length - 1 && rowIndex === rows.length - 1;
+                    return (
+                      <tr key={feature}>
+                        <th
+                          scope="row"
+                          className="border-t border-neutral-100 py-3! pr-3! pl-0! align-top text-[13px]! font-normal! text-neutral-600! sm:text-sm!"
+                        >
+                          {feature}
+                        </th>
+                        <td
+                          className={`border-x border-t border-x-blue-100 border-t-blue-100/70 bg-sky-50 px-2.5! py-3! align-top font-medium text-neutral-900 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 pb-5!' : ''}`}
+                        >
+                          <Value value={ours} ours />
+                        </td>
+                        <td className="border-t border-neutral-100 px-2.5! py-3! align-top text-neutral-700 sm:px-5!">
+                          <Value value={theirs} />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
-              </table>
-            </div>
+              ))}
+            </table>
           </section>
 
           <section

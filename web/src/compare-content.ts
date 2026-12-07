@@ -6,9 +6,10 @@ export type Comparison = {
   rival: string;
   name: string;
   description: string;
+  tagline: string;
   lede: string;
   highlights: [string, string][];
-  rows: [string, Cell, Cell][];
+  groups: [string, [string, Cell, Cell][]][];
   chooseGofunc: string[];
   chooseRival: string[];
   faq: [string, string][];
@@ -18,6 +19,7 @@ export const comparisons: Comparison[] = [
   {
     id: 'go-tool-trace',
     rival: 'go tool trace',
+    tagline: 'Ships with Go',
     name: 'gofunc vs go tool trace',
     description:
       'Compare gofunc and go tool trace for Go execution traces: install, where each runs, goroutine and scheduler views, pprof, labs, and limits.',
@@ -36,24 +38,39 @@ export const comparisons: Comparison[] = [
         'gofunc opens CPU and heap pprof profiles as flame graphs next to the trace. With go tool trace you export profiles and open them in go tool pprof.',
       ],
     ],
-    rows: [
-      ['Install', 'None in the browser, go install for the CLI', 'Ships with Go'],
+    groups: [
       [
-        'Where it runs',
-        'Any modern browser, parsed on your device with WebAssembly',
-        'Local web server, trace view tested on Chrome',
+        'Getting started',
+        [
+          ['Install', 'None in the browser, go install for the CLI', 'Ships with Go'],
+          [
+            'Where it runs',
+            'Any modern browser, parsed on your device with WebAssembly',
+            'Local web server, trace view tested on Chrome',
+          ],
+          ['License', 'MIT', 'BSD-3-Clause, part of Go'],
+        ],
       ],
-      ['Goroutine timeline', true, true],
-      ['Processor rows for the scheduler', true, true],
-      ['Heap and GC charts', true, true],
-      ['CPU and heap pprof flame graphs', true, 'Through go tool pprof'],
-      ['Blocking breakdown', 'Wait reason totals', 'net, sync, syscall and sched profiles'],
-      ['User tasks and regions', false, true],
-      ['Compare two traces', true, false],
-      ['Guided concurrency labs', '46 predict-first labs', false],
-      ['AI assistant access (MCP)', true, false],
-      ['Trace size', 'Up to 64 MiB and 200,000 events', 'Splits large traces into time ranges'],
-      ['License', 'MIT', 'BSD-3-Clause, part of Go'],
+      [
+        'Trace views',
+        [
+          ['Goroutine timeline', true, true],
+          ['Processor rows for the scheduler', true, true],
+          ['Heap and GC charts', true, true],
+          ['Blocking breakdown', 'Wait reason totals', 'net, sync, syscall and sched profiles'],
+          ['User tasks and regions', false, true],
+          ['Trace size', 'Up to 64 MiB and 200,000 events', 'Splits large traces into time ranges'],
+        ],
+      ],
+      [
+        'Beyond the trace',
+        [
+          ['CPU and heap pprof flame graphs', true, 'Through go tool pprof'],
+          ['Compare two traces', true, false],
+          ['Guided concurrency labs', '46 predict-first labs', false],
+          ['AI assistant access (MCP)', true, false],
+        ],
+      ],
     ],
     chooseGofunc: [
       'You want to see why a goroutine waited, not only that it did.',
@@ -86,6 +103,7 @@ export const comparisons: Comparison[] = [
   {
     id: 'gotraceui',
     rival: 'Gotraceui',
+    tagline: 'Native desktop app',
     name: 'gofunc vs Gotraceui',
     description:
       'Compare gofunc and Gotraceui for Go execution traces: browser or desktop, install, trace size, pprof support, labs, and when to pick each.',
@@ -104,21 +122,36 @@ export const comparisons: Comparison[] = [
         'gofunc also reads pprof profiles, shows escape analysis, compares runs and gives AI assistants access through MCP.',
       ],
     ],
-    rows: [
+    groups: [
       [
-        'Install',
-        'None in the browser, go install for the CLI',
-        'go install, plus Gio build dependencies on Linux or Xcode on macOS',
+        'Getting started',
+        [
+          [
+            'Install',
+            'None in the browser, go install for the CLI',
+            'go install, plus Gio build dependencies on Linux or Xcode on macOS',
+          ],
+          ['Platforms', 'Any modern browser', 'Linux, macOS and Windows'],
+          ['License', 'MIT', 'MIT'],
+        ],
       ],
-      ['Platforms', 'Any modern browser', 'Linux, macOS and Windows'],
-      ['Goroutine timeline', true, true],
-      ['Processor rows for the scheduler', true, true],
-      ['pprof profile files', true, false],
-      ['Escape analysis and inlining', true, false],
-      ['Guided concurrency labs', '46 predict-first labs', false],
-      ['AI assistant access (MCP)', true, false],
-      ['Trace size', 'Up to 64 MiB and 200,000 events', 'Millions of events'],
-      ['License', 'MIT', 'MIT'],
+      [
+        'Trace views',
+        [
+          ['Goroutine timeline', true, true],
+          ['Processor rows for the scheduler', true, true],
+          ['Trace size', 'Up to 64 MiB and 200,000 events', 'Millions of events'],
+        ],
+      ],
+      [
+        'Beyond the trace',
+        [
+          ['pprof profile files', true, false],
+          ['Escape analysis and inlining', true, false],
+          ['Guided concurrency labs', '46 predict-first labs', false],
+          ['AI assistant access (MCP)', true, false],
+        ],
+      ],
     ],
     chooseGofunc: [
       'You want to open a trace without installing anything.',

@@ -251,7 +251,7 @@ function comparePage(comparison: Comparison): Page {
     ...comparison.highlights.map(
       ([title, copy]) => `<h2>${escapeHTML(title)}</h2><p>${escapeHTML(copy)}</p>`,
     ),
-    `<table><thead><tr><th>Feature</th><th>gofunc</th><th>${escapeHTML(comparison.rival)}</th></tr></thead><tbody>${comparison.rows.map(([feature, ours, theirs]) => `<tr><td>${escapeHTML(feature)}</td><td>${cell(ours)}</td><td>${cell(theirs)}</td></tr>`).join('')}</tbody></table>`,
+    `<table><thead><tr><th>Feature</th><th>gofunc</th><th>${escapeHTML(comparison.rival)}</th></tr></thead>${comparison.groups.map(([group, rows]) => `<tbody><tr><th colspan="3">${escapeHTML(group)}</th></tr>${rows.map(([feature, ours, theirs]) => `<tr><td>${escapeHTML(feature)}</td><td>${cell(ours)}</td><td>${cell(theirs)}</td></tr>`).join('')}</tbody>`).join('')}</table>`,
     `<h2>Choose gofunc when</h2>${list(comparison.chooseGofunc.map(escapeHTML))}`,
     `<h2>Choose ${escapeHTML(comparison.rival)} when</h2>${list(comparison.chooseRival.map(escapeHTML))}`,
     '<h2>Questions</h2>',
@@ -262,10 +262,12 @@ function comparePage(comparison: Comparison): Page {
   const text = [
     comparison.lede,
     ...comparison.highlights.map(([title, copy]) => `${title}: ${copy}`),
-    ...comparison.rows.map(
-      ([feature, ours, theirs]) =>
-        `- ${feature}: gofunc ${cell(ours)}; ${comparison.rival} ${cell(theirs)}`,
-    ),
+    ...comparison.groups
+      .flatMap(([, rows]) => rows)
+      .map(
+        ([feature, ours, theirs]) =>
+          `- ${feature}: gofunc ${cell(ours)}; ${comparison.rival} ${cell(theirs)}`,
+      ),
     `Choose gofunc when: ${comparison.chooseGofunc.join(' ')}`,
     `Choose ${comparison.rival} when: ${comparison.chooseRival.join(' ')}`,
     ...comparison.faq.map(([q, a]) => `Q: ${q}\nA: ${a}`),
