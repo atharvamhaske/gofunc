@@ -1,7 +1,7 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { type Diagram, DiagramGrid, fill, ink, line, node, pin } from './diagram';
 import { DitherField } from './dither-field';
+import { PixelSprite, type sprites } from './pixel-sprite';
 
 const install = 'go install github.com/atharvamhaske/gofunc/cmd/gofunc@latest';
 const clients = [
@@ -13,163 +13,36 @@ const clients = [
   },
   { name: 'Any client', step: 'Use this stdio command:', command: 'gofunc mcp' },
 ];
-const tools: Diagram[] = [
+const tools: { name: string; copy: string; art: keyof typeof sprites; color: string }[] = [
   {
     name: 'list_labs',
     copy: 'Lists the 46 built-in concurrency labs.',
-    art: (
-      <>
-        {[22, 48, 74].map((y, i) => (
-          <g key={y}>
-            <rect
-              x="56"
-              y={y}
-              width="128"
-              height="22"
-              rx="6"
-              {...node}
-              stroke={i === 1 ? ink : line}
-              fill={i === 1 ? fill : '#fff'}
-            />
-            <rect
-              x="66"
-              y={y + 8}
-              width={i === 1 ? 54 : 44}
-              height="6"
-              rx="3"
-              fill={i === 1 ? ink : line}
-            />
-            <rect
-              x="126"
-              y={y + 8}
-              width="28"
-              height="6"
-              rx="3"
-              fill={line}
-              opacity={i === 1 ? 1 : 0.6}
-            />
-          </g>
-        ))}
-        <circle cx="168" cy="59" r="6" fill={ink} />
-        <path
-          d="m165.5 59 1.8 1.8 3.2-3.6"
-          stroke="#fff"
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </>
-    ),
+    art: 'list',
+    color: '#8b5cf6',
   },
   {
     name: 'run',
     copy: 'Runs a lab or your project and summarizes its waits.',
-    art: (
-      <>
-        {[30, 59, 88].map((y) => (
-          <path
-            key={y}
-            d={`M76 59 C 96 59, 92 ${y}, 112 ${y}`}
-            stroke={line}
-            strokeWidth="1.5"
-            fill="none"
-          />
-        ))}
-        <rect x="38" y="41" width="36" height="36" rx="9" {...node} />
-        <path d="m51 52 v14 l11-7z" fill={ink} />
-        {pin(76, 59)}
-        {[
-          { y: 30, run: 40, wait: [168, 30] },
-          { y: 59, run: 20, wait: [150, 52] },
-          { y: 88, run: 64, wait: [194, 14] },
-        ].map(({ y, run, wait: [x, w] }) => (
-          <g key={y}>
-            <line x1="112" x2="212" y1={y} y2={y} stroke={line} strokeDasharray="3 4" />
-            <rect x="112" y={y - 5} width={run} height="10" rx="3" fill={ink} />
-            <rect x={x} y={y - 5} width={w} height="10" rx="3" fill={ink} opacity="0.35" />
-          </g>
-        ))}
-      </>
-    ),
+    art: 'play',
+    color: '#2563eb',
   },
   {
     name: 'attach',
     copy: 'Captures a service that is slow right now, through net/http/pprof.',
-    art: (
-      <>
-        <path d="M94 59 H146" stroke={ink} strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
-        <rect x="36" y="27" width="56" height="64" rx="8" {...node} stroke={line} />
-        {[39, 55, 71].map((y) => (
-          <g key={y}>
-            <rect x="46" y={y} width="36" height="10" rx="3" fill={fill} stroke={line} />
-            <circle cx="76" cy={y + 5} r="1.6" fill={ink} />
-          </g>
-        ))}
-        {pin(92, 59)}
-        {pin(148, 59)}
-        <rect x="150" y="39" width="40" height="40" rx="10" {...node} />
-        <circle cx="170" cy="59" r="3" fill={ink} />
-        <path
-          d="M163 52a10 10 0 0 0 0 14M177 52a10 10 0 0 1 0 14"
-          stroke={ink}
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinecap="round"
-        />
-      </>
-    ),
+    art: 'signal',
+    color: '#16a34a',
   },
   {
     name: 'inspect',
     copy: 'Reads a saved report, a trace or a pprof file.',
-    art: (
-      <>
-        <rect x="40" y="20" width="124" height="78" rx="8" {...node} stroke={line} />
-        {[
-          [34, 70],
-          [50, 96],
-          [66, 52],
-          [82, 84],
-        ].map(([y, w]) => (
-          <rect key={y} x="52" y={y} width={w} height="7" rx="3.5" fill={y === 66 ? ink : line} />
-        ))}
-        <circle cx="150" cy="70" r="20" fill="#ffffffcc" stroke={ink} strokeWidth="1.5" />
-        <rect x="138" y="66" width="20" height="7" rx="3.5" fill={ink} />
-        <path d="m164.5 84.5 13 13" stroke={ink} strokeWidth="3" strokeLinecap="round" />
-      </>
-    ),
+    art: 'lens',
+    color: '#f97316',
   },
   {
     name: 'diff',
     copy: 'Ranks how wait reasons changed between two runs.',
-    art: (
-      <>
-        <line x1="148" x2="148" y1="18" y2="100" stroke={line} strokeDasharray="3 4" />
-        <line x1="200" x2="200" y1="18" y2="100" stroke={line} strokeDasharray="3 4" />
-        <rect x="40" y="30" width="160" height="16" rx="5" fill={fill} stroke={line} />
-        <rect x="40" y="30" width="96" height="16" rx="5" fill={line} />
-        <rect
-          x="40"
-          y="72"
-          width="108"
-          height="16"
-          rx="5"
-          fill={fill}
-          stroke={ink}
-          strokeWidth="1.5"
-        />
-        <rect x="40" y="72" width="44" height="16" rx="5" fill={ink} />
-        <path
-          d="M196 59 H154 m5 -4 -5 4 5 4"
-          stroke={ink}
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </>
-    ),
+    art: 'bars',
+    color: '#ec4899',
   },
 ];
 
@@ -307,7 +180,15 @@ export function LandingMCP() {
       <h3 className="mt-14 mb-4 text-lg font-semibold tracking-tight text-neutral-900">
         Five tools, one job each
       </h3>
-      <DiagramGrid items={tools} className="sm:grid-cols-2 lg:grid-cols-5" />
+      <ul className="m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 p-0 sm:grid-cols-2 lg:grid-cols-5">
+        {tools.map(({ name, copy, art, color }) => (
+          <li key={name} className="bg-white p-5 sm:last:col-span-2 lg:last:col-span-1">
+            <PixelSprite art={art} color={color} size={24} />
+            <span className="mt-4 block text-[14px] font-medium text-neutral-900">{name}</span>
+            <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">{copy}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
