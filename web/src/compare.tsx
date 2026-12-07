@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, Check, Layers, Minus, Rocket } from 'lucide-react';
+import { Activity, ArrowUpRight, Layers, Rocket } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, Navigate, useParams } from 'react-router';
 import { comparisons } from './compare-content';
@@ -15,12 +15,50 @@ const groupIcons = [Rocket, Activity, Layers];
 const headerLink =
   'mt-3 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium no-underline motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out active:scale-[0.97]';
 
-function Value({ value, ours }: { value: boolean | string; ours?: boolean }) {
-  if (typeof value === 'string') return <span>{value}</span>;
-  const Icon = value ? Check : Minus;
+// A rounded check drawn once as its row scrolls in, or a short dash for a missing feature.
+function Mark({ value, ours, delay = 0 }: { value: boolean; ours?: boolean; delay?: number }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <span className={value ? (ours ? 'text-blue-600' : 'text-neutral-800') : 'text-neutral-300'}>
-      <Icon size={16} strokeWidth={value ? 2.25 : 2} aria-hidden="true" />
+    <svg
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={value ? (ours ? 'text-blue-600' : 'text-neutral-800') : 'text-neutral-300'}
+    >
+      {value ? (
+        <motion.path
+          d="M4.5 10.5 8.25 14 15.5 6"
+          strokeWidth="2.4"
+          initial={reduceMotion ? false : { pathLength: 0 }}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1], delay }}
+        />
+      ) : (
+        <path d="M6 10h8" strokeWidth="2" />
+      )}
+    </svg>
+  );
+}
+
+function Value({
+  value,
+  ours,
+  delay,
+}: {
+  value: boolean | string;
+  ours?: boolean;
+  delay?: number;
+}) {
+  if (typeof value === 'string') return <span>{value}</span>;
+  return (
+    <span className="inline-flex">
+      <Mark value={value} ours={ours} delay={delay} />
       <span className="sr-only">{value ? 'Yes' : 'No'}</span>
     </span>
   );
@@ -90,11 +128,11 @@ export function ComparePage() {
               </h2>
               <p aria-hidden="true" className="m-0! flex gap-4 text-xs! text-neutral-500!">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check size={14} strokeWidth={2.25} className="text-blue-600" />
+                  <Mark value ours />
                   Included
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Minus size={14} className="text-neutral-300" />
+                  <Mark value={false} />
                   Not included
                 </span>
               </p>
@@ -186,10 +224,10 @@ export function ComparePage() {
                           <td
                             className={`border-x border-t border-x-blue-100 border-t-blue-100/70 bg-sky-50 px-2.5! py-3! align-top font-medium text-neutral-900 transition-colors duration-150 group-hover/row:bg-sky-100/70 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 pb-5!' : ''}`}
                           >
-                            <Value value={ours} ours />
+                            <Value value={ours} ours delay={0.1 + rowIndex * 0.04} />
                           </td>
                           <td className="border-t border-neutral-100 px-2.5! py-3! align-top text-neutral-700 transition-colors duration-150 group-hover/row:bg-neutral-50 sm:px-5!">
-                            <Value value={theirs} />
+                            <Value value={theirs} delay={0.14 + rowIndex * 0.04} />
                           </td>
                         </tr>
                       );
@@ -219,11 +257,9 @@ export function ComparePage() {
                       key={reason}
                       className="flex gap-3 text-[15px] leading-relaxed text-neutral-700"
                     >
-                      <Check
-                        size={16}
-                        className={`mt-1 shrink-0 ${ours ? 'text-blue-600' : 'text-neutral-500'}`}
-                        aria-hidden="true"
-                      />
+                      <span className="mt-1 shrink-0">
+                        <Mark value ours={ours} />
+                      </span>
                       {reason}
                     </li>
                   ))}
