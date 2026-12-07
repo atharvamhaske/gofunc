@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
 )
 
 //go:embed viewer.html

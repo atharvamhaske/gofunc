@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"gofunc/internal/experiment"
-	"gofunc/internal/server"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/server"
 )
 
 func workerPoolDemo(ctx context.Context, args []string) error {

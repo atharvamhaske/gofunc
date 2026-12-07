@@ -17,10 +17,10 @@ import (
 	"syscall"
 	"time"
 
-	"gofunc/internal/analysis"
-	"gofunc/internal/experiment"
-	"gofunc/internal/labs"
-	"gofunc/internal/server"
+	"github.com/atharvamhaske/gofunc/internal/analysis"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/labs"
+	"github.com/atharvamhaske/gofunc/internal/server"
 )
 
 func main() {

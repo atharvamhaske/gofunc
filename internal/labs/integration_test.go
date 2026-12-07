@@ -3,7 +3,7 @@
 package labs
 
 import (
-	"gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
 	"strings"
 	"testing"
 )

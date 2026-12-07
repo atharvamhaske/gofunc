@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"gofunc/internal/runner"
+	"github.com/atharvamhaske/gofunc/internal/runner"
 )
 
 // toolWrapper builds the collector using the same bounded, disposable runner.

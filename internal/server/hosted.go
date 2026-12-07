@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"time"
 
-	"gofunc/internal/experiment"
-	"gofunc/internal/labs"
-	"gofunc/internal/runner"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/labs"
+	"github.com/atharvamhaske/gofunc/internal/runner"
 )
 
 func runHosted(ctx context.Context, cfg Config, req RunRequest) (*experiment.Report, error) {

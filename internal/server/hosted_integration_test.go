@@ -3,7 +3,7 @@
 package server
 
 import (
-	"gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
 	"testing"
 )
 

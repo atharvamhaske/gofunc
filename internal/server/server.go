@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"gofunc/internal/experiment"
-	"gofunc/internal/labs"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/labs"
 )
 
 type RunRequest struct {

@@ -13,8 +13,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"gofunc/internal/analysis"
-	"gofunc/internal/experiment"
+	"github.com/atharvamhaske/gofunc/internal/analysis"
+	"github.com/atharvamhaske/gofunc/internal/experiment"
 )
 
 func readCapture(path string) (*experiment.Report, error) {

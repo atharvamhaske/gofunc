@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"gofunc/internal/analysis"
-	"gofunc/internal/runner"
+	"github.com/atharvamhaske/gofunc/internal/analysis"
+	"github.com/atharvamhaske/gofunc/internal/runner"
 )
 
 type Request struct {

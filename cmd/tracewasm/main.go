@@ -4,7 +4,7 @@ package main
 
 import (
 	"encoding/json"
-	"gofunc/internal/analysis"
+	"github.com/atharvamhaske/gofunc/internal/analysis"
 	"syscall/js"
 )
 

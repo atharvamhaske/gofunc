@@ -1,4 +1,4 @@
-module gofunc
+module github.com/atharvamhaske/gofunc
 
 go 1.26.0
 

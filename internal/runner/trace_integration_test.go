@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"gofunc/internal/runner"
+	"github.com/atharvamhaske/gofunc/internal/runner"
 )
 
 func TestRunCapturesRealGoTrace(t *testing.T) {
