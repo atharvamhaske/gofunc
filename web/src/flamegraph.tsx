@@ -23,10 +23,65 @@ export function profileTree(profile: Profile, index: number): Node {
   return root;
 }
 
-export function Flamegraph({ profile, index }: { profile: Profile; index: number }) {
+function findNode(node: Node, name: string): Node | undefined {
+  if (node.name === name) return node;
+  for (const child of node.children.values()) {
+    const found = findNode(child, name);
+    if (found) return found;
+  }
+}
+
+function pathTo(node: Node, target: Node): Node[] | undefined {
+  if (node === target) return [node];
+  for (const child of node.children.values()) {
+    const path = pathTo(child, target);
+    if (path) return [node, ...path];
+  }
+}
+
+function neighbours(root: Node, name: string) {
+  const callers = new Map<string, number>();
+  const callees = new Map<string, number>();
+  const visit = (node: Node, parent?: Node) => {
+    if (node.name === name) {
+      if (parent && parent !== root)
+        callers.set(parent.name, (callers.get(parent.name) ?? 0) + node.value);
+      for (const child of node.children.values())
+        callees.set(child.name, (callees.get(child.name) ?? 0) + child.value);
+    }
+    for (const child of node.children.values()) visit(child, node);
+  };
+  visit(root);
+  const top = (weights: Map<string, number>) =>
+    [...weights].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return { callers: top(callers), callees: top(callees) };
+}
+
+export function Flamegraph({
+  profile,
+  index,
+  search = '',
+}: {
+  profile: Profile;
+  index: number;
+  search?: string;
+}) {
   const root = useMemo(() => profileTree(profile, index), [profile, index]);
   const [selection, setSelection] = useState<{ root: Node; node: Node }>();
+  const [zoom, setZoom] = useState<{ root: Node; path: Node[] }>();
   const selected = selection?.root === root ? selection.node : undefined;
+  const zoomPath = zoom?.root === root ? zoom.path : [root];
+  const zoomTo = (node: Node) => setZoom({ root, path: pathTo(root, node) ?? [root] });
+  const query = search.trim().toLowerCase();
+  const matches = (name: string) => query !== '' && name.toLowerCase().includes(query);
+  const matched = query
+    ? profile.samples.reduce(
+        (sum, sample) =>
+          sum + (sample.stack.some(matches) ? Math.max(0, sample.values[index] ?? 0) : 0),
+        0,
+      )
+    : 0;
+  const related = useMemo(() => selected && neighbours(root, selected.name), [root, selected]);
   const unit = profile.units[index] ?? '';
   const weight = (value: number) => {
     if (unit === 'nanoseconds') {
@@ -50,7 +105,8 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
       node.value - [...node.children.values()].reduce((sum, child) => sum + child.value, 0),
     );
   const label = (name: string) => name.split('/').at(-1) ?? name;
-  const share = (node: Node) => `${((node.value / root.value) * 100).toFixed(1)}%`;
+  const percent = (value: number) => `${((value / root.value) * 100).toFixed(1)}%`;
+  const share = (node: Node) => percent(node.value);
   const colors = ['#bfdbfe', '#99f6e4', '#ddd6fe', '#fde68a', '#fecdd3', '#bae6fd'];
   const color = (name: string) => {
     let hash = 0;
@@ -68,7 +124,9 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
     }
   }
   if (!root.value) return null;
-  layout(root, 0, 1000, 0);
+  for (const [depth, node] of zoomPath.slice(0, -1).entries())
+    blocks.push({ node, x: 0, width: 1000, depth });
+  layout(zoomPath[zoomPath.length - 1], 0, 1000, zoomPath.length - 1);
   const height = (blocks.reduce((max, b) => Math.max(max, b.depth), 0) + 1) * 34;
   return (
     <section className="flamegraph profile-flame" aria-label="Sampled flamegraph">
@@ -102,6 +160,15 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
         .profile-flame-selection { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; min-height: 60px; }
         .profile-flame-selection strong { display: block; overflow-wrap: anywhere; font: 500 12px/1.6 var(--font-mono); color: #0f172a; }
         .profile-flame-selection p { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+        .profile-flame .profile-frame[data-dim=true] { opacity: 0.3; }
+        .profile-flame .profile-frame[data-match=true] { box-shadow: inset 0 0 0 2px #b45309; }
+        .profile-flame-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: 500 12px var(--font-sans); color: #0f172a; }
+        .profile-flame-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+        .profile-flame-related h4 { margin: 0 0 4px; font: 500 11px var(--font-sans); color: #64748b; }
+        .profile-flame-related button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; background: none; text-align: left; font: 12px/1.5 var(--font-mono); color: #0f172a; cursor: pointer; }
+        .profile-flame-related button span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .profile-flame-related button span:last-child { flex-shrink: 0; font-family: var(--font-sans); color: #475569; font-variant-numeric: tabular-nums; }
         @media (hover:hover) and (pointer:fine) { .profile-flame .profile-frame:hover { filter: brightness(0.96); } }
       `}</style>
       <header>
@@ -110,7 +177,18 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
           {profile.types[index]?.split('_').join(' ')} · {weight(root.value)}
         </span>
       </header>
-      <p>Width shows sample weight, not elapsed time. Select a frame to inspect it.</p>
+      <p>
+        Width shows sample weight, not elapsed time. Select a frame to inspect it; double-click to
+        zoom into it.
+        {query && ` Frames matching "${search.trim()}" appear in ${percent(matched)} of samples.`}
+      </p>
+      {zoomPath.length > 1 && (
+        <div className="profile-flame-actions">
+          <button type="button" onClick={() => setZoom(undefined)}>
+            Reset zoom
+          </button>
+        </div>
+      )}
       <div className="profile-flame-legend">
         {colors.map((fill) => (
           <i key={fill} style={{ background: fill }} aria-hidden="true" />
@@ -136,9 +214,12 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
                     background: depth === 0 ? '#e2e8f0' : color(node.name),
                     paddingInline: width < 20 ? 0 : 6,
                   }}
+                  data-match={matches(node.name)}
+                  data-dim={query !== '' && depth > 0 && !matches(node.name)}
                   aria-label={`${node.name}: ${weight(node.value)}, ${share(node)} of total`}
                   aria-pressed={selected === node}
                   onClick={() => setSelection({ root, node })}
+                  onDoubleClick={() => zoomTo(node)}
                 >
                   {width > 20 && <span className="profile-frame-name">{label(node.name)}</span>}
                   {width > 220 && <span className="profile-frame-share">{share(node)}</span>}
@@ -180,6 +261,42 @@ export function Flamegraph({ profile, index }: { profile: Profile; index: number
             ? 'Self excludes samples attributed to called functions.'
             : 'Hover or focus for a preview. Select to keep the details here.'}
         </p>
+        {selected && selected !== root && (
+          <div className="profile-flame-actions">
+            <button type="button" onClick={() => zoomTo(selected)}>
+              Zoom to this frame
+            </button>
+          </div>
+        )}
+        {related && (related.callers.length > 0 || related.callees.length > 0) && (
+          <div className="profile-flame-related">
+            {(
+              [
+                ['Called from', related.callers],
+                ['Calls', related.callees],
+              ] as const
+            ).map(([title, list]) => (
+              <div key={title}>
+                <h4>{title}</h4>
+                {list.length === 0 && <small>None recorded</small>}
+                {list.map(([name, value]) => (
+                  <button
+                    type="button"
+                    key={name}
+                    title={name}
+                    onClick={() => {
+                      const node = findNode(root, name);
+                      if (node) setSelection({ root, node });
+                    }}
+                  >
+                    <span>{label(name)}</span>
+                    <span>{weight(value)}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

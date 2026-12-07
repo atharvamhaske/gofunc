@@ -3756,7 +3756,7 @@ function ProfileView({
           No samples were recorded. Short programs may finish before a CPU sample is taken.
         </p>
       )}
-      <Flamegraph profile={profile} index={index} />
+      <Flamegraph profile={profile} index={index} search={search} />
       <table className="profile-table">
         <thead>
           <tr>
