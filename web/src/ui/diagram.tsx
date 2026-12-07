@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useInView } from 'motion/react';
+import { type ReactNode, useRef } from 'react';
 import { Link } from 'react-router';
 
 // Shared vocabulary for the line drawings: one accent ink, a soft line color and a tint.
@@ -22,15 +22,23 @@ export const pin = (x: number, y: number) => (
 
 export type Diagram = { name: string; copy: string; art: ReactNode; to?: string };
 
+// Entering content rises out of a light blur; the card surfaces never fade, so the grid stays solid.
+const enter =
+  'motion-safe:transition-[opacity,transform,filter] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-data-[seen=false]/grid:translate-y-2 motion-safe:group-data-[seen=false]/grid:opacity-0 motion-safe:group-data-[seen=false]/grid:blur-[3px]';
+
 // Cards in one bordered grid, each with a drawing on a faint grid above its text.
 export function DiagramGrid({ items, className }: { items: Diagram[]; className: string }) {
-  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLUListElement>(null);
+  const seen = useInView(ref, { once: true, margin: '-80px' });
   const span = items.length % 2 ? 'sm:last:col-span-2 lg:last:col-span-1' : '';
   return (
     <ul
-      className={`m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 p-0 ${className}`}
+      ref={ref}
+      data-seen={seen}
+      className={`group/grid m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 p-0 ${className}`}
     >
       {items.map(({ name, copy, art, to }, index) => {
+        const delay = index * 60;
         const body = (
           <>
             <svg
@@ -38,9 +46,13 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
               aria-hidden="true"
               className="block h-auto max-h-32 w-full border-b border-neutral-200 bg-[#fbfcff] bg-[linear-gradient(#eef2f9_1px,transparent_1px),linear-gradient(90deg,#eef2f9_1px,transparent_1px)] bg-size-[14px_14px] sm:max-h-none"
             >
-              {art}
+              <g className={enter} style={{ transitionDelay: `${delay}ms` }}>
+                <g className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-hover:-translate-y-[3px]">
+                  {art}
+                </g>
+              </g>
             </svg>
-            <span className="block p-5">
+            <span className={`block p-5 ${enter}`} style={{ transitionDelay: `${delay + 80}ms` }}>
               <span className="block text-[14px] font-medium text-neutral-900 motion-safe:transition-colors motion-safe:duration-150 group-hover:text-blue-700">
                 {name}
               </span>
@@ -51,14 +63,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
           </>
         );
         return (
-          <motion.li
-            key={name}
-            initial={reduceMotion ? false : { opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1], delay: index * 0.05 }}
-            className={`bg-white ${span}`}
-          >
+          <li key={name} className={`bg-white ${span}`}>
             {to ? (
               <Link to={to} className="group block h-full no-underline">
                 {body}
@@ -66,7 +71,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
             ) : (
               body
             )}
-          </motion.li>
+          </li>
         );
       })}
     </ul>
