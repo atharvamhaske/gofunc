@@ -1233,7 +1233,7 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
 }
 .landing-nav nav > .nav-github {
   min-height: 44px;
-  padding: 0 14px 0 10px;
+  padding: 0 10px;
   gap: 8px;
   white-space: nowrap;
   border: 1px solid #171717;
@@ -1300,6 +1300,7 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
   font-weight: 500;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
+  padding-right: 4px;
 }
 @media (hover: hover) and (pointer: fine) {
   .landing-nav nav > a.nav-github:hover {
@@ -1328,14 +1329,16 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
   .landing-nav .landing-brand > .landing-wordmark { font-size: 19px; }
   .landing-nav nav > .nav-github {
     min-height: 30px;
-    padding: 0 8px 0 5px;
+    min-width: 30px;
+    padding: 0 5px;
+    justify-content: center;
     gap: 3px;
     border-radius: 7px;
   }
   .landing-nav .github-morph { width: 18px; height: 18px; }
   .landing-nav .github-morph img { width: 14px; height: 14px; }
   .landing-nav .github-morph svg { width: 15px; height: 15px; }
-  .landing-nav .star-count { font-size: 12px; }
+  .landing-nav .star-count { font-size: 12px; padding-right: 3px; }
   .landing-nav nav > .landing-button.primary {
     min-height: 30px;
     padding: 0 10px;
