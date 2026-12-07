@@ -126,10 +126,9 @@ export function LandingMCP() {
           <h3 className="m-0 text-lg font-semibold tracking-tight text-neutral-900">
             Connect in two steps
           </h3>
-          <div
-            role="group"
+          <fieldset
             aria-label="Choose your client"
-            className="mt-4 grid grid-cols-[auto_1fr_1fr] gap-1 rounded-xl bg-white/70 p-1 ring-1 ring-black/5 sm:flex"
+            className="m-0 mt-4 grid min-w-0 border-0 grid-cols-[auto_1fr_1fr] gap-1 rounded-xl bg-white/70 p-1 ring-1 ring-black/5 sm:flex"
           >
             {clients.map((item, index) => (
               <button
@@ -142,7 +141,7 @@ export function LandingMCP() {
                 {item.name}
               </button>
             ))}
-          </div>
+          </fieldset>
           <ol className="m-0 mt-5 grid list-none gap-4 p-0">
             <li className="grid gap-2">
               <span className="text-[13px] text-neutral-600">
