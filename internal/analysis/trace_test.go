@@ -43,6 +43,9 @@ func TestParseRealTrace(t *testing.T) {
 			if s.End < s.Start {
 				t.Fatal("negative interval")
 			}
+			if s.State == "Running" && (s.P < 0 || s.M < 0) {
+				t.Fatalf("running interval without P or M: %+v", s)
+			}
 		}
 	}
 }

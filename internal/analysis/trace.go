@@ -126,7 +126,7 @@ func ParseTrace(data []byte) (result *Trace, err error) {
 					g.Segments[len(g.Segments)-1].Open = false
 				}
 				p, m := int64(-1), int64(-1)
-				if to == trace.GoRunning && ev.Actor == ev.G {
+				if to == trace.GoRunning {
 					p, m = ev.P, ev.M
 				}
 				g.Segments = append(g.Segments, Segment{Start: ev.Time, End: ev.Time, State: ev.To, Event: ev.ID, P: p, M: m, Open: true})
