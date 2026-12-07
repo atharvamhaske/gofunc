@@ -19,6 +19,11 @@ The full text of every page, the 46 labs with their answers, comparisons with go
 - [Go concurrency challenges](https://gofunc.xyz/lab/challenges): Fly.io Gossip Glomers and Go Katas, each at its own URL such as [Gossip Glomers Echo](https://gofunc.xyz/challenges/gossip-glomers-echo)
 - [Go interview practice](https://gofunc.xyz/lab/interview): concurrency and runtime questions
 
+## Guides
+
+- [gofunc vs go tool trace](https://gofunc.xyz/vs/go-tool-trace): a go tool trace alternative compared feature by feature, with when to pick each
+- [gofunc vs Gotraceui](https://gofunc.xyz/vs/gotraceui): browser lab or native desktop trace viewer
+
 ## Docs
 
 - [Install the gofunc CLI](https://gofunc.xyz/local)
