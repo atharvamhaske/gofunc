@@ -188,18 +188,18 @@ const labFeedbackStyles = `
 .app-shell .trace-toolbar .live-label { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; color: #475569; }
 .app-shell .timeline-footer .legend { flex-basis: 100%; gap: 12px; }
 
-.app-shell .waterfall { overflow: auto; max-height: 360px; border: 1px solid #e5e7eb; border-radius: 8px; }
-.app-shell .waterfall-line { display: grid; grid-template-columns: 140px minmax(0,1fr); min-height: 48px; align-items: center; }
+.app-shell .waterfall { overflow: auto; max-height: 420px; border: 1px solid #e5e7eb; border-radius: 8px; }
+.app-shell .waterfall-line { display: grid; grid-template-columns: 140px minmax(0,1fr); min-height: 30px; align-items: center; }
 .app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fafafa; min-height: 36px; border-bottom: 1px solid #e5e7eb; }
-.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; background: #fff; border-right: 1px solid #e5e7eb; overflow: hidden; }
-.app-shell .waterfall-label strong { font-size: 12px; font-weight: 500; }
+.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #fff; border-right: 1px solid #e5e7eb; overflow: hidden; }
+.app-shell .waterfall-label strong { flex-shrink: 0; font-size: 12px; font-weight: 500; }
 .app-shell .waterfall-label small { font-size: 11px; line-height: 1.5; color: #64748b; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .app-shell button.waterfall-label { width: 100%; text-align: left; cursor: pointer; border: 0; border-right: 1px solid #e5e7eb; }
 .app-shell button.waterfall-label:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
 .app-shell .waterfall-axis .waterfall-label { background: #fafafa; }
 .app-shell .waterfall-line[data-selected="true"] .waterfall-label { background: #eff6ff; }
-.app-shell .waterfall-track { position: relative; height: 48px; margin-right: 12px; background: repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 25%); }
-.app-shell .waterfall-track .segment { top: 14px; height: 20px; min-width: 1px; opacity: 0.85; border-radius: 3px; }
+.app-shell .waterfall-track { position: relative; height: 30px; margin-right: 12px; background: repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 25%); }
+.app-shell .waterfall-track .segment { top: 6px; height: 18px; min-width: 1px; opacity: 0.85; border-radius: 3px; overflow: hidden; padding: 0; text-indent: 3px; color: #fff; font-size: 10px; line-height: 18px; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .app-shell .waterfall-track .segment.chosen { outline: 2px solid #172554; outline-offset: 2px; box-shadow: none; z-index: 2; }
 .app-shell .waterfall-track .segment:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .waterfall-ticks { position: relative; height: 36px; margin-right: 12px; }
@@ -210,7 +210,8 @@ const labFeedbackStyles = `
 .app-shell .timeline-footer { flex-wrap: wrap; }
 .app-shell .waterfall-track .segment.chosen { opacity: 1; }
 .app-shell .processor-lanes { margin-bottom: 16px; }
-.app-shell .processor-lanes .segment { overflow: hidden; padding: 0; text-indent: 3px; color: #fff; font-size: 10px; line-height: 20px; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app-shell .counter-track { background: none; }
+.app-shell .counter-track svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .app-shell .interval-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dbeafe; }
 .app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
 .app-shell .interval-navigation button:disabled { opacity: 0.35; }
@@ -592,6 +593,7 @@ export default function App() {
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [schedulerPage, setSchedulerPage] = useState(0);
   const waterfallViewport = useRef<HTMLDivElement>(null);
+  const processorViewport = useRef<HTMLElement>(null);
   const [waterfallWidth, setWaterfallWidth] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   // biome-ignore lint/correctness/useExhaustiveDependencies: Reset feedback whenever the copied source changes.
@@ -890,9 +892,15 @@ export default function App() {
     setProgress(100);
     if (waterfallViewport.current) waterfallViewport.current.scrollLeft = 0;
   }, [trace]);
+  const zoomTimeline = (zoom: number) => {
+    setTimelineZoom(zoom);
+    if (zoom > 1) return;
+    for (const viewport of [waterfallViewport.current, processorViewport.current])
+      if (viewport) viewport.scrollLeft = 0;
+  };
   useEffect(() => {
-    if (!trace || view !== 'Timeline') return;
-    const viewport = waterfallViewport.current;
+    if (!trace || (view !== 'Timeline' && view !== 'G-M-P')) return;
+    const viewport = view === 'Timeline' ? waterfallViewport.current : processorViewport.current;
     if (!viewport) return;
     const observer = new ResizeObserver(([entry]) => setWaterfallWidth(entry.contentRect.width));
     observer.observe(viewport);
@@ -950,6 +958,23 @@ export default function App() {
   const schedulerPages = Math.max(1, Math.ceil(schedulerRows.length / 10));
   const schedulerCurrentPage = Math.min(schedulerPage, schedulerPages - 1);
   const metricEvents = trace?.events.filter((e) => e.kind === 'Metric') ?? [];
+  const heapPoints = metricEvents
+    .filter((e) => e.category === memorySeries[0].category)
+    .map((e): [number, number] => [e.time, e.value ?? 0]);
+  const goroutineCounts = useMemo(() => {
+    const changes: [number, number][] = [];
+    for (const g of trace?.goroutines ?? []) {
+      const first = g.segments.find((s) => s.state !== 'NotExist');
+      const last = g.segments[g.segments.length - 1];
+      if (!first) continue;
+      changes.push([first.start, 1]);
+      if (last.state === 'NotExist' && last.start > first.start) changes.push([last.start, -1]);
+    }
+    let count = 0;
+    return changes
+      .sort(([a], [b]) => a - b)
+      .map(([time, change]): [number, number] => [time, (count += change)]);
+  }, [trace]);
   const annotations = distributed.flatMap((p, index) =>
     (p.report.trace?.events ?? [])
       .filter((e) => e.category === 'request')
@@ -1589,41 +1614,7 @@ export default function App() {
                               <span className="mr-auto text-[12px] text-neutral-600">
                                 {visible.length} of {trace.goroutines.length} goroutines
                               </span>
-                              <button
-                                type="button"
-                                className="icon-button"
-                                aria-label="Zoom out timeline"
-                                disabled={timelineZoom === 1}
-                                onClick={() => setTimelineZoom((z) => Math.max(1, z / 2))}
-                              >
-                                −
-                              </button>
-                              <output
-                                className="min-w-10 text-center text-[12px] tabular-nums"
-                                aria-label="Timeline zoom level"
-                              >
-                                {timelineZoom}×
-                              </output>
-                              <button
-                                type="button"
-                                className="icon-button"
-                                aria-label="Zoom in timeline"
-                                disabled={timelineZoom === 8}
-                                onClick={() => setTimelineZoom((z) => Math.min(8, z * 2))}
-                              >
-                                +
-                              </button>
-                              <button
-                                type="button"
-                                className="icon-button px-2! text-[12px]"
-                                onClick={() => {
-                                  setTimelineZoom(1);
-                                  if (waterfallViewport.current)
-                                    waterfallViewport.current.scrollLeft = 0;
-                                }}
-                              >
-                                Reset zoom
-                              </button>
+                              <TimelineZoom zoom={timelineZoom} onZoom={zoomTimeline} />
                             </div>
                             <section
                               className="waterfall"
@@ -1640,23 +1631,24 @@ export default function App() {
                               >
                                 <div className="waterfall-line waterfall-axis">
                                   <span className="waterfall-label text-[12px]">Goroutine</span>
-                                  <div className="waterfall-ticks">
-                                    {Array.from(
-                                      { length: tickCount },
-                                      (_, index) => index / (tickCount - 1),
-                                    ).map((n) => (
-                                      <small
-                                        key={n}
-                                        style={{
-                                          left: `${n * 100}%`,
-                                          transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
-                                        }}
-                                      >
-                                        {ns(trace.duration * n)}
-                                      </small>
-                                    ))}
-                                  </div>
+                                  <WaterfallTicks count={tickCount} duration={trace.duration} />
                                 </div>
+                                <CounterRow
+                                  label="Heap"
+                                  points={heapPoints}
+                                  format={memorySize}
+                                  duration={trace.duration}
+                                  end={(trace.duration * progress) / 100}
+                                  color="#2563eb"
+                                />
+                                <CounterRow
+                                  label="Goroutines"
+                                  points={goroutineCounts}
+                                  format={String}
+                                  duration={trace.duration}
+                                  end={(trace.duration * progress) / 100}
+                                  color="#0f766e"
+                                />
                                 {visible.map((g) => (
                                   <div
                                     className="waterfall-line"
@@ -1695,7 +1687,7 @@ export default function App() {
                                         )
                                         .map((s, i) => {
                                           const recorded = eventsById.get(s.event);
-                                          const label = `G${g.id}: ${s.state}, ${ns(s.start)} to ${ns(s.end)}, duration ${ns(s.end - s.start)}${s.open ? ', capture boundary' : ''}`;
+                                          const label = `G${g.id}: ${s.state}${recorded?.reason ? ` (${recorded.reason})` : ''}, ${ns(s.start)} to ${ns(s.end)}, duration ${ns(s.end - s.start)}${s.open ? ', capture boundary' : ''}`;
                                           return (
                                             <button
                                               type="button"
@@ -1714,7 +1706,13 @@ export default function App() {
                                                 setPlaying(false);
                                                 if (recorded) selectEvent(recorded);
                                               }}
-                                            />
+                                            >
+                                              {s.state === 'Waiting'
+                                                ? recorded?.reason || 'waiting'
+                                                : s.state === 'Syscall'
+                                                  ? 'syscall'
+                                                  : ''}
+                                            </button>
                                           );
                                         })}
                                       {progress < 100 && (
@@ -1924,73 +1922,75 @@ export default function App() {
                               </p>
                             </div>
                             {processorRows.length > 0 && (
-                              <section
-                                className="waterfall processor-lanes"
-                                aria-label="Goroutines running on each processor"
-                                // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable processor lanes need keyboard access.
-                                tabIndex={0}
-                              >
-                                <div style={{ minWidth: 360 }}>
-                                  <div className="waterfall-line waterfall-axis">
-                                    <span className="waterfall-label text-[12px]">Processor</span>
-                                    <div className="waterfall-ticks">
-                                      {[0, 0.5, 1].map((n) => (
-                                        <small
-                                          key={n}
-                                          style={{
-                                            left: `${n * 100}%`,
-                                            transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
-                                          }}
-                                        >
-                                          {ns(trace.duration * n)}
-                                        </small>
-                                      ))}
-                                    </div>
-                                  </div>
-                                  {processorRows.map(({ p, runs, goroutines }) => (
-                                    <div
-                                      className="waterfall-line"
-                                      key={p}
-                                      data-selected={runs.some(
-                                        ({ segment }) => segment.event === event?.id,
-                                      )}
-                                    >
-                                      <span className="waterfall-label">
-                                        <strong>P{p}</strong>
-                                        <small>
-                                          {goroutines}{' '}
-                                          {goroutines === 1 ? 'goroutine' : 'goroutines'}
-                                        </small>
-                                      </span>
-                                      <div className="waterfall-track">
-                                        {runs.map(({ g, segment }) => {
-                                          const recorded = eventsById.get(segment.event);
-                                          const label = `P${p}: G${g} running on M${segment.m}, ${ns(segment.start)} to ${ns(segment.end)}, duration ${ns(segment.end - segment.start)}`;
-                                          return (
-                                            <button
-                                              type="button"
-                                              key={segment.event}
-                                              className={`segment ${event?.id === segment.event ? 'chosen' : ''}`}
-                                              style={{
-                                                left: `${(segment.start / Math.max(1, trace.duration)) * 100}%`,
-                                                width: `${((segment.end - segment.start) / Math.max(1, trace.duration)) * 100}%`,
-                                                background: goroutineColor(g),
-                                              }}
-                                              title={label}
-                                              aria-label={label}
-                                              aria-pressed={event?.id === segment.event}
-                                              disabled={!recorded}
-                                              onClick={() => recorded && selectEvent(recorded)}
-                                            >
-                                              G{g}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  ))}
+                              <>
+                                <div className="waterfall-controls">
+                                  <span className="mr-auto text-[12px] text-neutral-600">
+                                    {processorRows.length} processors
+                                  </span>
+                                  <TimelineZoom zoom={timelineZoom} onZoom={zoomTimeline} />
                                 </div>
-                              </section>
+                                <section
+                                  className="waterfall processor-lanes"
+                                  ref={processorViewport}
+                                  aria-label="Goroutines running on each processor"
+                                  // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable processor lanes need keyboard access.
+                                  tabIndex={0}
+                                >
+                                  <div
+                                    style={{
+                                      width: `calc(140px + (100% - 140px) * ${timelineZoom})`,
+                                      minWidth: 360,
+                                    }}
+                                  >
+                                    <div className="waterfall-line waterfall-axis">
+                                      <span className="waterfall-label text-[12px]">Processor</span>
+                                      <WaterfallTicks count={tickCount} duration={trace.duration} />
+                                    </div>
+                                    {processorRows.map(({ p, runs, goroutines }) => (
+                                      <div
+                                        className="waterfall-line"
+                                        key={p}
+                                        data-selected={runs.some(
+                                          ({ segment }) => segment.event === event?.id,
+                                        )}
+                                      >
+                                        <span className="waterfall-label">
+                                          <strong>P{p}</strong>
+                                          <small>
+                                            {goroutines}{' '}
+                                            {goroutines === 1 ? 'goroutine' : 'goroutines'}
+                                          </small>
+                                        </span>
+                                        <div className="waterfall-track">
+                                          {runs.map(({ g, segment }) => {
+                                            const recorded = eventsById.get(segment.event);
+                                            const label = `P${p}: G${g} running on M${segment.m}, ${ns(segment.start)} to ${ns(segment.end)}, duration ${ns(segment.end - segment.start)}`;
+                                            return (
+                                              <button
+                                                type="button"
+                                                key={segment.event}
+                                                className={`segment ${event?.id === segment.event ? 'chosen' : ''}`}
+                                                style={{
+                                                  left: `${(segment.start / Math.max(1, trace.duration)) * 100}%`,
+                                                  width: `${((segment.end - segment.start) / Math.max(1, trace.duration)) * 100}%`,
+                                                  background: goroutineColor(g),
+                                                }}
+                                                title={label}
+                                                aria-label={label}
+                                                aria-pressed={event?.id === segment.event}
+                                                disabled={!recorded}
+                                                onClick={() => recorded && selectEvent(recorded)}
+                                              >
+                                                G{g}
+                                              </button>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </section>
+                              </>
                             )}
                             <div className="scheduler-toolbar">
                               <input
@@ -3446,6 +3446,98 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
     </>
   );
 }
+function WaterfallTicks({ count, duration }: { count: number; duration: number }) {
+  return (
+    <div className="waterfall-ticks">
+      {Array.from({ length: count }, (_, index) => index / (count - 1)).map((n) => (
+        <small
+          key={n}
+          style={{
+            left: `${n * 100}%`,
+            transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
+          }}
+        >
+          {ns(duration * n)}
+        </small>
+      ))}
+    </div>
+  );
+}
+
+function TimelineZoom({ zoom, onZoom }: { zoom: number; onZoom: (zoom: number) => void }) {
+  return (
+    <>
+      <button
+        type="button"
+        className="icon-button"
+        aria-label="Zoom out timeline"
+        disabled={zoom === 1}
+        onClick={() => onZoom(Math.max(1, zoom / 2))}
+      >
+        −
+      </button>
+      <output
+        className="min-w-10 text-center text-[12px] tabular-nums"
+        aria-label="Timeline zoom level"
+      >
+        {zoom}×
+      </output>
+      <button
+        type="button"
+        className="icon-button"
+        aria-label="Zoom in timeline"
+        disabled={zoom === 8}
+        onClick={() => onZoom(Math.min(8, zoom * 2))}
+      >
+        +
+      </button>
+      <button type="button" className="icon-button px-2! text-[12px]" onClick={() => onZoom(1)}>
+        Reset zoom
+      </button>
+    </>
+  );
+}
+
+function CounterRow({
+  label,
+  points,
+  format,
+  duration,
+  end,
+  color,
+}: {
+  label: string;
+  points: [number, number][];
+  format: (value: number) => string;
+  duration: number;
+  end: number;
+  color: string;
+}) {
+  const shown = points.filter(([time]) => time <= end);
+  if (!points.length) return null;
+  const maximum = Math.max(1, ...points.map(([, value]) => value));
+  const x = (time: number) => (Math.min(duration, Math.max(0, time)) / Math.max(1, duration)) * 1000;
+  const y = (value: number) => 28 - (value / maximum) * 24;
+  const path = shown.length
+    ? shown.map(([time, value], i) => (i ? `H ${x(time)} V ${y(value)}` : `M ${x(time)} ${y(value)}`)).join(' ') +
+      ` H ${x(end)}`
+    : '';
+  const summary = `${label}: peak ${format(maximum)}`;
+  return (
+    <div className="waterfall-line">
+      <span className="waterfall-label" title={summary}>
+        <strong>{label}</strong>
+        <small>{format(maximum)}</small>
+      </span>
+      <div className="waterfall-track counter-track">
+        <svg viewBox="0 0 1000 30" preserveAspectRatio="none" role="img" aria-label={summary}>
+          <path d={path} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 const memorySeries = [
   { category: '/memory/classes/heap/objects:bytes', label: 'Heap in use', color: '#2563eb' },
   { category: '/gc/heap/goal:bytes', label: 'GC target', color: '#7c3aed' },
