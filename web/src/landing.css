@@ -1324,14 +1324,24 @@ html[data-motion-input="keyboard"] .faq-trigger svg {
   .nav-github { transition: background-color 120ms ease-out; }
 }
 @media (max-width: 540px) {
-  .landing-nav {
-    height: auto;
-    min-height: 64px;
-    padding-block: 10px;
-    flex-wrap: wrap;
-    row-gap: 8px;
+  .landing-nav nav { gap: 6px; }
+  .landing-nav .landing-brand > .landing-wordmark { font-size: 19px; }
+  .landing-nav nav > .nav-github {
+    min-height: 36px;
+    padding: 0 10px 0 6px;
+    gap: 4px;
+    border-radius: 9px;
   }
-  .landing-nav nav { margin-left: auto; }
+  .landing-nav .github-morph { width: 22px; height: 22px; }
+  .landing-nav .github-morph img { width: 16px; height: 16px; }
+  .landing-nav .github-morph svg { width: 17px; height: 17px; }
+  .landing-nav .star-count { font-size: 13px; }
+  .landing-nav nav > .landing-button.primary {
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 9px;
+  }
 }
 .landing-nav .primary {
   font-weight: 500;
