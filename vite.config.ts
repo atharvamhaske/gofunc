@@ -3,12 +3,24 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { pageMeta, pagePaths } from './web/src/route-meta.ts';
 
+const indexedPaths = pagePaths.filter((path) => path !== '/footer');
+const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+function pageContent(path: string) {
+  const { name, description } = pageMeta(path);
+  const links = indexedPaths.map((page) => {
+    const meta = pageMeta(page);
+    return `<li><a href="${page}">${escape(meta.name)}</a>: ${escape(meta.description)}</li>`;
+  });
+  return `<main><h1>${escape(name)}</h1><p>${escape(description)}</p><nav><ul>${links.join('')}</ul></nav></main>`;
+}
+
 function pageHTML(template: string, path: string) {
   const { title, description, url } = pageMeta(path);
-  const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
   return template.replaceAll('__PAGE_TITLE__', escape(title))
     .replaceAll('__PAGE_DESCRIPTION__', escape(description))
-    .replaceAll('__PAGE_URL__', escape(url));
+    .replaceAll('__PAGE_URL__', escape(url))
+    .replace('<div id="root"></div>', `<div id="root">${pageContent(path)}</div>`);
 }
 
 function routePages(): Plugin {
@@ -37,9 +49,7 @@ function routePages(): Plugin {
           if (path === '/') index.source = source;
           else this.emitFile({ type: 'asset', fileName: path.slice(1) + '/index.html', source });
         }
-        const urls = pagePaths
-          .filter((path) => path !== '/footer')
-          .map((path) => `  <url><loc>${pageMeta(path).url}</loc></url>`);
+        const urls = indexedPaths.map((path) => `  <url><loc>${pageMeta(path).url}</loc></url>`);
         this.emitFile({
           type: 'asset',
           fileName: 'sitemap.xml',
