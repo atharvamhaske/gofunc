@@ -23,6 +23,21 @@ export function profileTree(profile: Profile, index: number): Node {
   return root;
 }
 
+export function packageOf(name: string) {
+  const slash = name.lastIndexOf('/');
+  const dot = name.indexOf('.', slash + 1);
+  return dot < 0 ? name : name.slice(0, dot);
+}
+
+const hash = (text: string) => {
+  let value = 0;
+  for (const char of text) value = (value * 31 + char.charCodeAt(0)) >>> 0;
+  return value;
+};
+
+export const packageColor = (name: string, lightness = 80) =>
+  `hsl(${hash(packageOf(name)) % 360} 70% ${lightness}%)`;
+
 function findNode(node: Node, name: string): Node | undefined {
   if (node.name === name) return node;
   for (const child of node.children.values()) {
@@ -107,12 +122,20 @@ export function Flamegraph({
   const label = (name: string) => name.split('/').at(-1) ?? name;
   const percent = (value: number) => `${((value / root.value) * 100).toFixed(1)}%`;
   const share = (node: Node) => percent(node.value);
-  const colors = ['#bfdbfe', '#99f6e4', '#ddd6fe', '#fde68a', '#fecdd3', '#bae6fd'];
-  const color = (name: string) => {
-    let hash = 0;
-    for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    return colors[hash % colors.length];
-  };
+  const color = (name: string) => packageColor(name, hash(name) % 2 ? 76 : 85);
+  const packages = [
+    ...profile.functions.reduce(
+      (weights, f) =>
+        weights.set(
+          packageOf(f.name),
+          (weights.get(packageOf(f.name)) ?? 0) + (f.flat[index] ?? 0),
+        ),
+      new Map<string, number>(),
+    ),
+  ]
+    .filter(([, value]) => value > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
   const blocks: { node: Node; x: number; width: number; depth: number }[] = [];
   function layout(node: Node, x: number, width: number, depth: number) {
     blocks.push({ node, x, width, depth });
@@ -145,9 +168,10 @@ export function Flamegraph({
         .profile-frame-share { display: none; flex-shrink: 0; font: 500 10px var(--font-sans); color: #334155; font-variant-numeric: tabular-nums; }
         @container (min-width: 56px) { .profile-frame-name { visibility: visible; } }
         @container (min-width: 180px) { .profile-frame-share { display: inline; } }
-        .profile-flame-legend { display: flex; gap: 4px; align-items: center; font: 11px var(--font-sans); color: #64748b; margin: 10px 0; }
+        .profile-flame-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font: 11px var(--font-sans); color: #64748b; margin: 10px 0; }
+        .profile-flame-legend span { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); }
+        .profile-flame-legend span:first-child { font-family: var(--font-sans); }
         .profile-flame-legend i { width: 8px; height: 8px; border-radius: 2px; }
-        .profile-flame-legend span { margin-left: 4px; }
         .profile-frame-tooltip dl, .profile-flame-selection dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 10px 0 0; font: 12px/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
         .profile-frame-tooltip dt, .profile-flame-selection dt { color: #64748b; }
         .profile-frame-tooltip dd, .profile-flame-selection dd { margin: 0; color: #0f172a; text-align: right; }
@@ -190,10 +214,13 @@ export function Flamegraph({
         </div>
       )}
       <div className="profile-flame-legend">
-        {colors.map((fill) => (
-          <i key={fill} style={{ background: fill }} aria-hidden="true" />
+        <span>Colour shows the package:</span>
+        {packages.map(([name]) => (
+          <span key={name}>
+            <i style={{ background: packageColor(name) }} aria-hidden="true" />
+            {name}
+          </span>
         ))}
-        <span>Colours distinguish functions</span>
       </div>
       <Tooltip.Provider delay={200}>
         <section

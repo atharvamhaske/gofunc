@@ -47,7 +47,7 @@ import {
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
-import { Flamegraph } from './flamegraph';
+import { Flamegraph, packageColor } from './flamegraph';
 import type { Event, Lab, Profile, Report, Segment } from './model';
 import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import { importJSON, modes, ns, saveFile, waitingTime } from './model';
@@ -78,6 +78,22 @@ const waterfallColors: Record<string, string> = {
 };
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
 const goroutineColor = (id: number) => `hsl(${(id * 47) % 360} 55% 42%)`;
+const waitColors: Record<string, string> = {
+  'chan receive': '#0f766e',
+  'chan send': '#059669',
+  select: '#4f46e5',
+  sleep: '#64748b',
+  sync: '#db2777',
+  network: '#0891b2',
+  preempted: '#ca8a04',
+  'system goroutine wait': '#94a3b8',
+};
+const waitColor = (reason = '') => {
+  let hash = 0;
+  for (const char of reason) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  if (!reason) return waterfallColor('Waiting');
+  return waitColors[reason] ?? `hsl(${hash % 360} 50% 38%)`;
+};
 
 const labFeedbackStyles = `
 @media (min-width: 851px) {
@@ -958,9 +974,17 @@ export default function App() {
   const schedulerPages = Math.max(1, Math.ceil(schedulerRows.length / 10));
   const schedulerCurrentPage = Math.min(schedulerPage, schedulerPages - 1);
   const metricEvents = trace?.events.filter((e) => e.kind === 'Metric') ?? [];
-  const heapPoints = metricEvents
-    .filter((e) => e.category === memorySeries[0].category)
-    .map((e): [number, number] => [e.time, e.value ?? 0]);
+  const metricPoints = (category: string) =>
+    metricEvents
+      .filter((e) => e.category === category)
+      .map((e): [number, number] => [e.time, e.value ?? 0]);
+  const heapPoints = metricPoints(memorySeries[0].category);
+  const heapGoalPoints = metricPoints(memorySeries[1].category);
+  const waitReasons = [
+    ...new Set(
+      trace?.events.filter((e) => e.to === 'Waiting').map((e) => e.reason ?? '') ?? [],
+    ),
+  ].sort();
   const goroutineCounts = useMemo(() => {
     const changes: [number, number][] = [];
     for (const g of trace?.goroutines ?? []) {
@@ -1635,19 +1659,24 @@ export default function App() {
                                 </div>
                                 <CounterRow
                                   label="Heap"
-                                  points={heapPoints}
+                                  series={[
+                                    { points: heapPoints, color: memorySeries[0].color },
+                                    {
+                                      points: heapGoalPoints,
+                                      color: memorySeries[1].color,
+                                      dashed: true,
+                                    },
+                                  ]}
                                   format={memorySize}
                                   duration={trace.duration}
                                   end={(trace.duration * progress) / 100}
-                                  color="#2563eb"
                                 />
                                 <CounterRow
                                   label="Goroutines"
-                                  points={goroutineCounts}
+                                  series={[{ points: goroutineCounts, color: '#059669' }]}
                                   format={String}
                                   duration={trace.duration}
                                   end={(trace.duration * progress) / 100}
-                                  color="#0f766e"
                                 />
                                 {visible.map((g) => (
                                   <div
@@ -1696,7 +1725,10 @@ export default function App() {
                                               style={{
                                                 left: `${(s.start / Math.max(1, trace.duration)) * 100}%`,
                                                 width: `${((Math.min(s.end, (trace.duration * progress) / 100) - s.start) / Math.max(1, trace.duration)) * 100}%`,
-                                                background: waterfallColor(s.state),
+                                                background:
+                                                  s.state === 'Waiting'
+                                                    ? waitColor(recorded?.reason)
+                                                    : waterfallColor(s.state),
                                               }}
                                               title={label}
                                               aria-label={label}
@@ -1788,10 +1820,16 @@ export default function App() {
                             </div>
                             <div className="timeline-footer">
                               <div className="legend">
-                                {['Running', 'Runnable', 'Waiting', 'Syscall'].map((s) => (
+                                {['Running', 'Runnable', 'Syscall'].map((s) => (
                                   <span key={s}>
                                     <i style={{ background: waterfallColor(s) }} />
                                     {s}
+                                  </span>
+                                ))}
+                                {waitReasons.map((reason) => (
+                                  <span key={reason}>
+                                    <i style={{ background: waitColor(reason) }} />
+                                    {reason ? `Waiting: ${reason}` : 'Waiting'}
                                   </span>
                                 ))}
                               </div>
@@ -3500,38 +3538,62 @@ function TimelineZoom({ zoom, onZoom }: { zoom: number; onZoom: (zoom: number) =
 
 function CounterRow({
   label,
-  points,
+  series,
   format,
   duration,
   end,
-  color,
 }: {
   label: string;
-  points: [number, number][];
+  series: { points: [number, number][]; color: string; dashed?: boolean }[];
   format: (value: number) => string;
   duration: number;
   end: number;
-  color: string;
 }) {
-  const shown = points.filter(([time]) => time <= end);
-  if (!points.length) return null;
-  const maximum = Math.max(1, ...points.map(([, value]) => value));
-  const x = (time: number) => (Math.min(duration, Math.max(0, time)) / Math.max(1, duration)) * 1000;
+  const all = series.flatMap(({ points }) => points);
+  if (!series[0]?.points.length) return null;
+  const maximum = Math.max(1, ...all.map(([, value]) => value));
+  const peak = Math.max(...series[0].points.map(([, value]) => value));
+  const x = (time: number) =>
+    (Math.min(duration, Math.max(0, time)) / Math.max(1, duration)) * 1000;
   const y = (value: number) => 28 - (value / maximum) * 24;
-  const path = shown.length
-    ? shown.map(([time, value], i) => (i ? `H ${x(time)} V ${y(value)}` : `M ${x(time)} ${y(value)}`)).join(' ') +
-      ` H ${x(end)}`
-    : '';
-  const summary = `${label}: peak ${format(maximum)}`;
+  const line = (points: [number, number][]) => {
+    const shown = points.filter(([time]) => time <= end);
+    return shown.length
+      ? shown
+          .map(([time, value], i) =>
+            i ? `H ${x(time)} V ${y(value)}` : `M ${x(time)} ${y(value)}`,
+          )
+          .join(' ') + ` H ${x(end)}`
+      : '';
+  };
+  const summary = `${label}: peak ${format(peak)}`;
   return (
     <div className="waterfall-line">
       <span className="waterfall-label" title={summary}>
         <strong>{label}</strong>
-        <small>{format(maximum)}</small>
+        <small>{format(peak)}</small>
       </span>
       <div className="waterfall-track counter-track">
         <svg viewBox="0 0 1000 30" preserveAspectRatio="none" role="img" aria-label={summary}>
-          <path d={path} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {series.map(({ points, color, dashed }, i) => {
+            const path = line(points);
+            const start = points.find(([time]) => time <= end);
+            return (
+              <React.Fragment key={color}>
+                {i === 0 && path && start && (
+                  <path d={`${path} V 30 H ${x(start[0])} Z`} fill={color} fillOpacity={0.14} />
+                )}
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth="1.5"
+                  strokeDasharray={dashed ? '4 3' : undefined}
+                  vectorEffect="non-scaling-stroke"
+                />
+              </React.Fragment>
+            );
+          })}
         </svg>
       </div>
     </div>
@@ -3773,6 +3835,7 @@ function ProfileView({
                 <i
                   style={{
                     width: `${Math.min(100, Math.max(0, (f.cumulative[index] / total) * 100))}%`,
+                    background: packageColor(f.name, 60),
                   }}
                 />
               </td>
