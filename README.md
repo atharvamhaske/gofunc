@@ -129,6 +129,50 @@ make build
 ./bin/gofunc --help
 ```
 
+## Architecture
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 56}}}%%
+flowchart LR
+  Web["Lab UI<br/>static site on Vercel"]
+  TUI["Terminal UI<br/>OpenTUI on Bun"]
+  AI["AI assistant<br/>MCP client"]
+  CLI["gofunc CLI<br/>lab, run, inspect"]
+
+  Worker["Web Worker<br/>analysis in trace.wasm"]
+  Serve["gofunc serve<br/>loopback, session token"]
+  HServe["gofunc serve -hosted<br/>invite token"]
+  Docker["Docker sandbox<br/>no network, read-only"]
+  Req["gofunc request<br/>JSON on stdin"]
+  MCP["gofunc mcp<br/>stdio"]
+
+  subgraph Engine["Go engine"]
+    Exp["experiment<br/>instrument"] --> Run["runner<br/>temp copy, go run"] --> Ana["analysis<br/>trace and pprof"]
+  end
+
+  Service["Running service<br/>net/http/pprof"]
+
+  Web -- "import file" --> Worker
+  Web -- "run on my computer" --> Serve
+  Web -- "run on invited host" --> HServe --> Docker
+  TUI --> Req
+  AI --> MCP
+  Serve --> Exp
+  Docker --> Exp
+  Req --> Exp
+  MCP --> Exp
+  CLI --> Exp
+  MCP -- "attach" --> Service
+  CLI -- "attach" --> Service
+```
+
+Every path returns the same Report JSON, so a capture from any client opens in every viewer.
+
+- Imports never leave the browser. A Web Worker runs `internal/analysis` compiled to WebAssembly.
+- A paired local runner listens only on loopback. It accepts the one HTTPS origin given to `-allow-origin` and a session token that dies with the process.
+- An invited runner executes curated labs only, each in a Docker container with no network, a read-only root, and CPU, memory and process limits.
+- The runner copies your project to a temp directory, runs it with tracing on, and enforces time and output limits.
+
 ## Development and documentation
 
 - `make check` runs Go race and integration tests, vet, TUI type checks, TUI and web model tests, and the frontend build.
