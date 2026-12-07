@@ -48,7 +48,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph } from './flamegraph';
-import type { Event, Lab, Profile, Report } from './model';
+import type { Event, Lab, Profile, Report, Segment } from './model';
 import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import { importJSON, modes, ns, saveFile, waitingTime } from './model';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
@@ -77,6 +77,7 @@ const waterfallColors: Record<string, string> = {
   Syscall: '#7c3aed',
 };
 const waterfallColor = (state: string) => waterfallColors[state] ?? '#cbd5e1';
+const goroutineColor = (id: number) => `hsl(${(id * 47) % 360} 55% 42%)`;
 
 const labFeedbackStyles = `
 @media (min-width: 851px) {
@@ -208,6 +209,8 @@ const labFeedbackStyles = `
 .app-shell .waterfall-playhead { position: absolute; top: 0; bottom: 0; border-left: 1px solid #172554; pointer-events: none; z-index: 2; }
 .app-shell .timeline-footer { flex-wrap: wrap; }
 .app-shell .waterfall-track .segment.chosen { opacity: 1; }
+.app-shell .processor-lanes { margin-bottom: 16px; }
+.app-shell .processor-lanes .segment { overflow: hidden; padding: 0; text-indent: 3px; color: #fff; font-size: 10px; line-height: 20px; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .app-shell .interval-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dbeafe; }
 .app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
 .app-shell .interval-navigation button:disabled { opacity: 0.35; }
@@ -934,6 +937,16 @@ export default function App() {
   const schedulerRows = (trace?.goroutines ?? []).filter((g) =>
     `${g.id} ${g.name}`.toLowerCase().includes(filter.toLowerCase()),
   );
+  const processorRows = useMemo(() => {
+    const rows = new Map<number, { g: number; segment: Segment }[]>();
+    for (const g of trace?.goroutines ?? [])
+      for (const segment of g.segments)
+        if (segment.state === 'Running' && segment.p >= 0 && segment.end > segment.start)
+          rows.set(segment.p, [...(rows.get(segment.p) ?? []), { g: g.id, segment }]);
+    return [...rows]
+      .sort(([a], [b]) => a - b)
+      .map(([p, runs]) => ({ p, runs, goroutines: new Set(runs.map(({ g }) => g)).size }));
+  }, [trace]);
   const schedulerPages = Math.max(1, Math.ceil(schedulerRows.length / 10));
   const schedulerCurrentPage = Math.min(schedulerPage, schedulerPages - 1);
   const metricEvents = trace?.events.filter((e) => e.kind === 'Metric') ?? [];
@@ -1903,12 +1916,82 @@ export default function App() {
                             <div className="section-intro">
                               <h2>Scheduler</h2>
                               <p>
-                                Compare running and waiting times for each goroutine. Select one to
-                                inspect its recorded events and stack. M identifies a thread and P a
-                                runtime processor. Their IDs describe observations during this
-                                capture, not permanent assignments.
+                                Each row is a runtime processor (P). A bar shows which goroutine ran
+                                on it and when; hover to see the thread (M). Select a bar or a
+                                goroutine below to inspect its recorded events and stack. These IDs
+                                describe observations during this capture, not permanent
+                                assignments.
                               </p>
                             </div>
+                            {processorRows.length > 0 && (
+                              <section
+                                className="waterfall processor-lanes"
+                                aria-label="Goroutines running on each processor"
+                                // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable processor lanes need keyboard access.
+                                tabIndex={0}
+                              >
+                                <div style={{ minWidth: 360 }}>
+                                  <div className="waterfall-line waterfall-axis">
+                                    <span className="waterfall-label text-[12px]">Processor</span>
+                                    <div className="waterfall-ticks">
+                                      {[0, 0.5, 1].map((n) => (
+                                        <small
+                                          key={n}
+                                          style={{
+                                            left: `${n * 100}%`,
+                                            transform: `translateX(${n === 0 ? 0 : n === 1 ? -100 : -50}%)`,
+                                          }}
+                                        >
+                                          {ns(trace.duration * n)}
+                                        </small>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  {processorRows.map(({ p, runs, goroutines }) => (
+                                    <div
+                                      className="waterfall-line"
+                                      key={p}
+                                      data-selected={runs.some(
+                                        ({ segment }) => segment.event === event?.id,
+                                      )}
+                                    >
+                                      <span className="waterfall-label">
+                                        <strong>P{p}</strong>
+                                        <small>
+                                          {goroutines}{' '}
+                                          {goroutines === 1 ? 'goroutine' : 'goroutines'}
+                                        </small>
+                                      </span>
+                                      <div className="waterfall-track">
+                                        {runs.map(({ g, segment }) => {
+                                          const recorded = eventsById.get(segment.event);
+                                          const label = `P${p}: G${g} running on M${segment.m}, ${ns(segment.start)} to ${ns(segment.end)}, duration ${ns(segment.end - segment.start)}`;
+                                          return (
+                                            <button
+                                              type="button"
+                                              key={segment.event}
+                                              className={`segment ${event?.id === segment.event ? 'chosen' : ''}`}
+                                              style={{
+                                                left: `${(segment.start / Math.max(1, trace.duration)) * 100}%`,
+                                                width: `${((segment.end - segment.start) / Math.max(1, trace.duration)) * 100}%`,
+                                                background: goroutineColor(g),
+                                              }}
+                                              title={label}
+                                              aria-label={label}
+                                              aria-pressed={event?.id === segment.event}
+                                              disabled={!recorded}
+                                              onClick={() => recorded && selectEvent(recorded)}
+                                            >
+                                              G{g}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </section>
+                            )}
                             <div className="scheduler-toolbar">
                               <input
                                 aria-label="Filter scheduler goroutines"
