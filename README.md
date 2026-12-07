@@ -54,6 +54,13 @@ gofunc coverage -dir /path/to/repo -entry ./pkg
 gofunc inspect cpu.pprof > profile.gofunc.json
 ```
 
+For a service that is already running and imports `net/http/pprof`, `attach` records a 5 second execution trace, a CPU profile, and goroutine and heap snapshots without restarting it. Open the report like any other capture.
+
+```sh
+gofunc attach localhost:6060 > live.gofunc.json
+gofunc open live.gofunc.json
+```
+
 | Question | Tool | What to inspect |
 | --- | --- | --- |
 | Which goroutine waited? | `trace` | State transitions, elapsed intervals, recorded processor and OS thread |
@@ -79,7 +86,7 @@ Local workloads run with your user permissions. Choose a workload that finishes 
 claude mcp add gofunc -- gofunc mcp
 ```
 
-Other MCP clients take the command `gofunc` with the argument `mcp`. The server offers four tools: `list_labs`, `run` (a lab or a local project, saving the full report), `inspect` (a report, trace or pprof file), and `diff` (two trace reports). Each summary lists wait reasons, goroutines still blocked when the capture ended, and top profile functions. `run` executes code with your user permissions.
+Other MCP clients take the command `gofunc` with the argument `mcp`. The server offers five tools: `list_labs`, `run` (a lab or a local project, saving the full report), `attach` (a running service), `inspect` (a report, trace or pprof file), and `diff` (two trace reports). Each summary lists wait reasons, goroutines still blocked when the capture ended, and top profile functions. `run` executes code with your user permissions.
 
 ## Run the interfaces locally
 
