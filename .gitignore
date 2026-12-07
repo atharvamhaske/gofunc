@@ -13,3 +13,5 @@ web/public/wasm_exec.js
 .vercel/
 .vercel
 .env*
+
+/aeo/
