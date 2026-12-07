@@ -25,6 +25,41 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="The blue gopher perched on the gofunc.xyz footer wordmark. Stay curious. See what runs underneath.">
     <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://gofunc.xyz/#website",
+            "url": "https://gofunc.xyz/",
+            "name": "gofunc",
+            "publisher": { "@id": "https://gofunc.xyz/#author" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "gofunc",
+            "url": "https://gofunc.xyz/",
+            "description": "Free, open source Go runtime laboratory for visualizing goroutines, Go execution traces, pprof flamegraphs, heap growth, and the G-M-P scheduler.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Linux",
+            "softwareVersion": "0.2.1",
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/atharvamhaske/gofunc",
+            "keywords": "Go runtime, Golang, goroutines, Go concurrency, learn Go, execution trace, pprof, flamegraph, garbage collection, Go scheduler, escape analysis",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "author": { "@id": "https://gofunc.xyz/#author" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://gofunc.xyz/#author",
+            "name": "Atharva Mhaske",
+            "url": "https://github.com/atharvamhaske",
+            "sameAs": ["https://github.com/atharvamhaske", "https://x.com/atharvaxdevs"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
