@@ -51,6 +51,7 @@ import { Flamegraph, packageColor } from './flamegraph';
 import type { Event, Lab, Profile, Report, Segment } from './model';
 import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import { importJSON, modes, ns, saveFile, waitingTime } from './model';
+import { applyMeta, labMeta } from './route-meta';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
 import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
@@ -476,7 +477,8 @@ export default function App() {
     [variant, setVariant] = useState('minimal');
   const [source, setSource] = useState(starter),
     [mode, setMode] = useState<string>('trace');
-  const { view: slug = '' } = useParams();
+  const { view: viewParam = '', labId, challengeId } = useParams();
+  const slug = challengeId ? 'challenges' : labId ? 'learn' : viewParam;
   const navigate = useNavigate();
   const isHome = slug === '';
   const view = views.find((item) => viewPaths[item] === slug) ?? 'Timeline';
@@ -648,6 +650,17 @@ export default function App() {
       .catch(() => {});
     return () => controller.current?.abort();
   }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Load a linked lab only when the URL or catalog changes.
+  useEffect(() => {
+    if (!labId || !catalog.length) return;
+    const item = catalog.find((entry) => entry.id === labId);
+    if (!item) {
+      navigate('/lab', { replace: true });
+      return;
+    }
+    if (lab?.id !== item.id) choose(item);
+    applyMeta(labMeta(item));
+  }, [labId, catalog]);
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(
@@ -694,6 +707,7 @@ export default function App() {
   }
   function choose(item: Lab, version = 'minimal') {
     setMobileNavigationOpen(false);
+    if (labId && labId !== item.id) navigate(`/labs/${item.id}`);
     if (isHome) setView('Timeline');
     else if (view === 'Challenges') setView('Learn');
     clearCapture();
@@ -1592,6 +1606,7 @@ export default function App() {
                     <div className="results-primary">
                       {view === 'Challenges' && (
                         <Challenges
+                          challengeId={challengeId}
                           repo={repo}
                           setRepo={setRepo}
                           local={local}

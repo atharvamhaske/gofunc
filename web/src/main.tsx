@@ -3,7 +3,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Landing, PolicyPage } from './landing';
-import { pageMeta } from './route-meta';
+import { applyMeta, pageMeta } from './route-meta';
 import './style.css';
 
 const landingSections: Record<string, string> = {
@@ -28,15 +28,9 @@ if (publicSite && import.meta.env.VITE_DATABUDDY_CLIENT_ID) {
 function NavigationScroll() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    const { title, description, url } = pageMeta(pathname);
-    document.title = title;
-    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
-    for (const [selector, value] of [
-      ['meta[name="description"]', description],
-      ['meta[property="og:title"]', title],
-      ['meta[property="og:description"]', description],
-      ['meta[property="og:url"]', url],
-    ]) document.querySelector(selector)?.setAttribute('content', value);
+    // Lab and challenge pages set their own metadata once their data loads.
+    if (!pathname.startsWith('/labs/') && !pathname.startsWith('/challenges/'))
+      applyMeta(pageMeta(pathname));
   }, [pathname]);
   useEffect(() => {
     const pointer = () => {
@@ -88,6 +82,8 @@ function AppRoutes() {
           <Route path="/terms" element={<PolicyPage kind="terms" />} />
           <Route path="/data-policy" element={<PolicyPage kind="data-policy" />} />
           <Route path="/lab/:view?" element={<Workspace />} />
+          <Route path="/labs/:labId" element={<Workspace />} />
+          <Route path="/challenges/:challengeId" element={<Workspace />} />
           <Route
             path="*"
             element={

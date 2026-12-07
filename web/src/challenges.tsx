@@ -6,14 +6,17 @@ import { ArrowUpRight } from 'lucide-react';
 import { IconMagnifierOutline18 as Search } from 'nucleo-ui-essential-outline-18';
 import { useEffect, useRef, useState } from 'react';
 import challenges from './challenges.json';
+import { applyMeta, challengeMeta, challengeSlug } from './route-meta';
 import { CodeBlock } from './ui/code-block';
 
 export function Challenges({
+  challengeId,
   repo,
   setRepo,
   local,
   onPrepare,
 }: {
+  challengeId?: string;
   repo: string;
   setRepo: (value: string) => void;
   local: boolean;
@@ -42,6 +45,13 @@ export function Challenges({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+  useEffect(() => {
+    const item = challenges.find((c) => challengeSlug(c) === challengeId);
+    if (!item) return;
+    setTrack(item.track);
+    setSelected(item.id);
+    applyMeta(challengeMeta(item));
+  }, [challengeId]);
   const visible = challenges.filter((c) => c.track === track);
   const current = visible.find((c) => c.id === selected) ?? visible[0];
   return (
