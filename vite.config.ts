@@ -12,7 +12,9 @@ function pageContent(path: string) {
     const meta = pageMeta(page);
     return `<li><a href="${page}">${escapeHTML(meta.name)}</a>: ${escapeHTML(meta.description)}</li>`;
   });
-  return `<main><h1>${escapeHTML(name)}</h1><p>${escapeHTML(description)}</p><nav><ul>${links.join('')}</ul></nav></main>`;
+  const about =
+    '<p>gofunc.xyz is free and open source under the MIT license, built by Atharva Mhaske. Source code: <a href="https://github.com/atharvamhaske/gofunc">github.com/atharvamhaske/gofunc</a>.</p>';
+  return `<main><h1>${escapeHTML(name)}</h1><p>${escapeHTML(description)}</p><nav><ul>${links.join('')}</ul></nav>${about}</main>`;
 }
 
 function pageHTML(template: string, path: string) {
