@@ -1,5 +1,5 @@
 const pages: Record<string, [string, string]> = {
-  '/': ['Go runtime visualizer and trace viewer', 'Visualize goroutines, Go execution traces, pprof flamegraphs, heap growth, and the G-M-P scheduler in a free, local Go runtime laboratory.'],
+  '/': ['Golang runtime visualizer and trace viewer', 'Learn Go concurrency by seeing it: visualize goroutines, execution traces, pprof flamegraphs, and the G-M-P scheduler in a free Golang lab.'],
   '/inside': ['Inside the Go runtime laboratory', 'Tour the interactive Go lab: goroutine timelines, scheduler views, memory and GC charts, CPU profiles, and compiler output.'],
   '/local': ['Install the gofunc CLI', 'Install gofunc with Homebrew, capture a Go execution trace or pprof profile, and open it in the terminal or the browser lab.'],
   '/footer': ['Explore gofunc', 'Find the Go runtime lab, the setup guide, and gofunc project resources.'],
@@ -11,12 +11,12 @@ const pages: Record<string, [string, string]> = {
   '/lab/memory': ['Go memory and GC', 'Inspect Go heap growth, allocations, and garbage collector cycles from a captured workload.'],
   '/lab/profiles': ['pprof flamegraph viewer', 'Explore Go CPU and memory pprof profiles with flat and cumulative weights, stack samples, and flamegraphs.'],
   '/lab/compiler': ['Go escape analysis and inlining', 'Inspect Go escape analysis, inlining decisions, and compiler output for your code.'],
-  '/lab/learn': ['Learn the Go runtime', 'Learn goroutines, channels, the scheduler, and garbage collection through interactive Go runtime lessons.'],
+  '/lab/learn': ['Learn Go concurrency', 'Learn Golang concurrency, goroutines, channels, the scheduler, and garbage collection through interactive Go runtime lessons.'],
   '/lab/compare': ['Compare Go traces', 'Compare two Go execution traces side by side and see how elapsed time and wait reasons changed.'],
-  '/lab/interview': ['Go interview practice', 'Practice Go concurrency and runtime interview questions on goroutines, channels, and the scheduler.'],
+  '/lab/interview': ['Golang interview practice', 'Practice Golang concurrency and runtime interview questions on goroutines, channels, the scheduler, and garbage collection.'],
   '/lab/repository': ['Analyze a Go repository', 'Trace, benchmark, and profile a local Go project with the Go toolchain.'],
   '/lab/distributed': ['Distributed Go traces', 'Inspect Go runtime captures from multiple processes on a shared timeline.'],
-  '/lab/challenges': ['Go concurrency challenges', 'Practice Go with concurrency and runtime programming challenges.'],
+  '/lab/challenges': ['Go concurrency challenges', 'Practice Golang with concurrency exercises on goroutines, channels, context cancellation, worker pools, and rate limiting.'],
   '/lab/tools': ['Go runtime tools', 'Explore Go runtime tools in the lab: execution trace, pprof, benchmarks, coverage, and escape analysis.'],
 };
 
