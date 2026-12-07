@@ -49,6 +49,7 @@ function routePages(): Plugin {
           if (path === '/') index.source = source;
           else this.emitFile({ type: 'asset', fileName: path.slice(1) + '/index.html', source });
         }
+        this.emitFile({ type: 'asset', fileName: '404.html', source: pageHTML(template, '/404') });
         const urls = indexedPaths.map((path) => `  <url><loc>${pageMeta(path).url}</loc></url>`);
         this.emitFile({
           type: 'asset',
