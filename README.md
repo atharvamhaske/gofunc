@@ -2,6 +2,7 @@
 <img src="waitlist/gopher-icon.svg" alt="gofunc logo" width="64" height="64">
 <h1>gofunc</h1>
 <p>A local Go runtime laboratory. Capture a workload from the command line, then follow its goroutines, heap growth, and sampled call stacks in a browser.</p>
+<p><a href="https://gofunc.xyz/lab">gofunc.xyz</a> is a Go execution trace viewer and pprof flame graph viewer that runs in your browser, plus <a href="https://gofunc.xyz/lab/learn">46 labs for learning Go concurrency</a>.</p>
 <p><a href="https://gofunc.xyz/lab">Open the lab</a> · <a href="docs/RUNBOOK.md">Setup guide</a> · <a href="docs/REFERENCE.md">Technical reference</a> · <a href="LICENSE">MIT license</a></p>
 </div>
 
