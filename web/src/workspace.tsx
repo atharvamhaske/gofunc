@@ -994,10 +994,13 @@ export default function App() {
       changes.push([first.start, 1]);
       if (last.state === 'NotExist' && last.start > first.start) changes.push([last.start, -1]);
     }
+    const counts: [number, number][] = [];
     let count = 0;
-    return changes
-      .sort(([a], [b]) => a - b)
-      .map(([time, change]): [number, number] => [time, (count += change)]);
+    for (const [time, change] of changes.sort(([a], [b]) => a - b)) {
+      count += change;
+      counts.push([time, count]);
+    }
+    return counts;
   }, [trace]);
   const annotations = distributed.flatMap((p, index) =>
     (p.report.trace?.events ?? [])
@@ -3557,14 +3560,11 @@ function CounterRow({
     (Math.min(duration, Math.max(0, time)) / Math.max(1, duration)) * 1000;
   const y = (value: number) => 28 - (value / maximum) * 24;
   const line = (points: [number, number][]) => {
-    const shown = points.filter(([time]) => time <= end);
-    return shown.length
-      ? shown
-          .map(([time, value], i) =>
-            i ? `H ${x(time)} V ${y(value)}` : `M ${x(time)} ${y(value)}`,
-          )
-          .join(' ') + ` H ${x(end)}`
-      : '';
+    const path = points
+      .filter(([time]) => time <= end)
+      .map(([time, value], i) => (i ? `H ${x(time)} V ${y(value)}` : `M ${x(time)} ${y(value)}`))
+      .join(' ');
+    return path && `${path} H ${x(end)}`;
   };
   const summary = `${label}: peak ${format(peak)}`;
   return (
