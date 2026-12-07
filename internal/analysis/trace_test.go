@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"runtime/trace"
+	"strings"
 	"testing"
 )
 
@@ -37,6 +38,13 @@ func TestParseRealTrace(t *testing.T) {
 	}
 	if !annotation {
 		t.Fatal("annotation missing")
+	}
+	named := false
+	for _, g := range r.Goroutines {
+		named = named || strings.HasPrefix(g.Name, "github.com/atharvamhaske/gofunc/internal/analysis.TestParseRealTrace")
+	}
+	if !named {
+		t.Fatal("goroutine not named after its start function")
 	}
 	for _, g := range r.Goroutines {
 		for _, s := range g.Segments {

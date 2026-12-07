@@ -82,6 +82,7 @@ func ParseTrace(data []byte) (result *Trace, err error) {
 		"Channel identities, message values, and exact work-stealing decisions are not supplied by ordinary traces. No communication arrows are inferred.",
 	}}
 	groups := map[int64]*Goroutine{}
+	named := map[int64]bool{}
 	var origin trace.Time
 	for {
 		e, readErr := reader.ReadEvent()
@@ -118,8 +119,8 @@ func ParseTrace(data []byte) (result *Trace, err error) {
 				if from == trace.GoNotExist && to == trace.GoRunnable {
 					g.Parent = ev.Actor
 				}
-				if len(ev.ResourceStack) > 0 {
-					g.Name = ev.ResourceStack[0].Function
+				if !named[ev.G] && len(ev.ResourceStack) > 0 {
+					g.Name, named[ev.G] = entryFunction(ev.ResourceStack), true
 				}
 				if len(g.Segments) > 0 {
 					g.Segments[len(g.Segments)-1].End = ev.Time
@@ -160,6 +161,18 @@ func ParseTrace(data []byte) (result *Trace, err error) {
 	}
 	sort.Slice(result.Goroutines, func(i, j int) bool { return result.Goroutines[i].ID < result.Goroutines[j].ID })
 	return result, nil
+}
+
+// entryFunction names a goroutine after the outermost non-runtime frame of
+// its stack, which is the function it started in, so the name stays stable
+// while the goroutine blocks in runtime code.
+func entryFunction(stack []Frame) string {
+	for i := len(stack) - 1; i >= 0; i-- {
+		if !strings.HasPrefix(stack[i].Function, "runtime.") {
+			return stack[i].Function
+		}
+	}
+	return stack[len(stack)-1].Function
 }
 
 func frames(stack trace.Stack) []Frame {
