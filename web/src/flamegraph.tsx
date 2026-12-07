@@ -178,7 +178,7 @@ export function Flamegraph({
         .profile-flame-selection .selection-label { display: block; font: 11px var(--font-sans); color: #64748b; margin-bottom: 6px; }
 
         .profile-flame .profile-frame:focus-visible { outline: 2px solid #0f172a; outline-offset: -2px; z-index: 1; }
-        .profile-frame-tooltip { max-width: min(400px,calc(100vw - 32px)); padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px #0f172a14; color: #334155; font: 12px/1.6 var(--font-sans); overflow-wrap: anywhere; }
+        .profile-frame-tooltip { max-width: min(400px,calc(100vw - 32px)); padding: 12px; border: 1px solid #e2e8f0cc; border-radius: 10px; background: #ffffffc7; backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 8px 24px #0f172a14, 0 1px 2px #0f172a0f; color: #334155; font: 12px/1.6 var(--font-sans); overflow-wrap: anywhere; }
         .profile-frame-tooltip strong { display: block; font-family: var(--font-mono); font-weight: 500; color: #0f172a; margin-bottom: 5px; }
         .profile-frame-tooltip span { display: block; font-variant-numeric: tabular-nums; }
         .profile-flame-selection { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; min-height: 60px; }

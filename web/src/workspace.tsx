@@ -172,7 +172,7 @@ const labFeedbackStyles = `
 .app-shell .stats-grid .metric { min-width: 0; }
 .app-shell .stats-grid .metric strong { overflow-wrap: anywhere; }
 .app-shell .metric-chart { height: 120px; padding: 12px 8px 0; border: 1px solid #dbeafe; border-radius: 8px; background: #f8fbff; overflow-x: auto; gap: 3px; }
-.app-shell .metric-chart button { background: #3b82f6; border-radius: 3px 3px 0 0; min-width: 4px; max-width: none; flex: 1 0 4px; }
+.app-shell .metric-chart button { background: linear-gradient(#3b82f6, #60a5fa); border-radius: 4px 4px 0 0; min-width: 4px; max-width: none; flex: 1 0 4px; }
 .app-shell .metric-chart button[aria-pressed="true"] { background: #1e40af; box-shadow: inset 0 0 0 1px #172554; }
 .app-shell .metric-chart button:focus-visible { outline: 2px solid #1e40af; outline-offset: 2px; }
 @media (hover: hover) { .app-shell .metric-chart button:hover { background: #2563eb; } }
@@ -224,6 +224,8 @@ const labFeedbackStyles = `
 .app-shell .waterfall-track { position: relative; height: 28px; margin-right: 12px; background: repeating-linear-gradient(90deg,#f1f4f8 0,#f1f4f8 1px,transparent 1px,transparent 25%); }
 .app-shell .waterfall-track .segment { top: 5px; height: 18px; min-width: 1px; opacity: 0.9; border-radius: 4px; box-shadow: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #0f172a14; overflow: hidden; padding: 0; text-indent: 4px; color: #fff; font: 500 10px/18px var(--font-sans); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px #0f172a33; }
 .app-shell .waterfall-track .segment.chosen { outline: 2px solid #172554; outline-offset: 1px; z-index: 2; }
+.app-shell .waterfall-track .segment { container-type: inline-size; }
+@container (max-width: 36px) { .app-shell .segment-label { visibility: hidden; } }
 .app-shell .waterfall-track .segment:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .waterfall-ticks { position: relative; height: 30px; margin-right: 12px; }
 .app-shell .waterfall-ticks small { position: absolute; top: 8px; font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; }
@@ -245,7 +247,7 @@ const labFeedbackStyles = `
 .app-shell .timeline-footer { flex-wrap: wrap; }
 .app-shell .waterfall-track .segment.chosen { opacity: 1; }
 .app-shell .processor-lanes { margin-bottom: 16px; }
-.app-shell .counter-track { background: none; }
+.app-shell .counter-track { background: radial-gradient(circle, #d6dde6 0.7px, transparent 0.9px) 0 0 / 10px 10px; }
 .app-shell .counter-track svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .app-shell .interval-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dbeafe; }
 .app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
@@ -256,18 +258,23 @@ const labFeedbackStyles = `
 .app-shell .memory-trend p { color: #64748b; font-size: 12px; line-height: 1.6; margin: 0; }
 .app-shell .memory-series { margin: 14px 0; }
 .app-shell .memory-series > span { font-size: 12px; color: #475569; }
-.app-shell .memory-series i { width: 16px; border-top: 2px solid var(--series-color); }
-.app-shell .memory-series .target i { border-top-style: dashed; }
-.app-shell .memory-plot { position: relative; height: 160px; margin: 0; background: none; }
+.app-shell .memory-series i { width: 9px; height: 9px; margin-top: 3px; border-radius: 3px; background: var(--series-color); }
+.app-shell .memory-series .target i { background: none; box-shadow: inset 0 0 0 1.5px var(--series-color); }
+.app-shell .memory-plot { position: relative; height: 160px; margin: 0; background: radial-gradient(circle, #cbd5e1 0.8px, transparent 1px) 0 0 / 14px 14px; }
 .app-shell .memory-plot > svg { width: 100%; height: 100%; overflow: visible; }
 .app-shell .memory-point { position: absolute; width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: transparent; border: 0; }
-.app-shell .memory-point::after { content: ''; position: absolute; inset: 2px; border: 1px solid white; border-radius: 50%; background: var(--series-color); }
+.app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border: 1.5px solid white; border-radius: 50%; background: var(--series-color); box-shadow: 0 1px 2px #0f172a33; }
 .app-shell .memory-point[aria-pressed="true"]::after { inset: 1px; box-shadow: 0 0 0 3px #fff,0 0 0 4px var(--series-color); }
-.app-shell .memory-tip { display: none; position: absolute; bottom: 100%; right: 0; width: max-content; padding: 8px 10px; border-radius: 7px; background: white; box-shadow: 0 2px 10px #17171720; color: #252932; font-size: 12px; pointer-events: none; }
+.app-shell .memory-tip { position: absolute; bottom: calc(100% + 6px); right: 0; width: max-content; pointer-events: none; opacity: 0; transform: scale(0.97); transform-origin: bottom right; visibility: hidden; }
+.app-shell .chart-tip { padding: 8px 10px; border: 1px solid #e2e8f0cc; border-radius: 10px; background: #ffffffc7; backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 8px 24px #0f172a14, 0 1px 2px #0f172a0f; color: #252932; font-size: 12px; }
+.app-shell .chart-tip > span { display: flex; align-items: center; gap: 6px; }
+.app-shell .chart-tip i { width: 8px; height: 8px; border-radius: 2px; }
+.app-shell .chart-tip b { margin-left: 10px; font: 600 12px var(--font-mono); color: #0f172a; font-variant-numeric: tabular-nums; }
 .app-shell .memory-tip small { display: block; color: #586276; text-align: left; }
-.app-shell .memory-point[data-align=start] .memory-tip { left: 0; right: auto; }
+.app-shell .memory-point[data-align=start] .memory-tip { left: 0; right: auto; transform-origin: bottom left; }
 .app-shell .memory-point:is(:hover,:focus-visible) { z-index: 3; }
-.app-shell .memory-point:is(:hover,:focus-visible) .memory-tip { display: block; }
+.app-shell .memory-point:is(:hover,:focus-visible) .memory-tip { opacity: 1; transform: none; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { .app-shell .memory-tip { transition: opacity 125ms ease-out, transform 125ms cubic-bezier(0.23, 1, 0.32, 1), visibility 125ms; } }
 .app-shell .memory-point:focus-visible { outline: 2px solid #172554; outline-offset: 2px; }
 .app-shell .memory-scale { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app-shell .memory-reading { min-height: 38px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #f1f5f9; }
@@ -1776,11 +1783,13 @@ export default function App() {
                                                 if (recorded) selectEvent(recorded);
                                               }}
                                             >
-                                              {s.state === 'Waiting'
-                                                ? recorded?.reason || 'waiting'
-                                                : s.state === 'Syscall'
-                                                  ? 'syscall'
-                                                  : ''}
+                                              <span className="segment-label">
+                                                {s.state === 'Waiting'
+                                                  ? recorded?.reason || 'waiting'
+                                                  : s.state === 'Syscall'
+                                                    ? 'syscall'
+                                                    : ''}
+                                              </span>
                                             </button>
                                           );
                                         })}
@@ -2057,7 +2066,7 @@ export default function App() {
                                                 disabled={!recorded}
                                                 onClick={() => recorded && selectEvent(recorded)}
                                               >
-                                                G{g}
+                                                <span className="segment-label">G{g}</span>
                                               </button>
                                             );
                                           })}
@@ -3587,6 +3596,7 @@ function CounterRow({
   duration: number;
   end: number;
 }) {
+  const gradient = useId();
   const all = series.flatMap(({ points }) => points);
   if (!series[0]?.points.length) return null;
   const maximum = Math.max(1, ...all.map(([, value]) => value));
@@ -3616,13 +3626,21 @@ function CounterRow({
             return (
               <React.Fragment key={color}>
                 {i === 0 && path && start && (
-                  <path d={`${path} V 30 H ${x(start[0])} Z`} fill={color} fillOpacity={0.14} />
+                  <>
+                    <defs>
+                      <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+                        <stop offset="100%" stopColor={color} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <path d={`${path} V 30 H ${x(start[0])} Z`} fill={`url(#${gradient})`} />
+                  </>
                 )}
                 <path
                   d={path}
                   fill="none"
                   stroke={color}
-                  strokeWidth="1.5"
+                  strokeWidth="1.25"
                   strokeDasharray={dashed ? '4 3' : undefined}
                   vectorEffect="non-scaling-stroke"
                 />
@@ -3696,13 +3714,11 @@ function MemoryTrend({
         <span className="memory-axis-label">0 MiB</span>
         <div className="memory-plot">
           <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
-            {[0, 40, 80, 120, 160].map(y => (
-              <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#dcdde2" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-            ))}
+            <line x1="0" x2="1000" y1="160" y2="160" stroke="#e2e8f0" vectorEffect="non-scaling-stroke" />
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2563eb" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
               </linearGradient>
             </defs>
             {series.map((item, index) => {
@@ -3733,8 +3749,8 @@ function MemoryTrend({
                     d={path}
                     fill="none"
                     stroke={item.color}
-                    strokeWidth="1.5"
-                    strokeDasharray={index === 1 ? '6 4' : '2 3'}
+                    strokeWidth="1.25"
+                    strokeDasharray={index === 1 ? '4 4' : undefined}
                     vectorEffect="non-scaling-stroke"
                   />
                 </React.Fragment>
@@ -3759,9 +3775,13 @@ function MemoryTrend({
                 aria-pressed={point.id === selected}
                 onClick={() => onSelect(point)}
               >
-                <span className="memory-tip" aria-hidden="true">
+                <span className="memory-tip chart-tip" aria-hidden="true">
                   <small>{ns(point.time)}</small>
-                  {item.label} · {memorySize(point.value ?? 0)}
+                  <span>
+                    <i style={{ background: item.color }} />
+                    {item.label}
+                    <b>{memorySize(point.value ?? 0)}</b>
+                  </span>
                 </span>
               </button>
             )),
