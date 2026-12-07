@@ -89,6 +89,8 @@ func run(ctx context.Context, args []string) error {
 		return serve(ctx, args[1:])
 	case "mcp":
 		return serveMCP(ctx)
+	case "attach":
+		return attach(ctx, args[1:])
 	}
 	set := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	req := server.RunRequest{Request: experiment.Request{Mode: args[0]}}

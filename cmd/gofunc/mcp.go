@@ -21,7 +21,7 @@ import (
 )
 
 const mcpInstructions = `gofunc captures Go execution traces and pprof profiles and summarizes them.
-Use run to execute a built-in lab or a local Go project, inspect to summarize a saved report, trace or pprof file, and diff to compare two saved trace reports.
+Use run to execute a built-in lab or a local Go project, attach to capture a running program that serves net/http/pprof, inspect to summarize a saved report, trace or pprof file, and diff to compare two saved trace reports.
 run executes code with the user's permissions. Every run saves its full report to a file that diff and inspect accept and that https://gofunc.xyz/lab can import.`
 
 type runArgs struct {
@@ -36,6 +36,11 @@ type runArgs struct {
 
 type pathArgs struct {
 	Path string `json:"path" jsonschema:"path to a gofunc JSON report, a runtime/trace file, or a pprof profile"`
+}
+
+type attachArgs struct {
+	Target  string `json:"target" jsonschema:"address of a running program that serves net/http/pprof, for example localhost:6060"`
+	Seconds int    `json:"seconds,omitempty" jsonschema:"capture length in seconds, 1 to 60, default 5"`
 }
 
 type diffArgs struct {
@@ -74,6 +79,21 @@ func newMCPServer() *mcp.Server {
 				req.Entry = "."
 			}
 			r, err := server.Execute(ctx, req)
+			if err != nil {
+				return nil, nil, err
+			}
+			path, err := saveReport(r)
+			if err != nil {
+				return nil, nil, err
+			}
+			return text("Saved report: " + path + "\n\n" + summary(r)), nil, nil
+		})
+	mcp.AddTool(s, &mcp.Tool{Name: "attach", Description: "Capture an execution trace, CPU profile, and goroutine and heap snapshots from a running Go program that serves net/http/pprof, save the report, and summarize it. Use this for a service that hangs or is slow right now."},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in attachArgs) (*mcp.CallToolResult, any, error) {
+			if in.Seconds == 0 {
+				in.Seconds = 5
+			}
+			r, err := captureService(ctx, in.Target, in.Seconds)
 			if err != nil {
 				return nil, nil, err
 			}
