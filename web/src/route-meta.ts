@@ -25,5 +25,5 @@ export const pagePaths = Object.keys(pages);
 export function pageMeta(pathname: string) {
   const path = (pathname.endsWith('/') ? pathname.slice(0, -1) : pathname) || '/';
   const [name, description] = pages[path] ?? ['Page not found', 'Explore the Go runtime laboratory.'];
-  return { title: name + ' · gofunc.xyz', description, url: 'https://gofunc.xyz' + path };
+  return { name, title: name + ' · gofunc.xyz', description, url: 'https://gofunc.xyz' + path };
 }
