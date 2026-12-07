@@ -6,7 +6,7 @@ endif
 
 .PHONY: test integration check build wasm web dev tui sandbox vercel
 build:
-	$(GO_BUILD) -o bin/gofunc ./cmd/gofunc
+	$(GO_BUILD) -o bin/gofunc$(shell go env GOEXE) ./cmd/gofunc
 wasm:
 	mkdir -p web/public
 	GOOS=js GOARCH=wasm $(GO_BUILD) -o web/public/trace.wasm ./cmd/tracewasm
