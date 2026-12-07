@@ -71,6 +71,16 @@ Local workloads run with your user permissions. Choose a workload that finishes 
 <img src="docs/readme/tui.png" alt="Terminal UI displaying the Worker Pool source and captured events" width="100%">
 </details>
 
+## Use gofunc from an AI assistant
+
+`gofunc mcp` runs an MCP server on stdio. Add it to Claude Code with
+
+```sh
+claude mcp add gofunc -- gofunc mcp
+```
+
+Other MCP clients take the command `gofunc` with the argument `mcp`. The server offers four tools: `list_labs`, `run` (a lab or a local project, saving the full report), `inspect` (a report, trace or pprof file), and `diff` (two trace reports). Each summary lists wait reasons, goroutines still blocked when the capture ended, and top profile functions. `run` executes code with your user permissions.
+
 ## Run the interfaces locally
 
 For the full browser workspace or OpenTUI source editor, clone the repository, install Bun 1.3+, and run these commands from the repository root.
