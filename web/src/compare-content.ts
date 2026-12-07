@@ -7,6 +7,7 @@ export type Comparison = {
   name: string;
   description: string;
   tagline: string;
+  url: string;
   lede: string;
   highlights: [string, string][];
   groups: [string, [string, Cell, Cell][]][];
@@ -20,6 +21,7 @@ export const comparisons: Comparison[] = [
     id: 'go-tool-trace',
     rival: 'go tool trace',
     tagline: 'Ships with Go',
+    url: 'https://pkg.go.dev/cmd/trace',
     name: 'gofunc vs go tool trace',
     description:
       'Compare gofunc and go tool trace for Go execution traces: install, where each runs, goroutine and scheduler views, pprof, labs, and limits.',
@@ -104,6 +106,7 @@ export const comparisons: Comparison[] = [
     id: 'gotraceui',
     rival: 'Gotraceui',
     tagline: 'Native desktop app',
+    url: 'https://gotraceui.dev',
     name: 'gofunc vs Gotraceui',
     description:
       'Compare gofunc and Gotraceui for Go execution traces: browser or desktop, install, trace size, pprof support, labs, and when to pick each.',

@@ -1,4 +1,5 @@
-import { ArrowUpRight, Check, Minus } from 'lucide-react';
+import { Activity, ArrowUpRight, Check, Layers, Minus, Rocket } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link, Navigate, useParams } from 'react-router';
 import { comparisons } from './compare-content';
 import { LandingHeader } from './landing';
@@ -9,6 +10,10 @@ const tints = [
   'border-violet-100 bg-violet-50 [--dot:#d6cbf5]',
   'border-amber-100 bg-amber-50 [--dot:#f1dca4]',
 ];
+
+const groupIcons = [Rocket, Activity, Layers];
+const headerLink =
+  'mt-3 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium no-underline motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out active:scale-[0.97]';
 
 function Value({ value, ours }: { value: boolean | string; ours?: boolean }) {
   if (typeof value === 'string') return <span>{value}</span>;
@@ -23,6 +28,7 @@ function Value({ value, ours }: { value: boolean | string; ours?: boolean }) {
 
 export function ComparePage() {
   const { rival = '' } = useParams();
+  const reduceMotion = useReducedMotion();
   const comparison = comparisons.find((item) => item.id === rival);
   if (!comparison) return <Navigate to="/vs/go-tool-trace" replace />;
   return (
@@ -78,7 +84,21 @@ export function ComparePage() {
           </section>
 
           <section className="landing-section" aria-labelledby="table-title">
-            <h2 id="table-title">Feature by feature</h2>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              <h2 id="table-title" className="mb-0!">
+                Feature by feature
+              </h2>
+              <p aria-hidden="true" className="m-0! flex gap-4 text-xs! text-neutral-500!">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check size={14} strokeWidth={2.25} className="text-blue-600" />
+                  Included
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Minus size={14} className="text-neutral-300" />
+                  Not included
+                </span>
+              </p>
+            </div>
             <table className="w-full table-fixed border-separate! wrap-break-word border-spacing-0 text-left text-[13px]! text-neutral-700! sm:text-sm! [&_td]:border-b-0! [&_th]:border-b-0! [&_th]:tracking-normal!">
               <colgroup>
                 <col className="w-[30%] sm:w-[40%]" />
@@ -87,10 +107,10 @@ export function ComparePage() {
               </colgroup>
               <thead>
                 <tr>
-                  <td />
+                  <td className="sticky top-0 z-10 bg-white" />
                   <th
                     scope="col"
-                    className="rounded-t-2xl border-x border-t border-blue-100 bg-sky-50 px-2.5! pt-5! pb-3! align-top sm:px-5!"
+                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 bg-sky-50 px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
                     <span className="flex items-center gap-1.5 text-[15px] font-semibold text-neutral-900 sm:text-base">
                       <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
@@ -99,53 +119,84 @@ export function ComparePage() {
                     <span className="mt-0.5 block text-xs font-normal text-blue-700">
                       Browser lab and CLI
                     </span>
+                    <Link
+                      to="/lab"
+                      className={`${headerLink} bg-blue-600 text-white! shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#17213a30]`}
+                    >
+                      Open lab <ArrowUpRight size={12} aria-hidden="true" />
+                    </Link>
                   </th>
-                  <th scope="col" className="px-2.5! pt-5! pb-3! align-top sm:px-5!">
+                  <th
+                    scope="col"
+                    className="sticky top-0 z-10 bg-white px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                  >
                     <span className="block text-[15px] font-semibold text-neutral-900 sm:text-base">
                       {comparison.rival}
                     </span>
                     <span className="mt-0.5 block text-xs font-normal text-neutral-500">
                       {comparison.tagline}
                     </span>
+                    <a
+                      href={comparison.url}
+                      className={`${headerLink} border border-neutral-200 bg-white text-neutral-700! hover:border-neutral-300`}
+                    >
+                      Docs <ArrowUpRight size={12} aria-hidden="true" />
+                    </a>
                   </th>
                 </tr>
               </thead>
-              {comparison.groups.map(([group, rows], groupIndex) => (
-                <tbody key={group}>
-                  <tr>
-                    <th
-                      scope="rowgroup"
-                      className="px-0! pt-6! pb-2! text-[11px]! font-medium! tracking-[0.06em]! text-neutral-400! uppercase"
-                    >
-                      {group}
-                    </th>
-                    <td className="border-x border-blue-100 bg-sky-50 p-0!" />
-                    <td className="p-0!" />
-                  </tr>
-                  {rows.map(([feature, ours, theirs], rowIndex) => {
-                    const last =
-                      groupIndex === comparison.groups.length - 1 && rowIndex === rows.length - 1;
-                    return (
-                      <tr key={feature}>
-                        <th
-                          scope="row"
-                          className="border-t border-neutral-100 py-3! pr-3! pl-0! align-top text-[13px]! font-normal! text-neutral-600! sm:text-sm!"
-                        >
-                          {feature}
-                        </th>
-                        <td
-                          className={`border-x border-t border-x-blue-100 border-t-blue-100/70 bg-sky-50 px-2.5! py-3! align-top font-medium text-neutral-900 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 pb-5!' : ''}`}
-                        >
-                          <Value value={ours} ours />
-                        </td>
-                        <td className="border-t border-neutral-100 px-2.5! py-3! align-top text-neutral-700 sm:px-5!">
-                          <Value value={theirs} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              ))}
+              {comparison.groups.map(([group, rows], groupIndex) => {
+                const Icon = groupIcons[groupIndex % groupIcons.length];
+                return (
+                  <motion.tbody
+                    key={group}
+                    initial={reduceMotion ? false : { opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{
+                      duration: 0.25,
+                      ease: [0.23, 1, 0.32, 1],
+                      delay: groupIndex * 0.06,
+                    }}
+                  >
+                    <tr>
+                      <th
+                        scope="rowgroup"
+                        className="pt-6! pr-0! pb-2! pl-2! text-[11px]! font-medium! tracking-[0.06em]! text-neutral-400! uppercase sm:pl-3!"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon size={12} aria-hidden="true" />
+                          {group}
+                        </span>
+                      </th>
+                      <td className="border-x border-blue-100 bg-sky-50 p-0!" />
+                      <td className="p-0!" />
+                    </tr>
+                    {rows.map(([feature, ours, theirs], rowIndex) => {
+                      const last =
+                        groupIndex === comparison.groups.length - 1 && rowIndex === rows.length - 1;
+                      return (
+                        <tr key={feature} className="group/row">
+                          <th
+                            scope="row"
+                            className="border-t border-neutral-100 py-3! pr-3! pl-2! align-top text-[13px]! font-normal! text-neutral-600! transition-colors duration-150 group-hover/row:bg-neutral-50 sm:pl-3! sm:text-sm!"
+                          >
+                            {feature}
+                          </th>
+                          <td
+                            className={`border-x border-t border-x-blue-100 border-t-blue-100/70 bg-sky-50 px-2.5! py-3! align-top font-medium text-neutral-900 transition-colors duration-150 group-hover/row:bg-sky-100/70 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 pb-5!' : ''}`}
+                          >
+                            <Value value={ours} ours />
+                          </td>
+                          <td className="border-t border-neutral-100 px-2.5! py-3! align-top text-neutral-700 transition-colors duration-150 group-hover/row:bg-neutral-50 sm:px-5!">
+                            <Value value={theirs} />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </motion.tbody>
+                );
+              })}
             </table>
           </section>
 
