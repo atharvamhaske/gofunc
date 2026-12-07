@@ -37,6 +37,14 @@ function routePages(): Plugin {
           if (path === '/') index.source = source;
           else this.emitFile({ type: 'asset', fileName: path.slice(1) + '/index.html', source });
         }
+        const urls = pagePaths
+          .filter((path) => path !== '/footer')
+          .map((path) => `  <url><loc>${pageMeta(path).url}</loc></url>`);
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+        });
       },
     },
   };
