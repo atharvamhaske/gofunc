@@ -15,6 +15,7 @@ import {
 } from './ui/hero-dithering';
 import { LandingFAQ } from './ui/landing-faq';
 import { LandingFooter } from './ui/landing-footer';
+import { LandingMCP } from './ui/landing-mcp';
 import './landing.css';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
@@ -239,6 +240,7 @@ export function Landing() {
               <Link className="landing-text-link" to="/lab/challenges">Go challenges and Gossip Glomers <ArrowUpRight size={15} /></Link>
             </div>
           </section>
+          <LandingMCP />
           <section className="landing-section install-lab" id="local" aria-labelledby="local-title">
             <div>
               <p className="landing-kicker">Local setup</p>

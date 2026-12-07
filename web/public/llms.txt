@@ -27,6 +27,7 @@ The full text of every page, the 46 labs with their answers, comparisons with go
 ## Docs
 
 - [Install the gofunc CLI](https://gofunc.xyz/local)
+- [MCP server for AI assistants](https://gofunc.xyz/mcp): run labs, attach to services, inspect traces and pprof, diff runs
 - [Source code and README](https://github.com/atharvamhaske/gofunc)
 - [Technical reference](https://github.com/atharvamhaske/gofunc/blob/main/docs/REFERENCE.md)
 - [Setup guide](https://github.com/atharvamhaske/gofunc/blob/main/docs/RUNBOOK.md)

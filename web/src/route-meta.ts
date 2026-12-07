@@ -13,6 +13,10 @@ const pages: Record<string, [string, string]> = {
     'Install the gofunc CLI for Go Traces and pprof',
     'Install gofunc with Homebrew or go install, capture a Go execution trace or pprof profile, attach to a running service, and open it in the terminal or the browser lab.',
   ],
+  '/mcp': [
+    'Go MCP Server for Execution Traces and pprof',
+    'Give your AI assistant Go runtime tools: run a lab or project, attach to a running service, inspect traces and pprof profiles, and diff two runs with gofunc mcp.',
+  ],
   '/footer': [
     'Explore gofunc',
     'Find the Go runtime lab, the setup guide, and gofunc project resources.',

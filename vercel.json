@@ -53,6 +53,10 @@
       "destination": "/local/index.html"
     },
     {
+      "source": "/mcp",
+      "destination": "/mcp/index.html"
+    },
+    {
       "source": "/footer",
       "destination": "/footer/index.html"
     },

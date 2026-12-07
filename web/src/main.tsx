@@ -10,6 +10,7 @@ import './style.css';
 const landingSections: Record<string, string> = {
   '/inside': 'inside',
   '/local': 'local',
+  '/mcp': 'mcp',
   '/footer': 'footer',
 };
 const Workspace = lazy(() => import('./workspace'));

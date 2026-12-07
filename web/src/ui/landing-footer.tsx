@@ -170,6 +170,7 @@ export function LandingFooter() {
           <div>
             <span>Build</span>
             <Link to="/local">Run locally</Link>
+            <Link to="/mcp">MCP server</Link>
             <a href={`${repository}/blob/main/docs/RUNBOOK.md`}>
               Runbook <ArrowUpRight size={13} />
             </a>

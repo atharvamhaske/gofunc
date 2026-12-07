@@ -89,6 +89,28 @@ export const pageCopy: Record<string, PageCopy> = {
     ],
     related: ['/lab', '/lab/repository', '/lab/compare', '/lab/tools'],
   },
+  '/mcp': {
+    body: [
+      'gofunc mcp is an MCP server that runs on stdio. Install the CLI with go install github.com/atharvamhaske/gofunc/cmd/gofunc@latest, then add it to Claude Code with claude mcp add gofunc -- gofunc mcp. Other MCP clients take the command gofunc with the argument mcp.',
+      'It offers five tools: list_labs lists the built-in labs, run executes a lab or a local Go project and saves the full report, attach captures a running service through net/http/pprof, inspect summarizes a report, trace or pprof file, and diff ranks how wait reasons changed between two runs.',
+      'Each summary lists cumulative wait by reason, goroutines still blocked when the capture ended, the longest waits with their source location, and the top profile functions, so the assistant answers from the runtime data rather than guessing. run executes code with your user permissions.',
+    ],
+    faq: [
+      [
+        'How do I add gofunc to Claude Code?',
+        'Install the CLI, then run claude mcp add gofunc -- gofunc mcp.',
+      ],
+      [
+        'Can the assistant debug a service that is slow right now?',
+        'Yes. If the service imports net/http/pprof, the attach tool records a 5 second trace, a CPU profile and goroutine and heap snapshots, then summarizes them.',
+      ],
+      [
+        'Does the MCP server upload my code or traces?',
+        'No. It runs on your computer over stdio and writes reports to a temporary directory. What the assistant sends to its model is up to your MCP client.',
+      ],
+    ],
+    related: ['/local', '/lab', '/lab/compare', '/vs/go-tool-trace'],
+  },
   '/terms': { body: [], faq: [], related: ['/data-policy'] },
   '/data-policy': {
     body: [
