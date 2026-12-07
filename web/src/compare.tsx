@@ -1,5 +1,6 @@
 import { Activity, ArrowUpRight, Layers, Rocket } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useInView } from 'motion/react';
+import { type ReactNode, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { comparisons } from './compare-content';
 import { LandingHeader } from './landing';
@@ -16,8 +17,8 @@ const headerLink =
   'mt-3 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium no-underline motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out active:scale-[0.97]';
 
 // A rounded check drawn once as its row scrolls in, or a short dash for a missing feature.
+// A rounded check that draws in with a CSS transition when its group sets --draw to 0.
 function Mark({ value, ours, delay = 0 }: { value: boolean; ours?: boolean; delay?: number }) {
-  const reduceMotion = useReducedMotion();
   return (
     <svg
       viewBox="0 0 20 20"
@@ -31,18 +32,28 @@ function Mark({ value, ours, delay = 0 }: { value: boolean; ours?: boolean; dela
       className={value ? (ours ? 'text-blue-600' : 'text-neutral-800') : 'text-neutral-300'}
     >
       {value ? (
-        <motion.path
+        <path
           d="M4.5 10.5 8.25 14 15.5 6"
+          pathLength={1}
           strokeWidth="2.4"
-          initial={reduceMotion ? false : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1], delay }}
+          style={{ transitionDelay: `${delay}ms` }}
+          className="[stroke-dasharray:1] [stroke-dashoffset:var(--draw,0)] motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]"
         />
       ) : (
         <path d="M6 10h8" strokeWidth="2" />
       )}
     </svg>
+  );
+}
+
+// A table group whose checks draw in once, the first time it scrolls into view.
+function RevealGroup({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLTableSectionElement>(null);
+  const seen = useInView(ref, { once: true, margin: '-60px' });
+  return (
+    <tbody ref={ref} className={seen ? '' : '[--draw:1] motion-reduce:[--draw:0]'}>
+      {children}
+    </tbody>
   );
 }
 
@@ -66,7 +77,6 @@ function Value({
 
 export function ComparePage() {
   const { rival = '' } = useParams();
-  const reduceMotion = useReducedMotion();
   const comparison = comparisons.find((item) => item.id === rival);
   if (!comparison) return <Navigate to="/vs/go-tool-trace" replace />;
   return (
@@ -145,10 +155,10 @@ export function ComparePage() {
               </colgroup>
               <thead>
                 <tr>
-                  <td className="sticky top-0 z-10 bg-white" />
+                  <td className="sticky top-0 z-10 bg-white after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white" />
                   <th
                     scope="col"
-                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 bg-sky-50 px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 bg-sky-50 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-sky-50 px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
                     <span className="flex items-center gap-1.5 text-[15px] font-semibold text-neutral-900 sm:text-base">
                       <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
@@ -166,7 +176,7 @@ export function ComparePage() {
                   </th>
                   <th
                     scope="col"
-                    className="sticky top-0 z-10 bg-white px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                    className="sticky top-0 z-10 bg-white after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
                     <span className="block text-[15px] font-semibold text-neutral-900 sm:text-base">
                       {comparison.rival}
@@ -186,17 +196,7 @@ export function ComparePage() {
               {comparison.groups.map(([group, rows], groupIndex) => {
                 const Icon = groupIcons[groupIndex % groupIcons.length];
                 return (
-                  <motion.tbody
-                    key={group}
-                    initial={reduceMotion ? false : { opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{
-                      duration: 0.25,
-                      ease: [0.23, 1, 0.32, 1],
-                      delay: groupIndex * 0.06,
-                    }}
-                  >
+                  <RevealGroup key={group}>
                     <tr>
                       <th
                         scope="rowgroup"
@@ -224,15 +224,15 @@ export function ComparePage() {
                           <td
                             className={`border-x border-t border-x-blue-100 border-t-blue-100/70 bg-sky-50 px-2.5! py-3! align-top font-medium text-neutral-900 transition-colors duration-150 group-hover/row:bg-sky-100/70 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 pb-5!' : ''}`}
                           >
-                            <Value value={ours} ours delay={0.1 + rowIndex * 0.04} />
+                            <Value value={ours} ours delay={rowIndex * 30} />
                           </td>
                           <td className="border-t border-neutral-100 px-2.5! py-3! align-top text-neutral-700 transition-colors duration-150 group-hover/row:bg-neutral-50 sm:px-5!">
-                            <Value value={theirs} delay={0.14 + rowIndex * 0.04} />
+                            <Value value={theirs} delay={rowIndex * 30 + 15} />
                           </td>
                         </tr>
                       );
                     })}
-                  </motion.tbody>
+                  </RevealGroup>
                 );
               })}
             </table>
