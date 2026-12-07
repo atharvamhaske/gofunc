@@ -15,6 +15,7 @@ import {
 } from './ui/hero-dithering';
 import { LandingFAQ } from './ui/landing-faq';
 import { LandingFooter } from './ui/landing-footer';
+import { LandingLearn } from './ui/landing-learn';
 import { LandingMCP } from './ui/landing-mcp';
 import './landing.css';
 
@@ -140,14 +141,6 @@ const examples = [
   { icon: SlidersHorizontal, color: 'text-amber-700', title: 'Test your prediction', copy: 'Give the same batch more workers. Compare when the last job finishes.', detail: 'Example batch · completion time', visual: <div className="space-y-1 font-mono text-xs">{[1, 2].map(count => <div className="flex items-center gap-2" key={count}><span>W×{count}</span><i className={count === 1 ? 'h-2 w-1/2 rounded bg-amber-400' : 'h-2 w-1/4 rounded bg-amber-300'} /><span>{count === 1 ? 20 : 11} ms</span></div>)}</div> },
 ];
 
-const featuredLabs = [
-  ['goroutines', 'Goroutines', 'Does main wait for goroutines automatically?'],
-  ['unbuffered', 'Unbuffered Channels', 'What must happen before an unbuffered send completes?'],
-  ['worker-pool', 'Worker Pool', 'Who closes results?'],
-  ['cancellation', 'Cancellation', 'Does cancel wait for the worker?'],
-  ['deadlock', 'Deadlock', 'Does a timeout prove deadlock?'],
-  ['goroutine-leak', 'Goroutine Leak', 'Does a waiting goroutine prove a leak?'],
-];
 
 export function LandingHeader() {
   return (
@@ -223,23 +216,7 @@ export function Landing() {
               </div>
             </div>
           </section>
-          <section className="landing-section" id="learn" aria-labelledby="learn-title">
-            <p className="landing-kicker">Learn Go concurrency</p>
-            <h2 id="learn-title" className="max-w-3xl text-balance text-3xl font-medium tracking-tight sm:text-5xl">Predict it, run it, then read the trace.</h2>
-            <p className="mt-4 max-w-2xl">46 labs take you from goroutines and channels to worker pools, cancellation, deadlocks and goroutine leaks. Each one asks a question first, then answers it with a real Go execution trace.</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredLabs.map(([id, title, question]) => (
-                <Link key={id} to={`/labs/${id}`} className="rounded-2xl border border-blue-100 bg-sky-50 p-5 no-underline even:border-violet-100 even:bg-violet-50 [&:nth-child(3n)]:border-amber-100 [&:nth-child(3n)]:bg-amber-50">
-                  <span className="block text-lg font-semibold tracking-tight text-slate-900">{title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-slate-600">{question}</span>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-6">
-              <Link className="landing-text-link" to="/lab/learn">All 46 labs <ArrowUpRight size={15} /></Link>
-              <Link className="landing-text-link" to="/lab/challenges">Go challenges and Gossip Glomers <ArrowUpRight size={15} /></Link>
-            </div>
-          </section>
+          <LandingLearn />
           <LandingMCP />
           <section className="landing-section install-lab" id="local" aria-labelledby="local-title">
             <div>
