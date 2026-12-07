@@ -10,7 +10,7 @@
   --landing-accent-rgb: 37, 99, 235;
   --landing-accent: rgb(var(--landing-accent-rgb));
   font-family: var(--font-sans);
-  background: #fafafa;
+  background: var(--landing-paper);
   color: #232323;
   font-size: 16px;
   line-height: 1.65;
@@ -21,7 +21,7 @@
   position: relative;
   max-width: 80rem;
   margin: 0 auto;
-  background: white;
+  background: var(--landing-paper);
   border-inline: 1px solid #e5e5e5;
 }
 .landing-nav {
