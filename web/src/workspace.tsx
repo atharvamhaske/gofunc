@@ -556,7 +556,7 @@ export default function App() {
   const local = sameOriginLocal || !!paired;
   const canPairLocal = window.location.protocol === 'https:';
   const localRunnerCommand = canPairLocal
-    ? `./bin/gofunc serve -allow-origin ${window.location.origin}`
+    ? `gofunc serve -allow-origin ${window.location.origin}`
     : './bin/gofunc serve';
   async function connectLocal() {
     setConnecting(true);
@@ -611,7 +611,7 @@ export default function App() {
     } catch (e) {
       setError(
         e instanceof TypeError
-          ? 'Cannot reach the local runner. Check its address and allowed origin, and allow local network access if your browser asks. You can also use the localhost UI.'
+          ? 'Cannot reach the local runner. Check that it is running with this site as its allowed origin. If your browser blocked local network access, allow it in this site\'s settings and try again.'
           : String(e),
       );
     } finally {
@@ -3094,12 +3094,14 @@ export default function App() {
                           Website pairing requires an HTTPS page with the exact allowed origin.
                         </p>
                       )}
-                      <span role="status" className="text-[12px] text-neutral-500">
+                      <span role="status" className="text-[12px] text-neutral-500 [overflow-wrap:anywhere]">
                         {commandCopy === 'failed'
                           ? 'Could not copy. Select the command and copy it manually.'
                           : commandCopy === 'copied'
                             ? 'Command copied.'
-                            : 'Run from your gofunc checkout after building.'}
+                            : canPairLocal
+                              ? 'Install it first: go install github.com/atharvamhaske/gofunc/cmd/gofunc@latest'
+                              : 'Run from your gofunc checkout after building.'}
                       </span>
                     </div>
                   )
