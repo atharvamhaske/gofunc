@@ -22,7 +22,7 @@ function pageHTML(template: string, path: string) {
   return template.replaceAll('__PAGE_TITLE__', escapeHTML(title))
     .replaceAll('__PAGE_DESCRIPTION__', escapeHTML(description))
     .replaceAll('__PAGE_URL__', escapeHTML(url))
-    .replace('<div id="root"></div>', `<div id="root">${pageContent(path)}</div>`);
+    .replace('<div id="root"></div>', `<div id="root"></div><noscript>${pageContent(path)}</noscript>`);
 }
 
 function routePages(): Plugin {
