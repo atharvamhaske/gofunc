@@ -2568,20 +2568,16 @@ export default function App() {
                                 <ArrowUpRight size={14} />
                               </button>
                               <h3>Prerequisites</h3>
-                              <div className="flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                              <div className="flex flex-wrap items-center justify-start gap-2 [&>a]:min-h-[44px] [&>a]:justify-center [&>a]:gap-2 [&>a]:rounded-lg! [&>a]:px-4! [&>a]:text-[14px]!">
                                 {lab.prerequisites.map((id) => (
-                                  <button
-                                    type="button"
+                                  <Link
                                     key={id}
+                                    to={`/labs/${id}`}
                                     className="text-button inline-flex items-center gap-2"
-                                    onClick={() => {
-                                      const l = catalog.find((l) => l.id === id);
-                                      if (l) choose(l);
-                                    }}
                                   >
                                     <BookOpen size={14} aria-hidden="true" />
                                     {catalog.find((l) => l.id === id)?.title ?? id}
-                                  </button>
+                                  </Link>
                                 ))}
                               </div>
                               <h3>Primary references</h3>
