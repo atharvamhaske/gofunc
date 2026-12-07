@@ -87,6 +87,8 @@ func run(ctx context.Context, args []string) error {
 		return json.NewEncoder(os.Stdout).Encode(result)
 	case "serve":
 		return serve(ctx, args[1:])
+	case "mcp":
+		return serveMCP(ctx)
 	}
 	set := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	req := server.RunRequest{Request: experiment.Request{Mode: args[0]}}

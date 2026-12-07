@@ -23,6 +23,7 @@ const helpText = `gofunc
   diff [-markdown] <before.json> <after.json>
   inspect <trace or pprof file>
   request  (JSON request on stdin)
+  mcp  (MCP server on stdio for AI assistants)
 
 Runtime: trace, profile (alias pprof), metrics, scheduler, gc, race, checkptr
 Tests: test, bench, coverage, fuzz -function FuzzName
