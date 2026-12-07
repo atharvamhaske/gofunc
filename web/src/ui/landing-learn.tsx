@@ -1,109 +1,210 @@
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router';
+import { type Diagram, DiagramGrid, fill, ink, line, node, pin } from './diagram';
 import { DitherField } from './dither-field';
-import { PixelSprite, type sprites } from './pixel-sprite';
 
-const labs: {
-  id: string;
-  title: string;
-  question: string;
-  art: keyof typeof sprites;
-  color: string;
-}[] = [
+const lane = (y: number) => (
+  <line key={y} x1="40" x2="208" y1={y} y2={y} stroke={line} strokeDasharray="3 4" />
+);
+const bar = (x: number, y: number, width: number, faded = false) => (
+  <rect x={x} y={y - 6} width={width} height="12" rx="4" fill={ink} opacity={faded ? 0.35 : 1} />
+);
+const arrow = (x: number, y: number) => (
+  <path
+    d={`m${x - 6} ${y - 5} 6 5-6 5`}
+    stroke={ink}
+    strokeWidth="1.5"
+    fill="none"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  />
+);
+
+const labs: Diagram[] = [
   {
-    id: 'goroutines',
-    title: 'Goroutines',
-    question: 'Does main wait for goroutines automatically?',
-    art: 'gopher',
-    color: '#2563eb',
+    name: 'Goroutines',
+    copy: 'Does main wait for goroutines automatically?',
+    to: '/labs/goroutines',
+    art: (
+      <>
+        {[30, 60, 90].map(lane)}
+        {bar(40, 30, 96)}
+        <path
+          d="M70 30 C 84 30, 80 60, 94 60 M70 30 C 84 30, 80 90, 94 90"
+          stroke={line}
+          strokeWidth="1.5"
+          fill="none"
+        />
+        {bar(94, 60, 104, true)}
+        {bar(94, 90, 80, true)}
+        <line
+          x1="136"
+          x2="136"
+          y1="16"
+          y2="104"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+        />
+        {pin(136, 16)}
+      </>
+    ),
   },
   {
-    id: 'unbuffered',
-    title: 'Unbuffered Channels',
-    question: 'What must happen before an unbuffered send completes?',
-    art: 'handoff',
-    color: '#ec4899',
+    name: 'Unbuffered Channels',
+    copy: 'What must happen before an unbuffered send completes?',
+    to: '/labs/unbuffered',
+    art: (
+      <>
+        <path d="M84 59 H156" stroke={ink} strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
+        <rect x="44" y="39" width="40" height="40" rx="10" {...node} />
+        <rect x="156" y="39" width="40" height="40" rx="10" {...node} />
+        {pin(84, 59)}
+        {pin(156, 59)}
+        <path d="M58 59 h12 M64 53 v12" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M170 59 h12" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="120" cy="59" r="9" fill={fill} stroke={ink} strokeWidth="1.5" />
+        <circle cx="120" cy="59" r="3.5" fill={ink} />
+      </>
+    ),
   },
   {
-    id: 'worker-pool',
-    title: 'Worker Pool',
-    question: 'Who closes results?',
-    art: 'pool',
-    color: '#f97316',
+    name: 'Worker Pool',
+    copy: 'Who closes results?',
+    to: '/labs/worker-pool',
+    art: (
+      <>
+        {[28, 59, 90].map((y) => (
+          <path
+            key={y}
+            d={`M92 59 C 112 59, 108 ${y}, 128 ${y}`}
+            stroke={line}
+            strokeWidth="1.5"
+            fill="none"
+          />
+        ))}
+        <rect x="40" y="27" width="52" height="64" rx="8" {...node} stroke={line} />
+        {[37, 53, 69].map((y) => (
+          <rect key={y} x="49" y={y} width="34" height="10" rx="3" fill={fill} stroke={line} />
+        ))}
+        {pin(92, 59)}
+        {[28, 59, 90].map((y) => (
+          <g key={y}>
+            <rect x="128" y={y - 11} width="22" height="22" rx="6" {...node} />
+            <rect x="133" y={y - 2} width="12" height="4" rx="2" fill={ink} />
+            <path d={`M150 ${y} H180`} stroke={line} strokeWidth="1.5" />
+          </g>
+        ))}
+        <rect
+          x="180"
+          y="40"
+          width="22"
+          height="38"
+          rx="6"
+          fill={fill}
+          stroke={ink}
+          strokeWidth="1.5"
+        />
+        {arrow(178, 59)}
+      </>
+    ),
   },
   {
-    id: 'cancellation',
-    title: 'Cancellation',
-    question: 'Does cancel wait for the worker?',
-    art: 'stop',
-    color: '#16a34a',
+    name: 'Cancellation',
+    copy: 'Does cancel wait for the worker?',
+    to: '/labs/cancellation',
+    art: (
+      <>
+        {[42, 76].map(lane)}
+        {bar(40, 42, 84)}
+        {bar(40, 76, 112, true)}
+        <line x1="124" x2="124" y1="22" y2="96" stroke={ink} strokeWidth="1.5" />
+        <circle cx="124" cy="20" r="9" {...node} />
+        <path d="m120 16 8 8m0-8-8 8" stroke={ink} strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="152" x2="152" y1="62" y2="96" stroke={line} strokeDasharray="3 3" />
+      </>
+    ),
   },
   {
-    id: 'deadlock',
-    title: 'Deadlock',
-    question: 'Does a timeout prove deadlock?',
-    art: 'lock',
-    color: '#8b5cf6',
+    name: 'Deadlock',
+    copy: 'Does a timeout prove deadlock?',
+    to: '/labs/deadlock',
+    art: (
+      <>
+        <path d="M84 48 C 104 24, 136 24, 156 48" stroke={ink} strokeWidth="1.5" fill="none" />
+        <path d="M156 70 C 136 94, 104 94, 84 70" stroke={ink} strokeWidth="1.5" fill="none" />
+        <path
+          d="m150 42 6 6-8 2"
+          stroke={ink}
+          strokeWidth="1.5"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="m90 76-6-6 8-2"
+          stroke={ink}
+          strokeWidth="1.5"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect x="44" y="39" width="40" height="40" rx="10" {...node} />
+        <rect x="156" y="39" width="40" height="40" rx="10" {...node} />
+        <rect x="57" y="56" width="14" height="11" rx="2" fill={ink} />
+        <path d="M60 56v-3a4 4 0 0 1 8 0v3" stroke={ink} strokeWidth="1.5" fill="none" />
+        <rect x="169" y="56" width="14" height="11" rx="2" fill={ink} />
+        <path d="M172 56v-3a4 4 0 0 1 8 0v3" stroke={ink} strokeWidth="1.5" fill="none" />
+      </>
+    ),
   },
   {
-    id: 'goroutine-leak',
-    title: 'Goroutine Leak',
-    question: 'Does a waiting goroutine prove a leak?',
-    art: 'drop',
-    color: '#eab308',
+    name: 'Goroutine Leak',
+    copy: 'Does a waiting goroutine prove a leak?',
+    to: '/labs/goroutine-leak',
+    art: (
+      <>
+        <defs>
+          <linearGradient id="leak-fade" x1="0" x2="1">
+            <stop offset="0" stopColor={ink} />
+            <stop offset="1" stopColor={ink} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[42, 76].map(lane)}
+        {bar(40, 42, 120)}
+        {bar(40, 76, 52)}
+        <path d="M92 76 H228" stroke="url(#leak-fade)" strokeWidth="2" strokeDasharray="5 4" />
+        <line
+          x1="168"
+          x2="168"
+          y1="22"
+          y2="98"
+          stroke={ink}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+        />
+        {pin(168, 22)}
+      </>
+    ),
   },
 ];
 
 export function LandingLearn() {
-  const reduceMotion = useReducedMotion();
   return (
     <section className="landing-section" id="learn" aria-labelledby="learn-title">
-      <div className="relative overflow-hidden rounded-3xl px-3 py-10 sm:p-12 lg:px-20 lg:py-16">
+      <div className="relative overflow-hidden rounded-3xl px-3 py-10 sm:p-12 lg:px-16 lg:py-16">
         <DitherField />
-        <div className="relative mx-auto max-w-4xl rounded-2xl bg-white p-6 shadow-[0_8px_30px_#1d4ed81f] sm:p-10">
+        <div className="relative rounded-2xl bg-white p-5 shadow-[0_8px_30px_#1d4ed81f] sm:p-10">
           <p className="landing-kicker">Learn Go concurrency</p>
           <h2 id="learn-title" className="mb-3! text-balance">
             Predict it, run it, then read the trace.
           </h2>
-          <p className="mb-0! max-w-xl">
+          <p className="mb-8! max-w-xl">
             46 labs, from goroutines to leaks. Each asks one question, then answers it with a real
             execution trace.
           </p>
-          <ul className="m-0 mt-8 grid list-none gap-x-8 gap-y-2 p-0 sm:grid-cols-2">
-            {labs.map((lab, index) => (
-              <motion.li
-                key={lab.id}
-                initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
-                whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1], delay: index * 0.05 }}
-              >
-                <Link
-                  to={`/labs/${lab.id}`}
-                  className="group -mx-3 flex gap-4 rounded-xl px-3 py-3 no-underline hover:bg-neutral-50 motion-safe:transition-colors motion-safe:duration-150"
-                >
-                  <span className="mt-0.5">
-                    <PixelSprite art={lab.art} color={lab.color} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-1 text-[15px] font-medium text-neutral-900">
-                      {lab.title}
-                      <ArrowUpRight
-                        size={14}
-                        aria-hidden="true"
-                        className="text-neutral-400 motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </span>
-                    <span className="mt-0.5 block text-[14px] leading-relaxed text-neutral-600">
-                      {lab.question}
-                    </span>
-                  </span>
-                </Link>
-              </motion.li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-100 pt-5">
+          <DiagramGrid items={labs} className="sm:grid-cols-2 lg:grid-cols-3" />
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
             <Link className="landing-text-link" to="/lab/learn">
               All 46 labs <ArrowUpRight size={15} />
             </Link>
