@@ -245,16 +245,19 @@ function allPages() {
 function pageHTML(template: string, page: Page) {
   const { title, description, url } = page.meta;
   const schema = page.schema.length
-    ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': page.schema }).replaceAll('<', '\\u003c')}</script></head>`
-    : '</head>';
+    ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': page.schema }).replaceAll('<', '\\u003c')}</script>`
+    : '';
+  // Readers without JavaScript see the page copy; with JavaScript it stays hidden until React replaces it.
+  const guard =
+    "<script>document.documentElement.classList.add('js')</script><style>.js #root>main{display:none}</style>";
   return template
     .replaceAll('__PAGE_TITLE__', escapeHTML(title))
     .replaceAll('__PAGE_DESCRIPTION__', escapeHTML(description))
     .replaceAll('__PAGE_URL__', escapeHTML(url))
-    .replace('</head>', schema)
+    .replace('</head>', `${schema}${guard}</head>`)
     .replace(
       '<div id="root"></div>',
-      `<div id="root"></div><noscript><main>${page.body}${about}${siteNav}</main></noscript>`,
+      `<div id="root"><main>${page.body}${about}${siteNav}</main></div>`,
     );
 }
 
