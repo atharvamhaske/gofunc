@@ -49,12 +49,12 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph, packageColor } from './flamegraph';
 import type { Event, Lab, Profile, Report, Segment } from './model';
-import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import { importJSON, modes, ns, saveFile, waitingTime } from './model';
 import { applyMeta, labMeta } from './route-meta';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
 import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
+import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import './style.css';
 
 const categoryIcons: Record<string, typeof Layers> = {
@@ -425,9 +425,14 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 
 function LabScrollArea({ children }: { children: React.ReactNode }) {
   return (
-    <div className="view-content lab-scroll-viewport" role="region" aria-label="Experiment results" tabIndex={0}>
+    <section
+      className="view-content lab-scroll-viewport"
+      aria-label="Experiment results"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need focus to scroll this region
+      tabIndex={0}
+    >
       <div className="lab-scroll-content">{children}</div>
-    </div>
+    </section>
   );
 }
 
@@ -526,24 +531,30 @@ export default function App() {
     [error, setError] = useState('');
   const [demo, setDemo] = useState<ReturnType<typeof readWorkerPoolPair>>();
   useEffect(() => {
-    if (window.location.pathname !== '/lab/compare' || new URLSearchParams(window.location.search).get('demo') !== 'worker-pool') return;
+    if (
+      window.location.pathname !== '/lab/compare' ||
+      new URLSearchParams(window.location.search).get('demo') !== 'worker-pool'
+    )
+      return;
     const request = new AbortController();
-    void fetch('/api/demo/worker-pool', {signal: request.signal})
-      .then(response => {
+    void fetch('/api/demo/worker-pool', { signal: request.signal })
+      .then((response) => {
         if (!response.ok) throw new Error('Worker Pool captures unavailable');
         return response.json();
       })
       .then(readWorkerPoolPair)
-      .then(pair => {
+      .then((pair) => {
         if (request.signal.aborted) return;
         setDemo(pair);
         setPrevious(pair[0].report);
         setReport(pair[1].report);
-        setRuns(pair.map(run => run.report));
+        setRuns(pair.map((run) => run.report));
         setSource(pair[1].report.source ?? starter);
         setProgress(100);
       })
-      .catch(err => { if (!request.signal.aborted) setError(String(err)); });
+      .catch((err) => {
+        if (!request.signal.aborted) setError(String(err));
+      });
     return () => request.abort();
   }, []);
   const [sameOriginLocal, setLocal] = useState(false),
@@ -611,7 +622,7 @@ export default function App() {
     } catch (e) {
       setError(
         e instanceof TypeError
-          ? 'Cannot reach the local runner. Check that it is running with this site as its allowed origin. If your browser blocked local network access, allow it in this site\'s settings and try again.'
+          ? "Cannot reach the local runner. Check that it is running with this site as its allowed origin. If your browser blocked local network access, allow it in this site's settings and try again."
           : String(e),
       );
     } finally {
@@ -1020,9 +1031,7 @@ export default function App() {
   const heapPoints = metricPoints(memorySeries[0].category);
   const heapGoalPoints = metricPoints(memorySeries[1].category);
   const waitReasons = [
-    ...new Set(
-      trace?.events.filter((e) => e.to === 'Waiting').map((e) => e.reason ?? '') ?? [],
-    ),
+    ...new Set(trace?.events.filter((e) => e.to === 'Waiting').map((e) => e.reason ?? '') ?? []),
   ].sort();
   const goroutineCounts = useMemo(() => {
     const changes: [number, number][] = [];
@@ -1252,7 +1261,9 @@ export default function App() {
                 ? 'Home'
                 : view === 'Challenges'
                   ? 'Challenges'
-                  : demo?.some(run => run.report === report) ? 'Worker Pool' : (lab?.title ?? 'Scratch experiment')}
+                  : demo?.some((run) => run.report === report)
+                    ? 'Worker Pool'
+                    : (lab?.title ?? 'Scratch experiment')}
             </h1>
           </div>
           {!isHome && report && (
@@ -1267,13 +1278,16 @@ export default function App() {
           )}
         </header>
         {view === 'Compare' && demo && (
-          <WorkerPoolComparison runs={demo} inspect={capture => {
-            setReport(capture);
-            setSource(capture.source ?? starter);
-            setEvent(undefined);
-            setProgress(100);
-            setView('Timeline');
-          }} />
+          <WorkerPoolComparison
+            runs={demo}
+            inspect={(capture) => {
+              setReport(capture);
+              setSource(capture.source ?? starter);
+              setEvent(undefined);
+              setProgress(100);
+              setView('Timeline');
+            }}
+          />
         )}
         {isHome ? (
           <WorkspaceHome
@@ -3014,7 +3028,10 @@ export default function App() {
               <X size={18} />
             </button>
             <div className="grid items-center gap-4 sm:grid-cols-[minmax(110px,1fr)_minmax(0,3fr)] sm:gap-8">
-              <div aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-blue-50 sm:mx-auto sm:size-28">
+              <div
+                aria-hidden="true"
+                className="grid size-14 place-items-center rounded-full bg-blue-50 sm:mx-auto sm:size-28"
+              >
                 <img src="/landing/stovepipe-hat.svg" alt="" className="h-12 w-auto sm:h-24" />
               </div>
               <div className="min-w-0">
@@ -3022,7 +3039,8 @@ export default function App() {
                   {local ? 'Runner settings' : 'Connect a runner'}
                 </Dialog.Title>
                 <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500">
-                  Connect your computer to capture a Go run, or enter an invitation from your lab host.
+                  Connect your computer to capture a Go run, or enter an invitation from your lab
+                  host.
                 </Dialog.Description>
                 <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white [&>button]:aria-pressed:text-neutral-950 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500">
                   <button
@@ -3089,12 +3107,16 @@ export default function App() {
                       {!canPairLocal && (
                         <p className="mt-3 text-[13px] leading-6 text-neutral-600">
                           Stop any paired runner first, then run this command and leave the terminal
-                          open. Local development connects through the API proxy without a token. You
-                          can also open <a href="http://127.0.0.1:7070/lab">the localhost lab</a>.
-                          Website pairing requires an HTTPS page with the exact allowed origin.
+                          open. Local development connects through the API proxy without a token.
+                          You can also open{' '}
+                          <a href="http://127.0.0.1:7070/lab">the localhost lab</a>. Website pairing
+                          requires an HTTPS page with the exact allowed origin.
                         </p>
                       )}
-                      <span role="status" className="text-[12px] text-neutral-500 [overflow-wrap:anywhere]">
+                      <span
+                        role="status"
+                        className="text-[12px] text-neutral-500 [overflow-wrap:anywhere]"
+                      >
                         {commandCopy === 'failed'
                           ? 'Could not copy. Select the command and copy it manually.'
                           : commandCopy === 'copied'
@@ -3138,7 +3160,11 @@ export default function App() {
                       <input
                         type="password"
                         autoComplete="off"
-                        placeholder={runnerKind === 'hosted' ? 'Token from your host' : 'Token from your terminal'}
+                        placeholder={
+                          runnerKind === 'hosted'
+                            ? 'Token from your host'
+                            : 'Token from your terminal'
+                        }
                         value={token}
                         onChange={(e) => setToken(e.target.value)}
                       />
@@ -3712,7 +3738,14 @@ function MemoryTrend({
         <span className="memory-axis-label">0 MiB</span>
         <div className="memory-plot">
           <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="0" x2="1000" y1="160" y2="160" stroke="#e2e8f0" vectorEffect="non-scaling-stroke" />
+            <line
+              x1="0"
+              x2="1000"
+              y1="160"
+              y2="160"
+              stroke="#e2e8f0"
+              vectorEffect="non-scaling-stroke"
+            />
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
@@ -3769,7 +3802,7 @@ function MemoryTrend({
                   } as React.CSSProperties
                 }
                 aria-label={`${item.label}: ${memorySize(point.value ?? 0)} at ${ns(point.time)}`}
-                data-align={x(point.time) < 0.4 ? "start" : "end"}
+                data-align={x(point.time) < 0.4 ? 'start' : 'end'}
                 aria-pressed={point.id === selected}
                 onClick={() => onSelect(point)}
               >

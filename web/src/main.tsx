@@ -14,7 +14,9 @@ const landingSections: Record<string, string> = {
   '/footer': 'footer',
 };
 const Workspace = lazy(() => import('./workspace'));
-const publicSite = import.meta.env.PROD && window.self === window.top &&
+const publicSite =
+  import.meta.env.PROD &&
+  window.self === window.top &&
   ['gofunc.xyz', 'www.gofunc.xyz', 'gofunc.vercel.app'].includes(window.location.hostname);
 
 if (publicSite && import.meta.env.VITE_DATABUDDY_CLIENT_ID) {

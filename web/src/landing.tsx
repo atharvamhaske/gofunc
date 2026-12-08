@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CodeBlock } from './ui/code-block';
 import { GopherDither } from './ui/gopher-dither';
@@ -70,7 +70,9 @@ function LandingPrompt() {
     if (dismissed) return;
     try {
       if (sessionStorage.getItem('gofunc:landing-prompt-dismissed')) return;
-    } catch { /* In restricted browsing, dismissal lasts for this mount. */ }
+    } catch {
+      /* In restricted browsing, dismissal lasts for this mount. */
+    }
     const update = () => setVisible(window.scrollY >= window.innerHeight);
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -85,11 +87,14 @@ function LandingPrompt() {
     setDismissed(true);
     try {
       sessionStorage.setItem('gofunc:landing-prompt-dismissed', '1');
-    } catch { /* Component state still dismisses the prompt. */ }
+    } catch {
+      /* Component state still dismisses the prompt. */
+    }
   }
 
   if (!visible || dismissed) return null;
-  const socialAction = "flex min-h-11 items-center justify-center gap-2 rounded-lg bg-neutral-100 font-medium text-neutral-800 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97]";
+  const socialAction =
+    'flex min-h-11 items-center justify-center gap-2 rounded-lg bg-neutral-100 font-medium text-neutral-800 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97]';
   return (
     <motion.aside
       aria-labelledby="landing-prompt-title"
@@ -99,19 +104,35 @@ function LandingPrompt() {
       className="fixed right-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 w-72 max-w-[calc(100%-24px)] rounded-2xl bg-white p-4 text-neutral-900 shadow-lg ring-1 ring-black/10 sm:right-6 sm:bottom-6"
     >
       <img src="/landing/stovepipe-hat.svg" width="26" height="26" alt="" />
-      <button type="button" onClick={dismiss} aria-label="Dismiss lab prompt" className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2">
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss lab prompt"
+        className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2"
+      >
         <X size={15} />
       </button>
-      <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">Try a Go experiment</h2>
-      <p className="mt-1 text-sm leading-snug text-neutral-600">Follow a goroutine through its first run.</p>
+      <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">
+        Try a Go experiment
+      </h2>
+      <p className="mt-1 text-sm leading-snug text-neutral-600">
+        Follow a goroutine through its first run.
+      </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <a href={repository} aria-label="Star gofunc on GitHub" className={socialAction}>
           <img src="/landing/github.svg" width="14" height="14" alt="" /> Star
         </a>
-        <a href="https://x.com/atharvaxdevs" aria-label="Follow @atharvaxdevs on X" className={socialAction}>
+        <a
+          href="https://x.com/atharvaxdevs"
+          aria-label="Follow @atharvaxdevs on X"
+          className={socialAction}
+        >
           <span aria-hidden="true">𝕏</span> Follow
         </a>
-        <Link to="/lab" className="landing-button primary col-span-2 mt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)]">
+        <Link
+          to="/lab"
+          className="landing-button primary col-span-2 mt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)]"
+        >
           Try now <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
@@ -136,11 +157,56 @@ function LaboratoryPreview() {
 }
 
 const examples = [
-  { icon: Activity, color: 'text-blue-700', title: 'Find the wait', copy: 'Select a blocked interval to see how long a goroutine waited and where it stopped.', detail: 'G24 · channel receive', visual: <div className="flex h-4 gap-1" aria-hidden="true"><i className="w-1/4 rounded bg-blue-400" /><i className="w-1/2 rounded bg-teal-300" /><i className="flex-1 rounded bg-blue-400" /></div> },
-  { icon: Layers, color: 'text-violet-700', title: 'Follow the allocations', copy: 'Open a memory profile and follow the widest stack to the function allocating memory.', detail: 'Allocation profile', visual: <div className="space-y-1 font-mono text-xs"><div className="w-3/4 rounded bg-violet-200 px-2">runtime.mallocgc</div><div className="rounded bg-indigo-100 px-2">All samples</div></div> },
-  { icon: SlidersHorizontal, color: 'text-amber-700', title: 'Test your prediction', copy: 'Give the same batch more workers. Compare when the last job finishes.', detail: 'Example batch · completion time', visual: <div className="space-y-1 font-mono text-xs">{[1, 2].map(count => <div className="flex items-center gap-2" key={count}><span>W×{count}</span><i className={count === 1 ? 'h-2 w-1/2 rounded bg-amber-400' : 'h-2 w-1/4 rounded bg-amber-300'} /><span>{count === 1 ? 20 : 11} ms</span></div>)}</div> },
+  {
+    icon: Activity,
+    color: 'text-blue-700',
+    title: 'Find the wait',
+    copy: 'Select a blocked interval to see how long a goroutine waited and where it stopped.',
+    detail: 'G24 · channel receive',
+    visual: (
+      <div className="flex h-4 gap-1" aria-hidden="true">
+        <i className="w-1/4 rounded bg-blue-400" />
+        <i className="w-1/2 rounded bg-teal-300" />
+        <i className="flex-1 rounded bg-blue-400" />
+      </div>
+    ),
+  },
+  {
+    icon: Layers,
+    color: 'text-violet-700',
+    title: 'Follow the allocations',
+    copy: 'Open a memory profile and follow the widest stack to the function allocating memory.',
+    detail: 'Allocation profile',
+    visual: (
+      <div className="space-y-1 font-mono text-xs">
+        <div className="w-3/4 rounded bg-violet-200 px-2">runtime.mallocgc</div>
+        <div className="rounded bg-indigo-100 px-2">All samples</div>
+      </div>
+    ),
+  },
+  {
+    icon: SlidersHorizontal,
+    color: 'text-amber-700',
+    title: 'Test your prediction',
+    copy: 'Give the same batch more workers. Compare when the last job finishes.',
+    detail: 'Example batch · completion time',
+    visual: (
+      <div className="space-y-1 font-mono text-xs">
+        {[1, 2].map((count) => (
+          <div className="flex items-center gap-2" key={count}>
+            <span>W×{count}</span>
+            <i
+              className={
+                count === 1 ? 'h-2 w-1/2 rounded bg-amber-400' : 'h-2 w-1/4 rounded bg-amber-300'
+              }
+            />
+            <span>{count === 1 ? 20 : 11} ms</span>
+          </div>
+        ))}
+      </div>
+    ),
+  },
 ];
-
 
 export function LandingHeader() {
   return (
@@ -194,21 +260,32 @@ export function Landing() {
               </HeroDitheringContent>
             </HeroDitheringContainer>
           </HeroDitheringRoot>
-          <section className="landing-section dashboard-tour" id="inside" aria-labelledby="dashboard-title">
+          <section
+            className="landing-section dashboard-tour"
+            id="inside"
+            aria-labelledby="dashboard-title"
+          >
             <header>
               <h2 id="dashboard-title">Inside the laboratory</h2>
             </header>
             {window.self === window.top && <LaboratoryPreview />}
             <div id="features" className="mt-12 sm:mt-16">
-              <h2 className="max-w-3xl text-balance text-3xl font-medium tracking-tight sm:text-5xl">See where Go waits, what it allocates, and what changes on the next run.</h2>
+              <h2 className="max-w-3xl text-balance text-3xl font-medium tracking-tight sm:text-5xl">
+                See where Go waits, what it allocates, and what changes on the next run.
+              </h2>
               <div className="mt-6 grid gap-3 md:grid-cols-3">
                 {examples.map(({ icon: Icon, color, title, copy, detail, visual }) => (
-                  <article key={title} className="flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-sky-50 p-5 even:border-violet-100 even:bg-violet-50 last:border-amber-100 last:bg-amber-50">
+                  <article
+                    key={title}
+                    className="flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-sky-50 p-5 even:border-violet-100 even:bg-violet-50 last:border-amber-100 last:bg-amber-50"
+                  >
                     <Icon size={22} className={color} aria-hidden="true" />
                     <h3 className="mt-4 text-xl font-semibold tracking-tight">{title}</h3>
                     <p className="mt-2 mb-5 text-sm leading-relaxed text-slate-600">{copy}</p>
                     <figure className="mt-auto rounded-xl bg-white p-3 ring-1 ring-black/5">
-                      <figcaption className="mb-3 text-xs font-medium text-slate-600">{detail}</figcaption>
+                      <figcaption className="mb-3 text-xs font-medium text-slate-600">
+                        {detail}
+                      </figcaption>
                       {visual}
                     </figure>
                   </article>
@@ -222,16 +299,41 @@ export function Landing() {
             <div>
               <p className="landing-kicker">Local setup</p>
               <h2 id="local-title">Capture your first run.</h2>
-              <p>With Go 1.26.5+ and Bun installed, run these commands to start the lab on your computer. Try Worker Pool first to see when its workers run and wait.</p>
-              <a className="landing-text-link" href={`${repository}/blob/main/docs/RUNBOOK.md`}>Setup guide <ArrowUpRight size={15} /></a>
+              <p>
+                With Go 1.26.5+ and Bun installed, run these commands to start the lab on your
+                computer. Try Worker Pool first to see when its workers run and wait.
+              </p>
+              <a className="landing-text-link" href={`${repository}/blob/main/docs/RUNBOOK.md`}>
+                Setup guide <ArrowUpRight size={15} />
+              </a>
             </div>
             <div className="install-panel">
-              <div className="install-modes" role="group" aria-label="Choose setup commands">
-                <button type="button" aria-pressed={!terminal} onClick={() => setTerminal(false)}>Browser lab</button>
-                <button type="button" aria-pressed={terminal} onClick={() => setTerminal(true)}>Terminal UI</button>
-              </div>
-              <CodeBlock key={String(terminal)} code={commands} language="bash" filename="Shell" mode="light" accent="#2457c6" showLineNumbers={false} />
-              <p>{terminal ? 'Select an experiment in the terminal to capture a run.' : <>When the runner starts, open <code>localhost:7070</code>.</>}</p>
+              <fieldset className="install-modes" aria-label="Choose setup commands">
+                <button type="button" aria-pressed={!terminal} onClick={() => setTerminal(false)}>
+                  Browser lab
+                </button>
+                <button type="button" aria-pressed={terminal} onClick={() => setTerminal(true)}>
+                  Terminal UI
+                </button>
+              </fieldset>
+              <CodeBlock
+                key={String(terminal)}
+                code={commands}
+                language="bash"
+                filename="Shell"
+                mode="light"
+                accent="#2457c6"
+                showLineNumbers={false}
+              />
+              <p>
+                {terminal ? (
+                  'Select an experiment in the terminal to capture a run.'
+                ) : (
+                  <>
+                    When the runner starts, open <code>localhost:7070</code>.
+                  </>
+                )}
+              </p>
             </div>
           </section>
           <LandingFAQ />
@@ -342,8 +444,8 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                 </p>
                 <p>
                   The public website uses Vercel Web Analytics to count visits and page views.
-                  Databuddy also measures page views when configured. Vercel describes the
-                  collected URL, referrer, device, browser, and approximate location data in its{' '}
+                  Databuddy also measures page views when configured. Vercel describes the collected
+                  URL, referrer, device, browser, and approximate location data in its{' '}
                   <a
                     className="text-blue-600 underline underline-offset-4"
                     href="https://vercel.com/docs/analytics/privacy-policy"
