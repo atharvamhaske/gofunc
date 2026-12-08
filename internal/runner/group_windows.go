@@ -1,7 +1,6 @@
 package runner
 
 import (
-	"errors"
 	"os/exec"
 	"unsafe"
 
@@ -36,9 +35,8 @@ func (g *processGroup) add() error {
 	return windows.AssignProcessToJobObject(g.job, process)
 }
 
-// kill also ends the command directly in case it has not joined the job yet.
-func (g *processGroup) kill() error {
-	return errors.Join(windows.TerminateJobObject(g.job, 1), g.cmd.Process.Kill())
-}
+// kill ends every process in the job. A command cancelled before it joins the
+// job is still killed by exec once WaitDelay passes.
+func (g *processGroup) kill() error { return windows.TerminateJobObject(g.job, 1) }
 
 func (g *processGroup) close() { _ = windows.CloseHandle(g.job) }
