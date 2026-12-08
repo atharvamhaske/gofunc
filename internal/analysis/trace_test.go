@@ -70,3 +70,21 @@ func TestRejectMalformedTrace(t *testing.T) {
 		t.Fatal("invalid trace accepted")
 	}
 }
+
+func TestParseTraceKeepsEventsUpToLimit(t *testing.T) {
+	var data bytes.Buffer
+	if err := trace.Start(&data); err != nil {
+		t.Fatal(err)
+	}
+	for range MaxEvents + 1 {
+		trace.Log(context.Background(), "tick", "")
+	}
+	trace.Stop()
+	r, err := ParseTrace(data.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.Incomplete || len(r.Events) != MaxEvents || r.Duration <= 0 {
+		t.Fatalf("incomplete=%v events=%d duration=%d", r.Incomplete, len(r.Events), r.Duration)
+	}
+}

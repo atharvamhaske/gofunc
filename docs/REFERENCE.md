@@ -83,8 +83,8 @@ user permissions. Copies reject symlinks/special files and omit `.git`; external
 workspace modules are not resolved automatically. Commands receive the local
 execution environment. Do not run untrusted repositories locally.
 
-Traces are bounded to 64 MiB and 200,000 events. Truncation and incomplete
-captures are disclosed. Intervals are reconstructed between observed transitions;
+Traces are bounded to 64 MiB and 200,000 events. A longer trace keeps its first
+200,000 events and is marked incomplete. Intervals are reconstructed between observed transitions;
 channel identity, individual message flow, and cross-process clock alignment are
 not inferred. Profile samples are measurements, not exact execution counts.
 

@@ -95,7 +95,9 @@ func ParseTrace(data []byte) (result *Trace, err error) {
 			break
 		}
 		if len(result.Events) == MaxEvents {
-			return nil, fmt.Errorf("trace exceeds %d event limit; capture a shorter interval", MaxEvents)
+			result.Incomplete = true
+			result.Warnings = append(result.Warnings, fmt.Sprintf("Incomplete trace: kept the first %d events. Capture a shorter interval to see the rest.", MaxEvents))
+			break
 		}
 		if len(result.Events) == 0 {
 			origin = e.Time()
