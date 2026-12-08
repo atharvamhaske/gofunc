@@ -28,7 +28,7 @@ Open the browser lab, choose Import a capture, and select the JSON report. In Ti
 
 ## Explore and compare captures
 
-With gofunc v0.2.1 installed, run the demo or compare two captures from the same workload.
+Run the demo or compare two captures from the same workload.
 
 ```sh
 gofunc demo worker-pool
@@ -116,7 +116,7 @@ Use `.trace` or `.out` for execution traces and `.pprof` or `.prof` for profiles
 
 ## CLI releases and Homebrew
 
-[Download v0.2.1](https://github.com/atharvamhaske/gofunc/releases/tag/v0.2.1) for macOS or Linux on ARM64 or AMD64. Each archive contains the CLI, license, and compiled lab. Keep the extracted `lab-ui` directory beside the executable for manual installs. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
+[Download the latest release](https://github.com/atharvamhaske/gofunc/releases/latest) for macOS, Linux or Windows on ARM64 or AMD64. Each archive contains the CLI, license, and compiled lab. Keep the extracted `lab-ui` directory beside the executable for manual installs. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
 
 The [Homebrew tap](https://github.com/atharvamhaske/homebrew-tap) selects the archive for your platform and verifies its checksum. To upgrade an existing installation, run `brew update` followed by `brew upgrade atharvamhaske/tap/gofunc`. To smoke-test an installation, run `brew test atharvamhaske/tap/gofunc`. It runs the Worker Pool lab and checks the resulting trace for events and goroutines.
 
