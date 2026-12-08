@@ -36,6 +36,9 @@ func run(ctx context.Context, args []string) error {
 		return printHelp(os.Stdout)
 	}
 	switch args[0] {
+	case "version", "--version", "-v":
+		_, err := fmt.Println("gofunc", buildVersion())
+		return err
 	case "tui":
 		return inspectTerminal(ctx, args[1:])
 	case "open":

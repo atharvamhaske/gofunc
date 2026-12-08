@@ -25,6 +25,7 @@ const helpText = `gofunc
   attach [-seconds 5] <host:port>  (capture a running service through net/http/pprof)
   request  (JSON request on stdin)
   mcp  (MCP server on stdio for AI assistants)
+  version
 
 Runtime: trace, profile (alias pprof), metrics, scheduler, gc, race, checkptr
 Tests: test, bench, coverage, fuzz -function FuzzName
