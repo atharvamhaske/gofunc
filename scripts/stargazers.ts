@@ -1,8 +1,9 @@
 import { writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 
 // Draws the newest stargazers as round avatars. Images are inlined because GitHub
 // does not load remote images inside an SVG shown in a README.
+const out = process.argv[2];
+if (!out) throw new Error('Usage: bun run scripts/stargazers.ts <out.svg>');
 const repo = process.env.GITHUB_REPOSITORY ?? 'atharvamhaske/gofunc';
 const token = process.env.GITHUB_TOKEN;
 const limit = 160;
@@ -49,5 +50,5 @@ const cells = avatars.map((href, index) => {
   return `<g transform="translate(${x} ${y})"><image width="${size}" height="${size}" href="${href}" clip-path="url(#round)"/><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - 0.5}" fill="none" stroke="#0000001a"/></g>`;
 });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><clipPath id="round"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></clipPath></defs>${cells.join('')}</svg>\n`;
-await writeFile(resolve(import.meta.dir, '../docs/readme/stargazers.svg'), svg);
+await writeFile(out, svg);
 console.log(`Drew ${avatars.length} of ${stars.length} stargazers`);

@@ -197,7 +197,7 @@ Every path returns the same Report JSON, so a capture from any client opens in e
 
 Thank you to everyone who starred gofunc.
 
-[![Stargazers](docs/readme/stargazers.svg)](https://github.com/atharvamhaske/gofunc/stargazers)
+[![Stargazers](https://raw.githubusercontent.com/atharvamhaske/gofunc/stargazers/stargazers.svg)](https://github.com/atharvamhaske/gofunc/stargazers)
 
 <a href="https://star-history.com/#atharvamhaske/gofunc&Date">
   <picture>

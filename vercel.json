@@ -1,6 +1,5 @@
 {
   "buildCommand": "bun run scripts/build-vercel.ts",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs/readme/stargazers.svg'",
   "outputDirectory": "dist",
   "installCommand": "bun install --frozen-lockfile",
   "headers": [

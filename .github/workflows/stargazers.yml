@@ -19,14 +19,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun run scripts/stargazers.ts
+      - run: mkdir "$RUNNER_TEMP/out" && bun run scripts/stargazers.ts "$RUNNER_TEMP/out/stargazers.svg"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit when changed
+      # The image lives alone on the stargazers branch, force-pushed as one commit,
+      # so new stars never grow the history of main.
+      - name: Publish when changed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git diff --quiet docs/readme/stargazers.svg && exit 0
+          out=$RUNNER_TEMP/out
+          if git fetch -q --depth=1 origin stargazers && git show FETCH_HEAD:stargazers.svg | cmp -s - "$out/stargazers.svg"; then exit 0; fi
+          echo '{"git":{"deploymentEnabled":false}}' > "$out/vercel.json"
+          cd "$out"
+          git init -q -b stargazers
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore(readme): update stargazers' docs/readme/stargazers.svg
-          git pull --rebase
-          git push
+          git add .
+          git commit -qm 'chore: update stargazers'
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" stargazers
