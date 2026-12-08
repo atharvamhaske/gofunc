@@ -226,6 +226,9 @@ func traceSummary(b *strings.Builder, r *experiment.Report, t *analysis.Trace) {
 	}
 	var stuck, longest []wait
 	for _, g := range t.Goroutines {
+		if strings.HasPrefix(g.Name, "runtime.") || strings.HasPrefix(g.Name, "runtime/") {
+			continue
+		}
 		for _, s := range g.Segments {
 			if s.State != "Waiting" || s.Event < 0 || s.Event >= len(t.Events) {
 				continue
@@ -240,7 +243,11 @@ func traceSummary(b *strings.Builder, r *experiment.Report, t *analysis.Trace) {
 	}
 	sort.Slice(longest, func(i, j int) bool { return longest[i].s.End-longest[i].s.Start > longest[j].s.End-longest[j].s.Start })
 	line := func(w wait) {
-		fmt.Fprintf(b, "- G%d %s for %s at %s\n", w.g.ID, reasonOf(t, w.s), time.Duration(w.s.End-w.s.Start), w.where)
+		name := ""
+		if w.g.Name != "" {
+			name = " " + w.g.Name
+		}
+		fmt.Fprintf(b, "- G%d%s %s for %s at %s\n", w.g.ID, name, reasonOf(t, w.s), time.Duration(w.s.End-w.s.Start), w.where)
 	}
 	if len(stuck) > 0 {
 		b.WriteString("Still waiting when the capture ended, after at least a tenth of it (possible stuck or leaked goroutines):\n")
