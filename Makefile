@@ -9,7 +9,7 @@ build:
 	$(GO_BUILD) -o bin/gofunc$(shell go env GOEXE) ./cmd/gofunc
 wasm:
 	mkdir -p web/public
-	GOOS=js GOARCH=wasm $(GO_BUILD) -o web/public/trace.wasm ./cmd/tracewasm
+	GOOS=js GOARCH=wasm $(GO_BUILD) -trimpath -ldflags="-s -w" -o web/public/trace.wasm ./cmd/tracewasm
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" web/public/wasm_exec.js
 web: wasm
 	bun run build
