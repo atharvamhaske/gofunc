@@ -132,11 +132,11 @@ make build
 ## Architecture
 
 ```mermaid
-%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 56}}}%%
+%%{init: {"look": "handDrawn", "theme": "base", "themeVariables": {"fontSize": "15px", "lineColor": "#495057", "clusterBkg": "#f3f0ff", "clusterBorder": "#7048e8", "edgeLabelBackground": "#ffffff"}, "flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 56}}}%%
 flowchart LR
-  Web["Lab UI<br/>static site on Vercel"]
-  TUI["Terminal UI<br/>OpenTUI on Bun"]
-  AI["AI assistant<br/>MCP client"]
+  Web["Lab UI"]
+  TUI["Terminal UI"]
+  AI["AI assistant"]
   CLI["gofunc CLI<br/>lab, run, inspect"]
 
   Worker["Web Worker<br/>analysis in trace.wasm"]
@@ -164,6 +164,19 @@ flowchart LR
   CLI --> Exp
   MCP -- "attach" --> Service
   CLI -- "attach" --> Service
+
+  classDef client fill:#dbe4ff,stroke:#4263eb,color:#1c2a6b
+  classDef browser fill:#c5f6fa,stroke:#0c8599,color:#0b4f59
+  classDef local fill:#d3f9d8,stroke:#2f9e44,color:#1b5e2b
+  classDef hosted fill:#ffe8cc,stroke:#e8590c,color:#7a2e06
+  classDef engine fill:#e5dbff,stroke:#7048e8,color:#3b1f8f
+  classDef service fill:#fff3bf,stroke:#f08c00,color:#6b4200
+  class Web,TUI,AI,CLI client
+  class Worker browser
+  class Serve,Req,MCP local
+  class HServe,Docker hosted
+  class Exp,Run,Ana engine
+  class Service service
 ```
 
 Every path returns the same Report JSON, so a capture from any client opens in every viewer.
