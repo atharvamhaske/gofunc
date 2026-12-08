@@ -1,5 +1,3 @@
-//go:build darwin || linux
-
 // Package runner executes trusted local commands in disposable repository copies.
 // It is not a security sandbox: commands retain the user's filesystem and network access.
 package runner
@@ -15,7 +13,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -106,15 +103,24 @@ func Run(ctx context.Context, opts Options) (result Result, err error) {
 	cmd.Dir = work
 	cmd.Env = append([]string{}, opts.Env...)
 	cmd.Stdout, cmd.Stderr = output, output
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	cmd.Cancel = func() error { return killGroup(cmd.Process.Pid) }
+	group, err := newProcessGroup(cmd)
+	if err != nil {
+		return result, fmt.Errorf("create process group: %w", err)
+	}
+	defer group.close()
+	cmd.Cancel = group.kill
 	cmd.WaitDelay = 250 * time.Millisecond
 	start := time.Now()
 	if err := cmd.Start(); err != nil {
 		return result, fmt.Errorf("start command: %w", err)
 	}
+	if err := group.add(); err != nil {
+		_ = group.kill()
+		_ = cmd.Wait()
+		return result, fmt.Errorf("join process group: %w", err)
+	}
 	waitErr := cmd.Wait()
-	killErr := killGroup(cmd.Process.Pid)
+	killErr := group.kill()
 	result.Duration = time.Since(start)
 	result.ExitCode = cmd.ProcessState.ExitCode()
 	result.Output, result.OutputTruncated = output.buffer.String(), output.truncated
@@ -126,14 +132,6 @@ func Run(ctx context.Context, opts Options) (result Result, err error) {
 		err = errors.Join(err, fmt.Errorf("clean up process group: %w", killErr))
 	}
 	return result, errors.Join(err, ctx.Err())
-}
-
-func killGroup(pid int) error {
-	err := syscall.Kill(-pid, syscall.SIGKILL)
-	if errors.Is(err, syscall.ESRCH) {
-		return os.ErrProcessDone
-	}
-	return err
 }
 
 func copyRepository(ctx context.Context, source, dest string, opts Options) error {
