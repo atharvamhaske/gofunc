@@ -1,0 +1,32 @@
+name: Stargazers
+
+on:
+  watch:
+    types: [started]
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stargazers
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun run scripts/stargazers.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit when changed
+        run: |
+          git diff --quiet docs/readme/stargazers.svg && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(readme): update stargazers' docs/readme/stargazers.svg
+          git pull --rebase
+          git push

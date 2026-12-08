@@ -193,6 +193,19 @@ Every path returns the same Report JSON, so a capture from any client opens in e
 - For supported tools, hosted execution, distributed captures, and evidence limits, read the [technical reference](docs/REFERENCE.md).
 - For a browser-to-runner smoke test and the release checklist, follow the [end-to-end test runbook](docs/E2E-RUNBOOK.md).
 
+## Stargazers
+
+Thank you to everyone who starred gofunc.
+
+[![Stargazers](docs/readme/stargazers.svg)](https://github.com/atharvamhaske/gofunc/stargazers)
+
+<a href="https://star-history.com/#atharvamhaske/gofunc&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=atharvamhaske/gofunc&type=Date&theme=dark" />
+    <img alt="Star history of gofunc" src="https://api.star-history.com/svg?repos=atharvamhaske/gofunc&type=Date" />
+  </picture>
+</a>
+
 ## License
 
 gofunc is free and open source under the [MIT license](LICENSE). Third-party code, fonts, and artwork retain their respective notices.
