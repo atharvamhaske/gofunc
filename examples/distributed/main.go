@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -47,17 +48,21 @@ func run() error {
 	go func() { served <- server.Serve(listener) }()
 	executable, err := os.Executable()
 	if err != nil {
-		_ = server.Close()
-		<-served
-		return err
+		return errors.Join(err, stop(server, served))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "client", "http://"+listener.Addr().String())
 	command.Stdout, command.Stderr = os.Stdout, os.Stderr
 	err = command.Run()
-	_ = server.Close()
-	<-served
+	return errors.Join(err, stop(server, served))
+}
+
+func stop(server *http.Server, served <-chan error) error {
+	err := server.Close()
+	if serveErr := <-served; !errors.Is(serveErr, http.ErrServerClosed) {
+		err = errors.Join(err, serveErr)
+	}
 	return err
 }
 

@@ -62,7 +62,7 @@ func showCaptures(output string, views []captureView) error {
 	err = tpl.Execute(f, views)
 	closeErr := f.Close()
 	if err = errors.Join(err, closeErr); err != nil {
-		os.Remove(f.Name())
+		_ = os.Remove(f.Name())
 		return err
 	}
 	fmt.Fprintln(os.Stderr, "Capture dashboard:", f.Name())

@@ -79,7 +79,7 @@ func printError(w io.Writer, err error) {
 	if useColor(w) {
 		label = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FBBF24")).Render(label)
 	}
-	fmt.Fprintln(w, label, err)
+	_, _ = fmt.Fprintln(w, label, err)
 }
 
 func useColor(w io.Writer) bool {

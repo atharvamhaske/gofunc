@@ -22,7 +22,7 @@ func readCapture(path string) (*experiment.Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	data, err := io.ReadAll(io.LimitReader(f, analysis.MaxArtifactBytes+1))
 	if err != nil {
 		return nil, err
@@ -120,9 +120,9 @@ func diffCaptures(args []string, out io.Writer) error {
 	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
 	line := func(fields ...string) {
 		if *md {
-			fmt.Fprintln(tw, "| "+strings.Join(fields, " | ")+" |")
+			_, _ = fmt.Fprintln(tw, "| "+strings.Join(fields, " | ")+" |")
 		} else {
-			fmt.Fprintln(tw, strings.Join(fields, "\t"))
+			_, _ = fmt.Fprintln(tw, strings.Join(fields, "\t"))
 		}
 	}
 	line("Metric", "Before", "After", "Change")

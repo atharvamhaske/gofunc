@@ -109,7 +109,7 @@ func serveDemo(ctx context.Context, static string, reports []*experiment.Report,
 	})}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(listener) }()
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 	url := "http://" + addr + "/lab/compare?demo=worker-pool"
 	fmt.Fprintln(os.Stderr, "Worker Pool lab:", url)
 	fmt.Fprintln(os.Stderr, "Press Ctrl+C to stop the local lab.")

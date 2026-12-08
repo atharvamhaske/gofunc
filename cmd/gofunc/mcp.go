@@ -138,8 +138,7 @@ func saveReport(r *experiment.Report) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer f.Close()
-	if err = json.NewEncoder(f).Encode(r); err != nil {
+	if err = errors.Join(json.NewEncoder(f).Encode(r), f.Close()); err != nil {
 		return "", err
 	}
 	return f.Name(), nil
@@ -153,7 +152,7 @@ func loadCapture(path string) (*experiment.Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	data, err := io.ReadAll(io.LimitReader(f, analysis.MaxArtifactBytes+1))
 	if err != nil {
 		return nil, err
