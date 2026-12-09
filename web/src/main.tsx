@@ -5,13 +5,13 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ComparePage } from './compare';
 import { Landing, PolicyPage } from './landing';
+import { McpPage } from './mcp-page';
 import { applyMeta, pageMeta } from './route-meta';
 import './style.css';
 
 const landingSections: Record<string, string> = {
   '/inside': 'inside',
   '/local': 'local',
-  '/mcp': 'mcp',
   '/footer': 'footer',
 };
 const Workspace = lazy(() => import('./workspace'));
@@ -87,6 +87,7 @@ function AppRoutes() {
           <Route path="/terms" element={<PolicyPage kind="terms" />} />
           <Route path="/data-policy" element={<PolicyPage kind="data-policy" />} />
           <Route path="/vs/:rival" element={<ComparePage />} />
+          <Route path="/mcp" element={<McpPage />} />
           <Route path="/lab/:view?" element={<Workspace />} />
           <Route path="/labs/:labId" element={<Workspace />} />
           <Route path="/challenges/:challengeId" element={<Workspace />} />

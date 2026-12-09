@@ -1,9 +1,10 @@
 import { Tabs } from '@base-ui/react/tabs';
-import { Check, Copy, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { cn } from '../lib/utils';
 import { DitherField } from './dither-field';
-import { PixelSprite, type sprites } from './pixel-sprite';
+import type { sprites } from './pixel-sprite';
 
 const installs = [
   { name: 'Homebrew', code: 'brew install atharvamhaske/tap/gofunc' },
@@ -59,22 +60,7 @@ const editors: { name: string; lead: string; file?: string; code: string; check:
   },
 ];
 
-const works = [
-  'Trace the worker-pool lab. Which goroutines waited longest?',
-  'Run go test ./... in this repo under the tracer. What blocks?',
-  'Attach to localhost:6060 for 10 seconds. Is anything stuck?',
-  'Diff before.json and after.json. What changed?',
-];
-
-const fails = [
-  { ask: 'Profile my Node.js service', why: 'gofunc only runs Go code.' },
-  {
-    ask: 'Attach to my server',
-    why: 'attach needs the service to import net/http/pprof.',
-  },
-];
-
-const tools: { name: string; copy: string; art: keyof typeof sprites; color: string }[] = [
+export const tools: { name: string; copy: string; art: keyof typeof sprites; color: string }[] = [
   {
     name: 'list_labs',
     copy: 'Lists the 46 built-in concurrency labs.',
@@ -107,7 +93,7 @@ const tools: { name: string; copy: string; art: keyof typeof sprites; color: str
   },
 ];
 
-function Kbd({ children }: { children: ReactNode }) {
+export function Kbd({ children }: { children: ReactNode }) {
   return (
     <kbd className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[12px] text-foreground ring-1 ring-border">
       {children}
@@ -115,7 +101,7 @@ function Kbd({ children }: { children: ReactNode }) {
   );
 }
 
-function Snippet({ code, file }: { code: string; file?: string }) {
+export function Snippet({ code, file }: { code: string; file?: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -197,6 +183,100 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 const prose = 'mt-1.5! mb-0! text-[14px]! leading-relaxed! text-muted-foreground!';
 
+export function McpSetup() {
+  return (
+    <ol className="m-0 list-none p-0">
+      <Step n={1} title="Install gofunc">
+        <p className={prose}>
+          One binary. Install Go 1.26 or later too, so gofunc can compile what it runs.
+        </p>
+        <Choice
+          label="Install with"
+          items={installs.map(({ name, code }) => ({ name, body: <Snippet code={code} /> }))}
+        />
+      </Step>
+      <Step n={2} title="Connect your editor">
+        <p className={prose}>
+          gofunc talks MCP over stdio. Pick your editor, add the server, then restart it.
+        </p>
+        <Choice
+          label="Editor"
+          items={editors.map(({ name, lead, file, code, check }) => ({
+            name,
+            body: (
+              <div className="grid gap-3">
+                <p className="m-0! text-[13px]! text-muted-foreground!">{lead}</p>
+                <Snippet code={code} file={file} />
+                <p className="m-0! flex items-start gap-2 text-[13px]! leading-relaxed! text-muted-foreground!">
+                  <Check
+                    size={15}
+                    className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                  <span>{check}</span>
+                </p>
+              </div>
+            ),
+          }))}
+        />
+      </Step>
+    </ol>
+  );
+}
+
+export function McpExample({ className }: { className?: string }) {
+  return (
+    <figure
+      className={cn('relative m-0 min-w-0 overflow-hidden rounded-3xl p-4 sm:p-8', className)}
+    >
+      <DitherField />
+      <div className="relative grid gap-3 rounded-2xl bg-background p-4 shadow-[0_8px_30px_#1d4ed81f] ring-1 ring-transparent sm:p-5 dark:ring-border">
+        <p className="m-0! max-w-[88%] justify-self-end rounded-2xl rounded-br-md bg-blue-600 px-4 py-2.5 text-[14px] leading-snug text-white!">
+          Run the broken goroutine leak lab. Why does it leak?
+        </p>
+        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+          <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
+          <b className="font-medium text-foreground">gofunc</b> ran the lab
+          <span className="ml-auto text-[12px]">766 ms</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {['Trace captured', '10 goroutines', '86 events'].map((chip) => (
+            <span
+              key={chip}
+              className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-1 text-[12px] font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+            >
+              <Check size={12} strokeWidth={3} aria-hidden="true" />
+              {chip}
+            </span>
+          ))}
+        </div>
+        <div className="flex items-center gap-3 rounded-xl bg-muted px-3.5 py-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-[12px] font-semibold text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
+            G38
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-medium text-foreground">
+              Still waiting at the end
+            </span>
+            <span className="block text-[13px] text-muted-foreground">chan send at main.go:23</span>
+          </span>
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[12px] font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
+            52.3 ms
+          </span>
+        </div>
+        <p className="m-0! text-[14px] leading-relaxed text-neutral-700! dark:text-neutral-300!">
+          G38 is the producer. Main took one value and nothing else receives, so the send never
+          completes and the goroutine lives until the process exits. Select on ctx.Done() to let it
+          stop.
+        </p>
+      </div>
+      <figcaption className="relative mt-3 w-fit rounded-full bg-background/90 px-2.5 py-1 text-[12px] text-muted-foreground">
+        From a real run of the goroutine leak lab.
+      </figcaption>
+    </figure>
+  );
+}
+
 export function LandingMCP() {
   return (
     <section
@@ -214,157 +294,22 @@ export function LandingMCP() {
         <p className="mb-0! max-w-lg dark:text-muted-foreground!">
           gofunc runs your code, records what the runtime did, and hands your assistant a short
           summary: which goroutines waited, on what, and where. Connect it from Claude Code, Cursor,
-          VS Code or Codex in three steps.
+          VS Code or Codex in two steps.
         </p>
       </div>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <ol className="m-0 list-none p-0">
-          <Step n={1} title="Install gofunc">
-            <p className={prose}>
-              One binary. Install Go 1.26 or later too, so gofunc can compile what it runs.
-            </p>
-            <Choice
-              label="Install with"
-              items={installs.map(({ name, code }) => ({ name, body: <Snippet code={code} /> }))}
-            />
-          </Step>
-          <Step n={2} title="Connect your editor">
-            <p className={prose}>
-              gofunc talks MCP over stdio. Pick your editor, add the server, then restart it.
-            </p>
-            <Choice
-              label="Editor"
-              items={editors.map(({ name, lead, file, code, check }) => ({
-                name,
-                body: (
-                  <div className="grid gap-3">
-                    <p className="m-0! text-[13px]! text-muted-foreground!">{lead}</p>
-                    <Snippet code={code} file={file} />
-                    <p className="m-0! flex items-start gap-2 text-[13px]! leading-relaxed! text-muted-foreground!">
-                      <Check
-                        size={15}
-                        className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                        aria-hidden="true"
-                      />
-                      <span>{check}</span>
-                    </p>
-                  </div>
-                ),
-              }))}
-            />
-          </Step>
-          <Step n={3} title="Ask in plain words">
-            <p className={prose}>
-              Your assistant picks the tool. Name a lab, a package, a running service or two saved
-              reports.
-            </p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-muted p-4">
-                <p className="m-0! flex items-center gap-1.5 text-[12px]! font-medium text-emerald-700! dark:text-emerald-400!">
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" /> Works
-                </p>
-                <ul className="m-0 mt-3 grid list-none gap-2 p-0">
-                  {works.map((ask) => (
-                    <li
-                      key={ask}
-                      className="rounded-lg bg-background px-3 py-2 text-[13px] leading-snug text-foreground ring-1 ring-border"
-                    >
-                      {ask}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-xl bg-muted p-4">
-                <p className="m-0! flex items-center gap-1.5 text-[12px]! font-medium text-red-700! dark:text-red-400!">
-                  <X size={14} strokeWidth={2.5} aria-hidden="true" /> Won't work
-                </p>
-                <ul className="m-0 mt-3 grid list-none gap-2 p-0">
-                  {fails.map(({ ask, why }) => (
-                    <li key={ask} className="grid gap-1">
-                      <span className="rounded-lg bg-background px-3 py-2 text-[13px] leading-snug text-muted-foreground line-through decoration-muted-foreground/40 ring-1 ring-border">
-                        {ask}
-                      </span>
-                      <span className="px-1 text-[12px] leading-snug text-muted-foreground">
-                        {why}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Step>
-        </ol>
-
-        <figure className="relative m-0 min-w-0 self-start overflow-hidden rounded-3xl p-4 sm:p-8 lg:sticky lg:top-6">
-          <DitherField />
-          <div className="relative grid gap-3 rounded-2xl bg-background p-4 shadow-[0_8px_30px_#1d4ed81f] ring-1 ring-transparent sm:p-5 dark:ring-border">
-            <p className="m-0! max-w-[88%] justify-self-end rounded-2xl rounded-br-md bg-blue-600 px-4 py-2.5 text-[14px] leading-snug text-white!">
-              Run the broken goroutine leak lab. Why does it leak?
-            </p>
-            <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-              <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
-              <b className="font-medium text-foreground">gofunc</b> ran the lab
-              <span className="ml-auto text-[12px]">766 ms</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {['Trace captured', '10 goroutines', '86 events'].map((chip) => (
-                <span
-                  key={chip}
-                  className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-1 text-[12px] font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                >
-                  <Check size={12} strokeWidth={3} aria-hidden="true" />
-                  {chip}
-                </span>
-              ))}
-            </div>
-            <div className="flex items-center gap-3 rounded-xl bg-muted px-3.5 py-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-[12px] font-semibold text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
-                G38
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-medium text-foreground">
-                  Still waiting at the end
-                </span>
-                <span className="block text-[13px] text-muted-foreground">
-                  chan send at main.go:23
-                </span>
-              </span>
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[12px] font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
-                52.3 ms
-              </span>
-            </div>
-            <p className="m-0! text-[14px] leading-relaxed text-neutral-700! dark:text-neutral-300!">
-              G38 is the producer. Main took one value and nothing else receives, so the send never
-              completes and the goroutine lives until the process exits. Select on ctx.Done() to let
-              it stop.
-            </p>
-          </div>
-          <figcaption className="relative mt-3 w-fit rounded-full bg-background/90 px-2.5 py-1 text-[12px] text-muted-foreground">
-            From a real run of the goroutine leak lab.
-          </figcaption>
-        </figure>
+        <div className="min-w-0">
+          <McpSetup />
+          <Link
+            to="/mcp"
+            className="mt-8 ml-11 inline-flex items-center gap-1 text-[14px] font-medium text-blue-700 no-underline hover:underline dark:text-blue-400"
+          >
+            Tools, prompts and limits <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        <McpExample className="self-start lg:sticky lg:top-6" />
       </div>
-
-      <h3 className="mt-16 mb-4 text-lg font-semibold tracking-tight text-foreground">
-        Five tools, one job each
-      </h3>
-      <ul className="m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-border bg-border p-0 sm:grid-cols-2 lg:grid-cols-5">
-        {tools.map(({ name, copy, art, color }) => (
-          <li key={name} className="bg-background p-5 sm:last:col-span-2 lg:last:col-span-1">
-            <PixelSprite art={art} color={color} size={24} />
-            <span className="mt-4 block font-mono text-[13px] font-medium text-foreground">
-              {name}
-            </span>
-            <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">
-              {copy}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className={cn(prose, 'mt-4! text-[12px]!')}>
-        Runs on your computer over stdio. run executes code with your user permissions.
-      </p>
     </section>
   );
 }
