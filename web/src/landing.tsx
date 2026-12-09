@@ -2,6 +2,7 @@ import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star, X } from 'luci
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { cn } from './lib/utils';
 import { CodeBlock } from './ui/code-block';
 import { GopherDither } from './ui/gopher-dither';
 import {
@@ -21,11 +22,42 @@ import { ThemeToggle } from './ui/theme-toggle';
 import './landing.css';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
+
+// The last known star count, kept so a GitHub rate limit never hides it.
+const starsKey = 'gofunc-stars';
+const starsMaxAge = 60 * 60 * 1000;
+function cachedStars(): { count: number; at: number } | undefined {
+  try {
+    const cached = JSON.parse(localStorage.getItem(starsKey) ?? 'null');
+    return Number.isSafeInteger(cached?.count) ? cached : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Shared by every header button so heights, radii and type stay in step.
+const navButton =
+  'inline-flex h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.97] max-[540px]:h-[32px] max-[540px]:gap-1 max-[540px]:rounded-lg max-[540px]:px-2.5 max-[540px]:text-[12px]';
+const navSecondary =
+  'border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_2px_#0000000d] hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800';
+const navPrimary =
+  'border-blue-700 bg-blue-600 text-white! shadow-[inset_0_1px_0_#ffffff33,0_1px_2px_#17213a30] hover:bg-blue-700 dark:border-blue-400/40 dark:bg-blue-500 dark:hover:bg-blue-600';
+
+function GitHubMark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 98 96" fill="currentColor" aria-hidden="true">
+      <path d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 0 48.9043 0C21.8203 0 0 22.1074 0 49.1914C0 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z" />
+    </svg>
+  );
+}
+
 function GitHubStarLink() {
-  const [stars, setStars] = useState<number>();
+  const [stars, setStars] = useState(() => cachedStars()?.count);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    const cached = cachedStars();
+    if (cached && Date.now() - cached.at < starsMaxAge) return;
     const controller = new AbortController();
     async function loadStars() {
       const response = await fetch('https://api.github.com/repos/atharvamhaske/gofunc', {
@@ -33,7 +65,11 @@ function GitHubStarLink() {
       });
       if (!response.ok) return;
       const { stargazers_count: count } = await response.json();
-      if (Number.isSafeInteger(count) && count >= 0) setStars(count);
+      if (!Number.isSafeInteger(count) || count < 0) return;
+      setStars(count);
+      try {
+        localStorage.setItem(starsKey, JSON.stringify({ count, at: Date.now() }));
+      } catch {}
     }
     // The repository link also works while GitHub is unavailable or rate-limited.
     void loadStars().catch(() => {});
@@ -43,17 +79,17 @@ function GitHubStarLink() {
   return (
     <motion.a
       href={repository}
-      className="nav-github"
+      className={cn(navButton, navSecondary, 'nav-github max-[540px]:w-[32px] max-[540px]:px-0')}
       whileTap={reduceMotion ? undefined : { scale: 0.97 }}
       transition={{ duration: 0.14, ease: 'easeOut' }}
     >
       <span className="github-morph" aria-hidden="true">
-        <img src="/landing/github.svg" width="20" height="20" alt="" />
-        <Star size={22} fill="currentColor" />
+        <GitHubMark size={18} />
+        <Star size={18} fill="currentColor" />
       </span>
       <span className="sr-only">Star gofunc on GitHub</span>
       {stars !== undefined && (
-        <span className="star-count">
+        <span className="star-count inline-flex max-[540px]:hidden">
           <span className="star-digits">{stars.toLocaleString()}</span>
           <span className="sr-only"> stars</span>
         </span>
@@ -121,7 +157,7 @@ function LandingPrompt() {
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <a href={repository} aria-label="Star gofunc on GitHub" className={socialAction}>
-          <img src="/landing/github.svg" width="14" height="14" alt="" /> Star
+          <GitHubMark size={14} /> Star
         </a>
         <a
           href="https://x.com/atharvaxdevs"
@@ -217,14 +253,23 @@ export function LandingHeader() {
       <Link className="landing-brand" to="/" aria-label="gofunc.xyz home">
         <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
         <span className="landing-wordmark">
-          gofunc<span className="landing-domain">.xyz</span>
+          gofunc<span className="landing-domain max-[340px]:hidden">.xyz</span>
         </span>
       </Link>
-      <nav aria-label="Main navigation">
-        <ThemeToggle className="size-11 rounded-[11px] border border-[var(--landing-control)] bg-[var(--landing-paper)] hover:bg-[var(--landing-hover)] max-[540px]:size-[30px] max-[540px]:rounded-[7px] max-[540px]:[&_svg]:size-4" />
+      <nav
+        aria-label="Main navigation"
+        className="flex items-center gap-2 max-[540px]:gap-1.5 max-[380px]:gap-1"
+      >
+        <ThemeToggle
+          className={cn(
+            navButton,
+            navSecondary,
+            'size-[40px] px-0 max-[540px]:size-[32px] max-[540px]:px-0 max-[540px]:[&_svg]:size-4',
+          )}
+        />
         <GitHubStarLink />
-        <Link className="landing-button primary" to="/lab">
-          Open lab <ArrowUpRight size={15} />
+        <Link className={cn(navButton, navPrimary)} to="/lab">
+          Open lab <ArrowUpRight size={14} aria-hidden="true" className="max-[380px]:hidden" />
         </Link>
       </nav>
     </header>
@@ -355,16 +400,7 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
   return (
     <div className="landing-page">
       <div className="landing-frame">
-        <header className="landing-nav">
-          <Link className="landing-brand" to="/inside" aria-label="gofunc.xyz home">
-            <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
-            <span>gofunc.xyz</span>
-          </Link>
-          <nav aria-label="Main navigation" className="flex items-center gap-4">
-            <ThemeToggle className="size-11 rounded-[11px] border border-[var(--landing-control)] bg-[var(--landing-paper)] hover:bg-[var(--landing-hover)] max-[540px]:size-[30px] max-[540px]:rounded-[7px] max-[540px]:[&_svg]:size-4" />
-            <Link to="/lab">Open laboratory</Link>
-          </nav>
-        </header>
+        <LandingHeader />
         <main className="mx-auto w-full max-w-[760px] px-5 py-10 sm:px-8 sm:py-16">
           <nav
             aria-label="Policies"
