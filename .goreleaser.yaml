@@ -1,0 +1,63 @@
+version: 2
+
+project_name: gofunc
+# The web build already owns dist/, so release output goes elsewhere.
+dist: .goreleaser
+
+before:
+  hooks:
+    - bun install --frozen-lockfile
+    - make web
+    - rm -rf lab-ui
+    - cp -R dist lab-ui
+
+builds:
+  - main: ./cmd/gofunc
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: true
+    files:
+      - LICENSE
+      - lab-ui
+
+checksum:
+  name_template: SHA256SUMS
+
+changelog:
+  use: github-native
+
+brews:
+  - repository:
+      owner: atharvamhaske
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: https://gofunc.xyz
+    description: Capture and inspect Go runtime traces and profiles
+    license: MIT
+    dependencies:
+      - name: go
+    install: |
+      bin.install "gofunc"
+      pkgshare.install "lab-ui"
+    test: |
+      assert_path_exists pkgshare/"lab-ui/index.html"
+      report = JSON.parse(shell_output("#{bin}/gofunc lab worker-pool -mode trace"))
+      assert_equal 0, report.fetch("exitCode")
+      assert_equal "trace", report.fetch("mode")
+      refute_empty report.fetch("trace").fetch("events")
+      refute_empty report.fetch("trace").fetch("goroutines")

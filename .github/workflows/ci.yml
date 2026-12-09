@@ -52,3 +52,20 @@ jobs:
       - run: bun run check:tui
       - run: bun test tui/app.test.tsx web/src/model.test.ts
       - run: make web
+
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: oven-sh/setup-bun@v2
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          args: release --snapshot --clean
+        env:
+          HOMEBREW_TAP_TOKEN: unused-in-snapshots

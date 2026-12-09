@@ -15,3 +15,5 @@ web/public/wasm_exec.js
 .env*
 
 /aeo/
+/.goreleaser/
+/lab-ui/
