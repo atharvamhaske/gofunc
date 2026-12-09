@@ -7,6 +7,44 @@ import { IconVolumeUpOutline18 as Volume2 } from 'nucleo-ui-essential-outline-18
 import { useEffect, useRef, useState } from 'react';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const eyeWhite = 230;
+const pupilReach = 16;
+
+// Marks pixels that are not eye white but have eye white within reach on all four sides:
+// the pupils. Dark mode leaves them unlit so the eyes keep dark pupils on a white eye.
+function enclosedByWhite(white: Uint8Array, width: number, height: number) {
+  const left = new Int32Array(width * height);
+  const right = new Int32Array(width * height);
+  const up = new Int32Array(width * height);
+  const down = new Int32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    let seen = -1e6;
+    for (let x = 0; x < width; x++) left[y * width + x] = white[y * width + x] ? (seen = x) : seen;
+    seen = 1e6;
+    for (let x = width - 1; x >= 0; x--)
+      right[y * width + x] = white[y * width + x] ? (seen = x) : seen;
+  }
+  for (let x = 0; x < width; x++) {
+    let seen = -1e6;
+    for (let y = 0; y < height; y++) up[y * width + x] = white[y * width + x] ? (seen = y) : seen;
+    seen = 1e6;
+    for (let y = height - 1; y >= 0; y--)
+      down[y * width + x] = white[y * width + x] ? (seen = y) : seen;
+  }
+  const enclosed = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      enclosed[i] = Number(
+        !white[i] &&
+          x - left[i] <= pupilReach &&
+          right[i] - x <= pupilReach &&
+          y - up[i] <= pupilReach &&
+          down[i] - y <= pupilReach,
+      );
+    }
+  return enclosed;
+}
 export function GopherDither() {
   const [sound, setSound] = useState(false);
   const [soundError, setSoundError] = useState('');
@@ -85,15 +123,10 @@ export function GopherDither() {
       .getPropertyValue('--landing-accent-rgb')
       .split(',')
       .map(Number);
-    // Dark mode dithers the light pixels instead of the dark ones, so the gopher stays a
-    // positive image (white eyes, dark pupils) rather than a photographic negative. The cube
-    // thins the mid-tone body so it reads as light as the light-mode version.
+    // Dark mode draws the same line-art dither as light mode in light ink, but keeps the eye
+    // whites lit and the pupils dark, so the eyes do not turn into a photographic negative.
     const tone = dark ? 235 : 35;
     const paper = dark ? 17 : 250;
-    const backdrop = dark ? 0 : 255;
-    // The dark body is dense, so its hover blue is softened toward the surface and skips the
-    // white eyes and teeth; that keeps it a tint, like the sparse blue dots in light mode.
-    const hover = dark ? accent.map((c) => Math.round(c * 0.6 + paper * 0.4)) : accent;
     const context = target.getContext('2d');
     if (!context) {
       setFailed(true);
@@ -162,24 +195,29 @@ export function GopherDither() {
         }
         function paint() {
           const output = ctx.getImageData(0, 0, composite.width, composite.height);
-          for (let y = 0; y < output.height; y++)
-            for (let x = 0; x < output.width; x++) {
-              const offset = (y * output.width + x) * 4;
-              const alpha = output.data[offset + 3] / 255;
-              const luminance =
-                (output.data[offset] * 0.2126 +
-                  output.data[offset + 1] * 0.7152 +
-                  output.data[offset + 2] * 0.0722) *
-                  alpha +
-                backdrop * (1 - alpha);
-              const ink =
-                (dark ? 1 - (luminance / 255) ** 3 : luminance / 255) <
-                (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-              const blue = highlighted.current && luminance > 65 && (!dark || luminance < 230);
-              output.data[offset] = ink ? (blue ? hover[0] : tone) : paper;
-              output.data[offset + 1] = ink ? (blue ? hover[1] : tone) : paper;
-              output.data[offset + 2] = ink ? (blue ? hover[2] : tone) : paper;
-              output.data[offset + 3] = 255;
+          const { width, height, data } = output;
+          const lum = new Float32Array(width * height);
+          const white = new Uint8Array(width * height);
+          for (let i = 0; i < width * height; i++) {
+            const alpha = data[i * 4 + 3] / 255;
+            lum[i] =
+              (data[i * 4] * 0.2126 + data[i * 4 + 1] * 0.7152 + data[i * 4 + 2] * 0.0722) * alpha +
+              255 * (1 - alpha);
+            white[i] = Number(alpha > 0.5 && lum[i] > eyeWhite);
+          }
+          const pupil = dark ? enclosedByWhite(white, width, height) : undefined;
+          for (let y = 0; y < height; y++)
+            for (let x = 0; x < width; x++) {
+              const i = y * width + x;
+              // Light dots on black read heavier than dark dots on white, so dark mode thins them.
+              const level = dark ? Math.min(1, (lum[i] / 255) * 1.1) : lum[i] / 255;
+              const dithered = level < (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+              const ink = pupil ? (white[i] || dithered) && !pupil[i] : dithered;
+              const blue = highlighted.current && lum[i] > 65 && !(dark && white[i]);
+              data[i * 4] = ink ? (blue ? accent[0] : tone) : paper;
+              data[i * 4 + 1] = ink ? (blue ? accent[1] : tone) : paper;
+              data[i * 4 + 2] = ink ? (blue ? accent[2] : tone) : paper;
+              data[i * 4 + 3] = 255;
             }
           context!.putImageData(output, 0, 0);
         }
