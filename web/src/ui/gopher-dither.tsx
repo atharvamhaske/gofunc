@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const eyeWhite = 230;
+const eyeDensity = 0.75;
 const pupilReach = 16;
 
 // Marks pixels that are not eye white but have eye white within reach on all four sides:
@@ -221,8 +222,11 @@ export function GopherDither() {
               const i = y * width + x;
               // Light dots on black read heavier than dark dots on white, so dark mode thins them.
               const level = dark ? Math.min(1, (lum[i] / 255) * 1.1) : lum[i] / 255;
-              const dithered = level < (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-              const ink = pupil ? (white[i] || dithered) && !pupil[i] : dithered;
+              const threshold = (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+              const dithered = level < threshold;
+              // In light mode the eye whites are bare page; dotting them here keeps the same weight.
+              const eye = white[i] && threshold > 1 - eyeDensity;
+              const ink = pupil ? (eye || (!white[i] && dithered)) && !pupil[i] : dithered;
               const blue = highlighted.current && lum[i] > 65 && !(dark && white[i]);
               data[i * 4] = ink ? (blue ? accent[0] : tone) : paper;
               data[i * 4 + 1] = ink ? (blue ? accent[1] : tone) : paper;
