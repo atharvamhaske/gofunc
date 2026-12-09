@@ -55,7 +55,8 @@ import type { Event, Lab, Profile, Report, Segment } from './model';
 import { importJSON, modes, ns, saveFile, waitingTime } from './model';
 import { applyMeta, labMeta } from './route-meta';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
-import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-motion';
+import { CopyButton } from './ui/code-block';
+import { animateFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
 import { ThemeToggle } from './ui/theme-toggle';
 import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
@@ -739,24 +740,6 @@ export default function App() {
   const waterfallViewport = useRef<HTMLDivElement>(null);
   const processorViewport = useRef<HTMLElement>(null);
   const [waterfallWidth, setWaterfallWidth] = useState(0);
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Reset feedback whenever the copied source changes.
-  useEffect(() => {
-    setCopyState('idle');
-  }, [source]);
-  useEffect(() => {
-    if (copyState === 'idle') return;
-    const timer = setTimeout(() => setCopyState('idle'), 2500);
-    return () => clearTimeout(timer);
-  }, [copyState]);
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(source);
-      setCopyState('copied');
-    } catch {
-      setCopyState('failed');
-    }
-  }
   const [distributed, setDistributed] = useState<{ name: string; report: Report }[]>([]);
   const controller = useRef<AbortController | null>(null),
     file = useRef<HTMLInputElement>(null),
@@ -1598,21 +1581,10 @@ export default function App() {
                     main.go
                   </span>
                   <div className="source-actions flex-wrap!">
-                    <button
-                      type="button"
-                      className="button small copy-button"
-                      onClick={() => void copyCode()}
-                      aria-label="Copy code"
-                    >
-                      <CopyFeedback copied={copyState === 'copied'} />
-                      <span role="status" aria-live="polite">
-                        {copyState === 'copied'
-                          ? 'Copied'
-                          : copyState === 'failed'
-                            ? 'Copy failed'
-                            : 'Copy code'}
-                      </span>
-                    </button>
+                    <CopyButton
+                      code={source}
+                      className="size-[28px]! [--cb-accent:#0055ff] [--cb-gutter:var(--color-muted-foreground)] [--cb-hover-wash:var(--color-muted)] [--cb-plain:var(--color-foreground)] pointer-coarse:size-[40px]! dark:[--cb-accent:#60a5fa] [&_svg]:size-[15px]!"
+                    />
                   </div>
                 </div>
                 <CodeMirror

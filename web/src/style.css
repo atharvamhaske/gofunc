@@ -2277,13 +2277,6 @@
   align-items: center;
   gap: 12px;
 }
-.copy-button {
-  min-width: 102px;
-}
-.copy-button > span {
-  display: inline-flex;
-  align-items: center;
-}
 .source-actions .muted {
   font-size: 12px;
 }
@@ -2623,22 +2616,6 @@
   }
 }
 
-.copy-feedback,
-.copy-button > .copy-feedback {
-  display: inline-grid;
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-.copy-feedback > span {
-  grid-area: 1 / 1;
-  display: flex;
-}
-.copy-button [role="status"] {
-  min-width: 70px;
-  text-align: left;
-}
 .terminal-heading button > span[aria-live] {
   min-width: 100px;
   text-align: left;
