@@ -35,8 +35,8 @@ const hash = (text: string) => {
   return value;
 };
 
-export const packageColor = (name: string, lightness = 80) =>
-  `hsl(${hash(packageOf(name)) % 360} 70% ${lightness}%)`;
+export const packageColor = (name: string, lightness: number | string = 80) =>
+  `hsl(${hash(packageOf(name)) % 360} 70% ${typeof lightness === 'number' ? `${lightness}%` : lightness})`;
 
 function findNode(node: Node, name: string): Node | undefined {
   if (node.name === name) return node;
@@ -122,7 +122,9 @@ export function Flamegraph({
   const label = (name: string) => name.split('/').at(-1) ?? name;
   const percent = (value: number) => `${((value / root.value) * 100).toFixed(1)}%`;
   const share = (node: Node) => percent(node.value);
-  const color = (name: string) => packageColor(name, hash(name) % 2 ? 76 : 85);
+  // Frame lightness comes from CSS so dark mode can use deep hues with light text.
+  const color = (name: string) =>
+    packageColor(name, hash(name) % 2 ? 'var(--lab-flame-a)' : 'var(--lab-flame-b)');
   const packages = [
     ...profile.functions.reduce(
       (weights, f) =>
@@ -156,46 +158,46 @@ export function Flamegraph({
       <style>{`
         .profile-flame { margin: 16px 0; padding: 0; border: 0; border-radius: 0; background: var(--color-background); min-width: 0; }
         .profile-flame header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-        .profile-flame h3 { margin: 0; font: 550 14px var(--font-sans); color: #0f172a; }
-        .profile-flame header span { color: #475569; font: 12px var(--font-sans); font-variant-numeric: tabular-nums; }
-        .profile-flame p { font: 12px/1.6 var(--font-sans); color: #64748b; margin: 6px 0 14px; }
-        .profile-flame-scroll { overflow: auto; max-height: 380px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; padding: 6px; }
+        .profile-flame h3 { margin: 0; font: 550 14px var(--font-sans); color: var(--lab-ink); }
+        .profile-flame header span { color: var(--lab-ink-3); font: 12px var(--font-sans); font-variant-numeric: tabular-nums; }
+        .profile-flame p { font: 12px/1.6 var(--font-sans); color: var(--lab-ink-4); margin: 6px 0 14px; }
+        .profile-flame-scroll { overflow: auto; max-height: 380px; border: 1px solid var(--lab-line-slate); border-radius: 8px; background: var(--lab-surface); padding: 6px; }
         .profile-flame-scroll:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
         .profile-flame-canvas { position: relative; min-width: 400px; }
-        .profile-flame .profile-frame { position: absolute; height: 32px; container-type: inline-size; display: flex; align-items: center; gap: 8px; padding: 0 8px; min-height: 0; border: 1px solid #ffffffb3; border-radius: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; color: #172554; font: 500 12px/30px var(--font-mono); cursor: pointer; }
-        .profile-flame .profile-frame[aria-pressed=true] { box-shadow: inset 0 0 0 2px #1e3a8a; z-index: 2; }
+        .profile-flame .profile-frame { position: absolute; height: 32px; container-type: inline-size; display: flex; align-items: center; gap: 8px; padding: 0 8px; min-height: 0; border: 1px solid var(--lab-overlay-soft); border-radius: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; color: var(--lab-flame-ink); font: 500 12px/30px var(--font-mono); cursor: pointer; }
+        .profile-flame .profile-frame[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--lab-blue-deep); z-index: 2; }
         .profile-frame-name { visibility: hidden; min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-        .profile-frame-share { display: none; flex-shrink: 0; font: 500 10px var(--font-sans); color: #334155; font-variant-numeric: tabular-nums; }
+        .profile-frame-share { display: none; flex-shrink: 0; font: 500 10px var(--font-sans); color: var(--lab-flame-share); font-variant-numeric: tabular-nums; }
         @container (min-width: 56px) { .profile-frame-name { visibility: visible; } }
         @container (min-width: 180px) { .profile-frame-share { display: inline; } }
-        .profile-flame-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font: 11px var(--font-sans); color: #64748b; margin: 10px 0; }
+        .profile-flame-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font: 11px var(--font-sans); color: var(--lab-ink-4); margin: 10px 0; }
         .profile-flame-legend span { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); }
         .profile-flame-legend span:first-child { font-family: var(--font-sans); }
         .profile-flame-legend i { width: 8px; height: 8px; border-radius: 2px; }
         .profile-frame-tooltip dl, .profile-flame-selection dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 10px 0 0; font: 12px/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
-        .profile-frame-tooltip dt, .profile-flame-selection dt { color: #64748b; }
-        .profile-frame-tooltip dd, .profile-flame-selection dd { margin: 0; color: #0f172a; text-align: right; }
-        .profile-flame-selection .selection-label { display: block; font: 11px var(--font-sans); color: #64748b; margin-bottom: 6px; }
+        .profile-frame-tooltip dt, .profile-flame-selection dt { color: var(--lab-ink-4); }
+        .profile-frame-tooltip dd, .profile-flame-selection dd { margin: 0; color: var(--lab-ink); text-align: right; }
+        .profile-flame-selection .selection-label { display: block; font: 11px var(--font-sans); color: var(--lab-ink-4); margin-bottom: 6px; }
 
-        .profile-flame .profile-frame:focus-visible { outline: 2px solid #0f172a; outline-offset: -2px; z-index: 1; }
-        .profile-frame-tooltip { max-width: min(400px,calc(100vw - 32px)); padding: 12px; border: 1px solid #e2e8f0cc; border-radius: 10px; background: #ffffffc7; backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 8px 24px #0f172a14, 0 1px 2px #0f172a0f; color: #334155; font: 12px/1.6 var(--font-sans); overflow-wrap: anywhere; }
-        .profile-frame-tooltip strong { display: block; font-family: var(--font-mono); font-weight: 500; color: #0f172a; margin-bottom: 5px; }
+        .profile-flame .profile-frame:focus-visible { outline: 2px solid var(--lab-ink); outline-offset: -2px; z-index: 1; }
+        .profile-frame-tooltip { max-width: min(400px,calc(100vw - 32px)); padding: 12px; border: 1px solid var(--lab-line-slate-faint); border-radius: 10px; background: var(--lab-overlay); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 8px 24px #0f172a14, 0 1px 2px #0f172a0f; color: var(--lab-ink-2); font: 12px/1.6 var(--font-sans); overflow-wrap: anywhere; }
+        .profile-frame-tooltip strong { display: block; font-family: var(--font-mono); font-weight: 500; color: var(--lab-ink); margin-bottom: 5px; }
         .profile-frame-tooltip span { display: block; font-variant-numeric: tabular-nums; }
-        .profile-flame-selection { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; min-height: 60px; }
-        .profile-flame-selection strong { display: block; overflow-wrap: anywhere; font: 500 12px/1.6 var(--font-mono); color: #0f172a; }
+        .profile-flame-selection { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--lab-line-slate); min-height: 60px; }
+        .profile-flame-selection strong { display: block; overflow-wrap: anywhere; font: 500 12px/1.6 var(--font-mono); color: var(--lab-ink); }
         .profile-flame-selection p { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
         .profile-flame .profile-frame[data-dim=true] { opacity: 0.3; }
-        .profile-flame .profile-frame[data-match=true] { box-shadow: inset 0 0 0 2px #b45309; }
+        .profile-flame .profile-frame[data-match=true] { box-shadow: inset 0 0 0 2px var(--lab-amber-ink); }
         .profile-flame-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
-        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: var(--color-background); box-shadow: 0 1px 2px #0f172a0a; font: 500 12px var(--font-sans); color: #0f172a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease; }
+        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid var(--lab-line-slate); border-radius: 8px; background: var(--color-background); box-shadow: 0 1px 2px #0f172a0a; font: 500 12px var(--font-sans); color: var(--lab-ink); transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease; }
         @media (prefers-reduced-motion: no-preference) { .profile-flame-actions button:active { transform: scale(0.97); } }
-        @media (hover: hover) and (pointer: fine) { .profile-flame-actions button:hover { background: #f8fafc; } .profile-flame-related button:hover span:first-child { text-decoration: underline; } }
+        @media (hover: hover) and (pointer: fine) { .profile-flame-actions button:hover { background: var(--lab-surface); } .profile-flame-related button:hover span:first-child { text-decoration: underline; } }
         .profile-flame-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-        .profile-flame-related h4 { margin: 0 0 4px; font: 500 11px var(--font-sans); color: #64748b; }
-        .profile-flame-related button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; background: none; text-align: left; font: 12px/1.5 var(--font-mono); color: #0f172a; cursor: pointer; }
+        .profile-flame-related h4 { margin: 0 0 4px; font: 500 11px var(--font-sans); color: var(--lab-ink-4); }
+        .profile-flame-related button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; background: none; text-align: left; font: 12px/1.5 var(--font-mono); color: var(--lab-ink); cursor: pointer; }
         .profile-flame-related button span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .profile-flame-related button span:last-child { flex-shrink: 0; font-family: var(--font-sans); color: #475569; font-variant-numeric: tabular-nums; }
-        @media (hover:hover) and (pointer:fine) { .profile-flame .profile-frame:hover { filter: brightness(0.96); } }
+        .profile-flame-related button span:last-child { flex-shrink: 0; font-family: var(--font-sans); color: var(--lab-ink-3); font-variant-numeric: tabular-nums; }
+        @media (hover:hover) and (pointer:fine) { .profile-flame .profile-frame:hover { filter: brightness(0.96); } .dark .profile-flame .profile-frame:hover { filter: brightness(1.2); } }
       `}</style>
       <header>
         <h3>Sampled flamegraph</h3>
@@ -240,7 +242,7 @@ export function Flamegraph({
                     left: `${x / 10}%`,
                     bottom: depth * 34,
                     width: `${width / 10}%`,
-                    background: depth === 0 ? '#e2e8f0' : color(node.name),
+                    background: depth === 0 ? 'var(--lab-flame-root)' : color(node.name),
                     paddingInline: width < 20 ? 0 : 6,
                   }}
                   data-match={matches(node.name)}

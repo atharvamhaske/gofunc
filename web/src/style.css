@@ -37,6 +37,120 @@
   --color-diagram-line: #bcd0f7;
   --color-diagram-fill: #eef4ff;
 }
+/* Lab view palette. Light values are the original hard-coded colours; dark swaps each by role. */
+:root {
+  --lab-amber-ink: #b45309;
+  --lab-flame-a: 76%;
+  --lab-flame-b: 85%;
+  --lab-flame-root: #e2e8f0;
+  --lab-flame-ink: #172554;
+  --lab-flame-share: #334155;
+  --lab-blue-deep: #1e3a8a;
+  --lab-blue-ink: #1d4ed8;
+  --lab-ink: #0f172a;
+  --lab-ink-2: #334155;
+  --lab-ink-3: #475569;
+  --lab-ink-4: #64748b;
+  --lab-ink-5: #252932;
+  --lab-line: #e5e7eb;
+  --lab-line-blue: #dbeafe;
+  --lab-line-blue-strong: #bfdbfe;
+  --lab-line-slate: #e2e8f0;
+  --lab-line-slate-faint: #e2e8f0cc;
+  --lab-line-soft: #eef1f5;
+  --lab-line-strong: #dbe2ea;
+  --lab-line-stronger: #d6dde6;
+  --lab-line-strongest: #cbd5e1;
+  --lab-navy: #172554;
+  --lab-overlay: #ffffffc7;
+  --lab-overlay-soft: #ffffffb3;
+  --lab-surface: #f8fafc;
+  --lab-surface-axis: #fbfcfd;
+  --lab-surface-blue: #f8fbff;
+  --lab-surface-blue-strong: #eff6ff;
+  --lab-surface-card: #f5f5f7;
+  --lab-surface-code: #fafbfc;
+  --lab-surface-hover: #f1f5f9;
+  --lab-surface-muted: #f1f4f8;
+  --lab-surface-soft: #f5f7fa;
+  --lab-surface-teal: #f0fdfa;
+  --lab-surface-violet: #f5f3ff;
+  --lab-teal-ink: #0f766e;
+  --lab-violet-ink: #7c3aed;
+}
+.dark {
+  --lab-amber-ink: #fbbf24;
+  --lab-flame-a: 30%;
+  --lab-flame-b: 24%;
+  --lab-flame-root: #262626;
+  --lab-flame-ink: #f5f5f5;
+  --lab-flame-share: #d4d4d4;
+  --lab-blue-deep: #93c5fd;
+  --lab-blue-ink: #93c5fd;
+  --lab-ink: #ededed;
+  --lab-ink-2: #d4d4d4;
+  --lab-ink-3: #b4b4b4;
+  --lab-ink-4: #94a3b8;
+  --lab-ink-5: #e5e5e5;
+  --lab-line: #262626;
+  --lab-line-blue: #1e3a5f;
+  --lab-line-blue-strong: #1e40af;
+  --lab-line-slate: #2a2a2a;
+  --lab-line-slate-faint: #2a2a2acc;
+  --lab-line-soft: #222222;
+  --lab-line-strong: #2e2e2e;
+  --lab-line-stronger: #333333;
+  --lab-line-strongest: #4d4d4d;
+  --lab-navy: #60a5fa;
+  --lab-overlay: #0a0a0ac7;
+  --lab-overlay-soft: #0a0a0ab3;
+  --lab-surface: #141414;
+  --lab-surface-axis: #111111;
+  --lab-surface-blue: #0f1622;
+  --lab-surface-blue-strong: #13213a;
+  --lab-surface-card: #171717;
+  --lab-surface-code: #121212;
+  --lab-surface-hover: #1f1f1f;
+  --lab-surface-muted: #1a1a1a;
+  --lab-surface-soft: #161616;
+  --lab-surface-teal: #0f2422;
+  --lab-surface-violet: #1d1830;
+  --lab-teal-ink: #5eead4;
+  --lab-violet-ink: #c4b5fd;
+}
+/* Go syntax colours for the lab editor; light matches CodeMirror's default highlight style. */
+:root {
+  --syntax-meta: #404740;
+  --syntax-keyword: #708;
+  --syntax-atom: #219;
+  --syntax-literal: #164;
+  --syntax-string: #a11;
+  --syntax-escape: #e40;
+  --syntax-definition: #00f;
+  --syntax-local: #30a;
+  --syntax-type: #085;
+  --syntax-class: #167;
+  --syntax-special: #256;
+  --syntax-property: #00c;
+  --syntax-comment: #940;
+  --syntax-invalid: #f00;
+}
+.dark {
+  --syntax-meta: #8b949e;
+  --syntax-keyword: #ff7b72;
+  --syntax-atom: #79c0ff;
+  --syntax-literal: #79c0ff;
+  --syntax-string: #a5d6ff;
+  --syntax-escape: #7ee787;
+  --syntax-definition: #d2a8ff;
+  --syntax-local: #ffa657;
+  --syntax-type: #ffa657;
+  --syntax-class: #ffa657;
+  --syntax-special: #79c0ff;
+  --syntax-property: #79c0ff;
+  --syntax-comment: #8b949e;
+  --syntax-invalid: #f85149;
+}
 .dark {
   color-scheme: dark;
   --color-background: #0a0a0a;
