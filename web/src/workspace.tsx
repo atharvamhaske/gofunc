@@ -501,6 +501,41 @@ const editorTheme = EditorView.theme({
 const editorExtensions = [go(), editorTheme];
 const editorSetup = { foldGutter: true, highlightActiveLine: true };
 
+// Tab-scoped, so going back or reloading keeps the runner pairing and recent runs.
+const pairingKey = 'gofunc:pairing';
+const runsKey = 'gofunc:runs';
+const loopbackHosts = ['127.0.0.1', 'localhost', '[::1]'];
+function readSession<T>(key: string, parse: (value: unknown) => T | undefined) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? parse(JSON.parse(raw)) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function parsePairing(value: unknown) {
+  const { url, token } = (value ?? {}) as Record<string, unknown>;
+  if (typeof url !== 'string' || typeof token !== 'string' || token.length < 24) return undefined;
+  const parsed = new URL(url);
+  if (
+    parsed.protocol !== 'http:' ||
+    parsed.origin !== url ||
+    !loopbackHosts.includes(parsed.hostname)
+  )
+    return undefined;
+  return { url, token };
+}
+function parseRuns(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  return value.slice(-10).flatMap((run) => {
+    try {
+      return [importJSON(run)];
+    } catch {
+      return [];
+    }
+  });
+}
+
 export default function App() {
   const [editorShare, setEditorShare] = useState(58);
   const splitBounds = useRef<{ left: number; width: number } | null>(null);
@@ -510,7 +545,8 @@ export default function App() {
   const [catalog, setCatalog] = useState<Lab[]>([]),
     [lab, setLab] = useState<Lab>(),
     [variant, setVariant] = useState('minimal');
-  const [source, setSource] = useState(starter),
+  const [restoredRuns] = useState(() => readSession(runsKey, parseRuns) ?? []);
+  const [source, setSource] = useState(restoredRuns.at(-1)?.source ?? starter),
     [mode, setMode] = useState<string>('trace');
   const { view: viewParam = '', labId, challengeId } = useParams();
   const slug = challengeId ? 'challenges' : labId ? 'learn' : viewParam;
@@ -529,8 +565,8 @@ export default function App() {
       previousSlug.current = slug;
     }
   }, [slug]);
-  const [report, setReport] = useState<Report>(),
-    [previous, setPrevious] = useState<Report>(),
+  const [report, setReport] = useState<Report | undefined>(restoredRuns.at(-1)),
+    [previous, setPrevious] = useState<Report | undefined>(restoredRuns.at(-2)),
     [event, setEvent] = useState<Event>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -566,7 +602,7 @@ export default function App() {
     [settings, setSettings] = useState(false),
     [endpoint, setEndpoint] = useState(''),
     [token, setToken] = useState('');
-  const [paired, setPaired] = useState<{ url: string; token: string }>(),
+  const [paired, setPaired] = useState(() => readSession(pairingKey, parsePairing)),
     [runnerKind, setRunnerKind] = useState('local'),
     [connecting, setConnecting] = useState(false);
   const local = sameOriginLocal || !!paired;
@@ -579,7 +615,7 @@ export default function App() {
     setError('');
     try {
       if (!canPairLocal) {
-        if (!['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname))
+        if (!loopbackHosts.includes(window.location.hostname))
           throw new Error('Open the localhost UI or use an HTTPS website to pair a runner.');
         const response = await fetch('/api/health', {
           signal: AbortSignal.timeout(5000),
@@ -599,7 +635,7 @@ export default function App() {
       const url = new URL(endpoint || 'http://127.0.0.1:7070');
       if (
         url.protocol !== 'http:' ||
-        !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
+        !loopbackHosts.includes(url.hostname) ||
         url.username ||
         url.password ||
         url.pathname !== '/' ||
@@ -647,7 +683,24 @@ export default function App() {
     [runtimeRows, setRuntimeRows] = useState(false),
     [progress, setProgress] = useState(100),
     [playing, setPlaying] = useState(false),
-    [runs, setRuns] = useState<Report[]>([]);
+    [runs, setRuns] = useState<Report[]>(restoredRuns);
+  useEffect(() => {
+    try {
+      if (paired) sessionStorage.setItem(pairingKey, JSON.stringify(paired));
+      else sessionStorage.removeItem(pairingKey);
+    } catch {}
+  }, [paired]);
+  useEffect(() => {
+    // ponytail: large traces can exceed the ~5 MB quota, so the oldest runs are dropped until the rest fit.
+    for (let kept = runs; kept.length; kept = kept.slice(1))
+      try {
+        sessionStorage.setItem(runsKey, JSON.stringify(kept));
+        return;
+      } catch {}
+    try {
+      sessionStorage.removeItem(runsKey);
+    } catch {}
+  }, [runs]);
   const [timelineZoom, setTimelineZoom] = useState(1);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [schedulerPage, setSchedulerPage] = useState(0);
@@ -690,6 +743,20 @@ export default function App() {
       .then((r) => setLocal(r.ok && !r.hosted))
       .catch(() => {});
     return () => controller.current?.abort();
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Check a restored pairing once; a restarted runner has revoked its token.
+  useEffect(() => {
+    if (!paired) return;
+    void fetch(`${paired.url}/api/health`, {
+      headers: { Authorization: `Bearer ${paired.token}` },
+      credentials: 'omit',
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error('Runner rejected the restored token');
+      })
+      .catch(() => setPaired(undefined));
   }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Load a linked lab only when the URL or catalog changes.
   useEffect(() => {

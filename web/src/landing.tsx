@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, Layers, SlidersHorizontal, Star, X } from 'lucide-react';
+import { Activity, ArrowUpRight, Layers, SlidersHorizontal, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -37,22 +37,55 @@ function cachedStars(): { count: number; at: number } | undefined {
 
 // Shared by every header button so heights, radii and type stay in step.
 const navButton =
-  'inline-flex h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.97] max-[540px]:h-[32px] max-[540px]:gap-1 max-[540px]:rounded-lg max-[540px]:px-2.5 max-[540px]:text-[12px]';
+  'inline-flex h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 motion-safe:transition-[background-color,border-color,color,scale] motion-safe:duration-200 motion-safe:ease-out motion-safe:active:scale-[0.97] max-[540px]:h-[32px] max-[540px]:gap-1 max-[540px]:px-3 max-[540px]:text-[12px]';
+// The Rare UI navbar pill: hairline border in light, inset bevel in dark.
 const navSecondary =
-  'border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_2px_#0000000d] hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800';
+  'border-black/[0.06] bg-white text-neutral-600 shadow-sm hover:bg-neutral-100 hover:text-neutral-900 dark:border-transparent dark:bg-neutral-900 dark:text-white/80 dark:shadow-[inset_0_0_0_1px_#ffffff12,inset_0_1px_0_#5050504d,inset_0_-1px_0_#0000004d] dark:hover:bg-neutral-800 dark:hover:text-white';
 const navPrimary =
   'border-blue-700 bg-blue-600 text-white! shadow-[inset_0_1px_0_#ffffff33,0_1px_2px_#17213a30] hover:bg-blue-700 dark:border-blue-400/40 dark:bg-blue-500 dark:hover:bg-blue-600';
 
-function GitHubMark({ size }: { size: number }) {
+/*
+ * GitHub star button from the Rare UI navbar, https://rareui.com
+ * Copyright (c) 2026 Swami Malode. MIT + Commons Clause + Attribution.
+ */
+function GitHubMark({ className }: { className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 98 96" fill="currentColor" aria-hidden="true">
-      <path d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 0 48.9043 0C21.8203 0 0 22.1074 0 49.1914C0 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
     </svg>
   );
 }
 
+function StarMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 800 800" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M305.105 180.279C347.327 104.538 368.437 66.6667 400 66.6667C431.563 66.6667 452.673 104.537 494.893 180.279L505.817 199.874C517.817 221.398 523.813 232.16 533.17 239.26C542.523 246.361 554.17 248.997 577.47 254.268L598.683 259.068C680.67 277.619 721.667 286.894 731.42 318.258C741.173 349.62 713.227 382.303 657.33 447.663L642.87 464.573C626.987 483.147 619.043 492.433 615.47 503.923C611.9 515.413 613.1 527.803 615.5 552.587L617.687 575.147C626.137 662.353 630.363 705.957 604.83 725.34C579.293 744.723 540.91 727.05 464.143 691.707L444.283 682.56C422.47 672.517 411.563 667.493 400 667.493C388.437 667.493 377.53 672.517 355.717 682.56L335.857 691.707C259.089 727.05 220.706 744.723 195.172 725.34C169.637 705.957 173.863 662.353 182.313 575.147L184.499 552.587C186.901 527.803 188.102 515.413 184.529 503.923C180.956 492.433 173.014 483.147 157.131 464.573L142.67 447.663C86.7749 382.303 58.8272 349.62 68.5806 318.258C78.3339 286.894 119.329 277.619 201.318 259.068L222.53 254.268C245.828 248.997 257.478 246.361 266.831 239.26C276.185 232.16 282.184 221.398 294.182 199.874L305.105 180.279Z" />
+    </svg>
+  );
+}
+
+function SparkleMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5L12 0z" />
+    </svg>
+  );
+}
+
+const morphSpring = { type: 'spring', stiffness: 250, damping: 24 } as const;
+const popSpring = { type: 'spring', stiffness: 320, damping: 15 } as const;
+const fade = { duration: 0.3, ease: 'easeOut' } as const;
+const morphTransition = { scale: morphSpring, rotate: morphSpring, opacity: fade, filter: fade };
+const popTransition = { scale: popSpring, rotate: popSpring, opacity: fade, filter: fade };
+const sparkleIn = (delay: number) => ({
+  scale: { ...popSpring, delay },
+  rotate: { ...popSpring, delay },
+  opacity: { ...fade, delay },
+});
+
 function GitHubStarLink() {
   const [stars, setStars] = useState(() => cachedStars()?.count);
+  const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -76,25 +109,79 @@ function GitHubStarLink() {
     return () => controller.abort();
   }, []);
 
+  const instant = { duration: 0 };
   return (
-    <motion.a
+    <a
       href={repository}
-      className={cn(navButton, navSecondary, 'nav-github max-[540px]:w-[32px] max-[540px]:px-0')}
-      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-      transition={{ duration: 0.14, ease: 'easeOut' }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      className={cn(navButton, navSecondary, 'gap-0 px-0 max-[540px]:px-0')}
     >
-      <span className="github-morph" aria-hidden="true">
-        <GitHubMark size={18} />
-        <Star size={18} fill="currentColor" />
+      <span
+        aria-hidden="true"
+        className="relative grid size-[38px] shrink-0 place-items-center max-[540px]:size-[30px]"
+      >
+        <motion.span
+          initial={false}
+          animate={{
+            scale: hovered ? 0.25 : 1,
+            opacity: hovered ? 0 : 1,
+            rotate: reduceMotion ? 0 : hovered ? -60 : 0,
+            filter: hovered ? 'blur(4px)' : 'blur(0px)',
+          }}
+          transition={reduceMotion ? instant : morphTransition}
+          className="grid place-items-center"
+        >
+          <GitHubMark className="size-5 text-neutral-900 max-[540px]:size-4 dark:text-white" />
+        </motion.span>
+        <motion.span
+          initial={false}
+          animate={{
+            scale: hovered ? 1 : 0.25,
+            opacity: hovered ? 1 : 0,
+            rotate: reduceMotion ? 0 : hovered ? 0 : -150,
+            filter: hovered ? 'blur(0px)' : 'blur(4px)',
+          }}
+          transition={reduceMotion ? instant : hovered ? popTransition : morphTransition}
+          className="absolute inset-0 grid place-items-center text-[#ffc83d]"
+        >
+          <StarMark className="size-6 max-[540px]:size-5" />
+        </motion.span>
+        <motion.span
+          initial={false}
+          animate={{
+            scale: hovered && !reduceMotion ? 1 : 0,
+            opacity: hovered ? 1 : 0,
+            rotate: reduceMotion ? 0 : hovered ? 0 : -90,
+          }}
+          transition={reduceMotion ? instant : hovered ? sparkleIn(0.1) : { duration: 0.15 }}
+          className="absolute top-1.5 right-1.5 text-[#ffe9a8] max-[540px]:top-1 max-[540px]:right-1"
+        >
+          <SparkleMark className="size-2" />
+        </motion.span>
+        <motion.span
+          initial={false}
+          animate={{
+            scale: hovered && !reduceMotion ? 1 : 0,
+            opacity: hovered ? 1 : 0,
+            rotate: reduceMotion ? 0 : hovered ? 0 : 90,
+          }}
+          transition={reduceMotion ? instant : hovered ? sparkleIn(0.18) : { duration: 0.15 }}
+          className="absolute bottom-2 left-1.5 text-[#ffe9a8] max-[540px]:bottom-1.5 max-[540px]:left-1"
+        >
+          <SparkleMark className="size-1.5" />
+        </motion.span>
       </span>
       <span className="sr-only">Star gofunc on GitHub</span>
       {stars !== undefined && (
-        <span className="star-count inline-flex max-[540px]:hidden">
-          <span className="star-digits">{stars.toLocaleString()}</span>
+        <span className="pr-4 text-sm font-medium tabular-nums max-[540px]:hidden">
+          {stars.toLocaleString()}
           <span className="sr-only"> stars</span>
         </span>
       )}
-    </motion.a>
+    </a>
   );
 }
 
@@ -157,7 +244,7 @@ function LandingPrompt() {
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <a href={repository} aria-label="Star gofunc on GitHub" className={socialAction}>
-          <GitHubMark size={14} /> Star
+          <GitHubMark className="size-3.5" /> Star
         </a>
         <a
           href="https://x.com/atharvaxdevs"
@@ -477,10 +564,11 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                   logs.
                 </p>
                 <p>
-                  Connection tokens and session captures are held in page memory, rather than saved
-                  by the workspace to browser storage. Reloading clears that session state. Exported
-                  files remain on your device until you remove them. Captures can contain source
-                  paths and other sensitive information, so review them before sharing.
+                  A paired local runner token and your last ten captures are kept in this tab's
+                  session storage, so going back or reloading keeps them. Closing the tab clears
+                  both, Disconnect removes the token, and invitation tokens stay in page memory.
+                  Exported files remain on your device until you remove them. Captures can contain
+                  source paths and other sensitive information, so review them before sharing.
                 </p>
                 <h2>Waitlist and analytics</h2>
                 <p>
