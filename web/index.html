@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#fafbf9">
+    <script>
+    // Matches next-themes so the first paint already uses the saved theme.
+    try {
+      const theme = localStorage.getItem('theme') || 'system';
+      const dark =
+        theme === 'dark' ||
+        (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    } catch {}
+    </script>
     <link
       rel="preload"
       href="/src/assets/GeistPixel-Circle.woff2"

@@ -17,6 +17,7 @@ import { LandingFAQ } from './ui/landing-faq';
 import { LandingFooter } from './ui/landing-footer';
 import { LandingLearn } from './ui/landing-learn';
 import { LandingMCP } from './ui/landing-mcp';
+import { ThemeToggle } from './ui/theme-toggle';
 import './landing.css';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
@@ -218,6 +219,7 @@ export function LandingHeader() {
         </span>
       </Link>
       <nav aria-label="Main navigation">
+        <ThemeToggle />
         <GitHubStarLink />
         <Link className="landing-button primary" to="/lab">
           Open lab <ArrowUpRight size={15} />

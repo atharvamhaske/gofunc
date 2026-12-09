@@ -54,6 +54,7 @@ import { applyMeta, labMeta } from './route-meta';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
 import { animateFeedback, CopyFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
+import { ThemeToggle } from './ui/theme-toggle';
 import { readWorkerPoolPair, WorkerPoolComparison } from './worker-pool-comparison';
 import './style.css';
 
@@ -1226,6 +1227,7 @@ export default function App() {
                     : 'Captures stored on this device'}
               </small>
             </div>
+            <ThemeToggle className="sidebar-detail size-8 text-neutral-500" />
             <Tooltip.Provider>
               <Tooltip.Root>
                 <Tooltip.Trigger
