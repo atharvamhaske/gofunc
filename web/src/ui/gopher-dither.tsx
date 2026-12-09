@@ -19,17 +19,27 @@ function enclosedByWhite(white: Uint8Array, width: number, height: number) {
   const down = new Int32Array(width * height);
   for (let y = 0; y < height; y++) {
     let seen = -1e6;
-    for (let x = 0; x < width; x++) left[y * width + x] = white[y * width + x] ? (seen = x) : seen;
+    for (let x = 0; x < width; x++) {
+      if (white[y * width + x]) seen = x;
+      left[y * width + x] = seen;
+    }
     seen = 1e6;
-    for (let x = width - 1; x >= 0; x--)
-      right[y * width + x] = white[y * width + x] ? (seen = x) : seen;
+    for (let x = width - 1; x >= 0; x--) {
+      if (white[y * width + x]) seen = x;
+      right[y * width + x] = seen;
+    }
   }
   for (let x = 0; x < width; x++) {
     let seen = -1e6;
-    for (let y = 0; y < height; y++) up[y * width + x] = white[y * width + x] ? (seen = y) : seen;
+    for (let y = 0; y < height; y++) {
+      if (white[y * width + x]) seen = y;
+      up[y * width + x] = seen;
+    }
     seen = 1e6;
-    for (let y = height - 1; y >= 0; y--)
-      down[y * width + x] = white[y * width + x] ? (seen = y) : seen;
+    for (let y = height - 1; y >= 0; y--) {
+      if (white[y * width + x]) seen = y;
+      down[y * width + x] = seen;
+    }
   }
   const enclosed = new Uint8Array(width * height);
   for (let y = 0; y < height; y++)
