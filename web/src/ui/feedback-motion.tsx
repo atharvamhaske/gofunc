@@ -1,7 +1,3 @@
-import {
-  IconCheckOutline18 as Check,
-  IconFiles2Outline18 as Copy,
-} from 'nucleo-ui-essential-outline-18';
 import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react';
 
 const easing = 'cubic-bezier(.23,1,.32,1)';
@@ -62,40 +58,4 @@ export function MotionPresence({
       {children}
     </div>
   ) : null;
-}
-
-export function CopyFeedback({ copied }: { copied: boolean }) {
-  const root = useRef<HTMLSpanElement>(null);
-  const previous = useRef(copied);
-  useLayoutEffect(() => {
-    if (previous.current === copied || !root.current) return;
-    previous.current = copied;
-    const animations = Array.from(root.current.children).map((child, index) => {
-      const entering = (index === 1) === copied;
-      return animateFeedback(
-        child as HTMLElement,
-        entering
-          ? [
-              { opacity: 0, transform: 'scale(.95)' },
-              { opacity: 1, transform: 'none' },
-            ]
-          : [{ opacity: 1 }, { opacity: 0 }],
-        120,
-      );
-    });
-    return () =>
-      animations.forEach((animation) => {
-        animation?.cancel();
-      });
-  }, [copied]);
-  return (
-    <span ref={root} className="copy-feedback" aria-hidden="true">
-      <span style={{ opacity: copied ? 0 : 1 }}>
-        <Copy size={14} />
-      </span>
-      <span style={{ opacity: copied ? 1 : 0 }}>
-        <Check size={14} />
-      </span>
-    </span>
-  );
 }
