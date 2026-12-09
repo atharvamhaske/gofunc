@@ -88,9 +88,11 @@ mv "$share_dir/.lab-ui.new" "$share_dir/lab-ui"
 mv -f "$bin_dir/.gofunc.new" "$bin_dir/gofunc"
 rm -rf "$share_dir/.lab-ui.old"
 
-installed=$("$bin_dir/gofunc" version) || fail "the installed gofunc does not run on this machine"
+# Every release has help; the version command only exists from v0.3.0.
+"$bin_dir/gofunc" help >/dev/null 2>&1 || fail "the installed gofunc does not run on this machine"
+installed="gofunc v$version"
 if [ -n "$previous" ] && [ "$previous" != "$installed" ]; then
-	printf 'Upgraded %s to %s at %s\n' "$previous" "$installed" "$bin_dir/gofunc"
+	printf 'Replaced %s with %s at %s\n' "$previous" "$installed" "$bin_dir/gofunc"
 else
 	printf 'Installed %s at %s\n' "$installed" "$bin_dir/gofunc"
 fi

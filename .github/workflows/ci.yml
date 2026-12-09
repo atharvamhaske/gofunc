@@ -30,7 +30,7 @@ jobs:
       - if: runner.os != 'Windows'
         run: sh scripts/install_test.sh
       - if: runner.os != 'Windows'
-        run: GOFUNC_PREFIX="$RUNNER_TEMP/gofunc" sh install.sh && "$RUNNER_TEMP/gofunc/bin/gofunc" version
+        run: GOFUNC_PREFIX="$RUNNER_TEMP/gofunc" sh install.sh && "$RUNNER_TEMP/gofunc/bin/gofunc" help
 
   lint:
     runs-on: ubuntu-latest
