@@ -16,9 +16,9 @@ import { McpExample, McpSetup, tools } from './ui/landing-mcp';
 import { PixelSprite } from './ui/pixel-sprite';
 
 const tints = [
-  'border-blue-100 bg-sky-50 [--dot:#bcd3f5] dark:border-blue-400/20 dark:bg-blue-500/10 dark:[--dot:#1e3a8a]',
-  'border-violet-100 bg-violet-50 [--dot:#d6cbf5] dark:border-violet-400/20 dark:bg-violet-500/10 dark:[--dot:#3b2a6b]',
-  'border-amber-100 bg-amber-50 [--dot:#f1dca4] dark:border-amber-400/20 dark:bg-amber-500/10 dark:[--dot:#5c4514]',
+  'border-blue-100 bg-sky-50 dark:border-blue-400/20 dark:bg-blue-500/10',
+  'border-violet-100 bg-violet-50 dark:border-violet-400/20 dark:bg-violet-500/10',
+  'border-amber-100 bg-amber-50 dark:border-amber-400/20 dark:bg-amber-500/10',
 ];
 const section = 'landing-section dark:border-border';
 const lead = 'mb-0! max-w-2xl text-muted-foreground!';
@@ -57,7 +57,7 @@ export function McpPage() {
               {mcpHighlights.map(([title, copy], index) => (
                 <article
                   key={title}
-                  className={`rounded-2xl border bg-[radial-gradient(var(--dot)_0.8px,transparent_1px)] bg-size-[10px_10px] p-5 ${tints[index % tints.length]}`}
+                  className={`rounded-2xl border p-5 ${tints[index % tints.length]}`}
                 >
                   <h3 className="m-0 text-lg font-semibold tracking-tight text-foreground">
                     {title}
@@ -216,7 +216,7 @@ export function McpPage() {
           </section>
 
           <section
-            className={`${section} flex flex-col items-start gap-5 bg-[radial-gradient(#d6e3f8_0.8px,transparent_1px)] bg-size-[10px_10px] sm:flex-row sm:items-center sm:justify-between dark:bg-[radial-gradient(#1e3a8a_0.8px,transparent_1px)]`}
+            className={`${section} flex flex-col items-start gap-5 bg-sky-50/60 dark:bg-blue-500/5 sm:flex-row sm:items-center sm:justify-between`}
           >
             <div>
               <h2 className="mb-2!">Give your assistant the runtime.</h2>

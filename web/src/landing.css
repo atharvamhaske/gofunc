@@ -42,6 +42,7 @@
   --landing-tab-line: #285ce0;
   --landing-outcome-icon: #285bd2;
   --landing-outcome-title: #192334;
+  --landing-wave: url("/landing/goroutine-wave.svg");
   --landing-accent-rgb: 37, 99, 235;
   --landing-accent: rgb(var(--landing-accent-rgb));
   font-family: var(--font-sans);
@@ -89,6 +90,7 @@
   --landing-tab-line: #3b82f6;
   --landing-outcome-icon: #60a5fa;
   --landing-outcome-title: #e2e8f0;
+  --landing-wave: url("/landing/goroutine-wave-dark.svg");
   --landing-accent-rgb: 59, 130, 246;
 }
 .landing-frame {
@@ -715,7 +717,7 @@ button.gopher-stage {
   position: absolute;
   inset-block: 0;
   width: 12px;
-  background: var(--landing-paper) url("/landing/goroutine-wave.svg") repeat-y center top;
+  background: var(--landing-paper) var(--landing-wave) repeat-y center top;
   border-inline: 1px solid var(--landing-line);
   pointer-events: none;
 }

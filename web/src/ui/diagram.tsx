@@ -35,7 +35,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
     <ul
       ref={ref}
       data-seen={seen}
-      className={`group/grid m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-700 p-0 ${className}`}
+      className={`group/grid m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-800 p-0 ${className}`}
     >
       {items.map(({ name, copy, art, to }, index) => {
         const delay = index * 60;
@@ -44,7 +44,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
             <svg
               viewBox="0 0 240 118"
               aria-hidden="true"
-              className="block h-auto max-h-32 w-full border-b border-neutral-200 dark:border-neutral-800 bg-[#fbfcff] bg-[linear-gradient(#eef2f9_1px,transparent_1px),linear-gradient(90deg,#eef2f9_1px,transparent_1px)] bg-size-[14px_14px] dark:bg-[#0c111b] dark:bg-[linear-gradient(#162033_1px,transparent_1px),linear-gradient(90deg,#162033_1px,transparent_1px)] sm:max-h-none"
+              className="block h-auto max-h-32 w-full border-b border-neutral-200 dark:border-neutral-800 bg-[#fbfcff] bg-[linear-gradient(#eef2f9_1px,transparent_1px),linear-gradient(90deg,#eef2f9_1px,transparent_1px)] bg-size-[14px_14px] dark:bg-[#0c1018] dark:bg-none sm:max-h-none"
             >
               <g className={enter} style={{ transitionDelay: `${delay}ms` }}>
                 <g className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-hover:-translate-y-[3px]">
@@ -63,7 +63,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
           </>
         );
         return (
-          <li key={name} className={`bg-white dark:bg-neutral-900 ${span}`}>
+          <li key={name} className={`bg-white dark:bg-[#0f0f0f] ${span}`}>
             {to ? (
               <Link to={to} className="group block h-full no-underline">
                 {body}

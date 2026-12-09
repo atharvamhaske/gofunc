@@ -252,7 +252,7 @@ export function LandingLearn() {
     <section className="landing-section" id="learn" aria-labelledby="learn-title">
       <div className="relative overflow-hidden rounded-3xl px-3 py-10 sm:p-12 lg:px-16 lg:py-16">
         <DitherField />
-        <div className="relative rounded-2xl bg-white dark:bg-neutral-900 p-5 shadow-[0_8px_30px_#1d4ed81f] sm:p-10">
+        <div className="relative rounded-2xl bg-white p-5 shadow-[0_8px_30px_#1d4ed81f] sm:p-10 dark:bg-[#0f0f0f] dark:shadow-none dark:ring-1 dark:ring-white/10">
           <p className="landing-kicker">Learn Go concurrency</p>
           <h2 id="learn-title" className="mb-3! text-balance">
             Predict it, run it, then read the trace.

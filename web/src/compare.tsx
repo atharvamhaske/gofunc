@@ -7,9 +7,9 @@ import { LandingHeader } from './landing';
 import { LandingFooter } from './ui/landing-footer';
 
 const tints = [
-  'border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10 [--dot:#bcd3f5] dark:[--dot:#1e3a8a]',
-  'border-violet-100 dark:border-violet-400/20 bg-violet-50 dark:bg-violet-500/10 [--dot:#d6cbf5] dark:[--dot:#3b2a6b]',
-  'border-amber-100 dark:border-amber-400/20 bg-amber-50 dark:bg-amber-500/10 [--dot:#f1dca4] dark:[--dot:#5c4514]',
+  'border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10',
+  'border-violet-100 dark:border-violet-400/20 bg-violet-50 dark:bg-violet-500/10',
+  'border-amber-100 dark:border-amber-400/20 bg-amber-50 dark:bg-amber-500/10',
 ];
 
 const groupIcons = [Rocket, Activity, Layers];
@@ -126,7 +126,7 @@ export function ComparePage() {
               {comparison.highlights.map(([title, copy], index) => (
                 <article
                   key={title}
-                  className={`rounded-2xl border bg-[radial-gradient(var(--dot)_0.8px,transparent_1px)] bg-size-[10px_10px] p-5 ${tints[index % tints.length]}`}
+                  className={`rounded-2xl border p-5 ${tints[index % tints.length]}`}
                 >
                   <h3 className="m-0 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                     {title}
@@ -293,7 +293,7 @@ export function ComparePage() {
             </div>
           </section>
 
-          <section className="landing-section flex flex-col items-start gap-5 bg-[radial-gradient(#d6e3f8_0.8px,transparent_1px)] bg-size-[10px_10px] sm:flex-row sm:items-center sm:justify-between">
+          <section className="landing-section flex flex-col items-start gap-5 bg-sky-50/60 dark:bg-blue-500/5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="mb-2!">Open your trace in the browser.</h2>
               <p className="mb-0!">Free and MIT licensed. Your file stays on your device.</p>

@@ -32,7 +32,7 @@ export function DitherField() {
     return () => observer.disconnect();
   }, [dark]);
   return (
-    <div aria-hidden="true" className="absolute inset-0 opacity-60">
+    <div aria-hidden="true" className="absolute inset-0 opacity-60 dark:opacity-25">
       <canvas ref={canvas} className="size-full [image-rendering:pixelated]" />
     </div>
   );

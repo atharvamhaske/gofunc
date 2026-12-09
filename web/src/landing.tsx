@@ -221,7 +221,7 @@ export function LandingHeader() {
         </span>
       </Link>
       <nav aria-label="Main navigation">
-        <ThemeToggle />
+        <ThemeToggle className="size-11 rounded-[11px] border border-[var(--landing-control)] bg-[var(--landing-paper)] hover:bg-[var(--landing-hover)] max-[540px]:size-[30px] max-[540px]:rounded-[7px] max-[540px]:[&_svg]:size-4" />
         <GitHubStarLink />
         <Link className="landing-button primary" to="/lab">
           Open lab <ArrowUpRight size={15} />
@@ -360,7 +360,10 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
             <img src="/landing/stovepipe-hat.svg" width="28" height="28" alt="" />
             <span>gofunc.xyz</span>
           </Link>
-          <Link to="/lab">Open laboratory</Link>
+          <nav aria-label="Main navigation" className="flex items-center gap-4">
+            <ThemeToggle className="size-11 rounded-[11px] border border-[var(--landing-control)] bg-[var(--landing-paper)] hover:bg-[var(--landing-hover)] max-[540px]:size-[30px] max-[540px]:rounded-[7px] max-[540px]:[&_svg]:size-4" />
+            <Link to="/lab">Open laboratory</Link>
+          </nav>
         </header>
         <main className="mx-auto w-full max-w-[760px] px-5 py-10 sm:px-8 sm:py-16">
           <nav
