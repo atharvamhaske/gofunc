@@ -1065,7 +1065,7 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell min-[851px]:bg-[#ececee] dark:min-[851px]:bg-sidebar [&_.view-content_.section-intro]:grid [&_.view-content_.section-intro]:gap-y-2 [&_.view-content_.section-intro>.tag]:justify-self-center [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! dark:[&_.view-content_.section-intro_h2]:text-neutral-200! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! dark:[&_.view-content_.section-intro_p]:text-neutral-400! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[14px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! dark:[&_.icon-button]:text-neutral-400! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell min-[851px]:bg-[#ececee] dark:min-[851px]:bg-sidebar [&_.view-content_.section-intro]:grid [&_.view-content_.section-intro]:gap-y-2 [&_.view-content_.section-intro>.tag]:justify-self-center [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! dark:[&_.view-content_.section-intro_h2]:text-neutral-200! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! dark:[&_.view-content_.section-intro_p]:text-neutral-400! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[14px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! dark:[&_.icon-button]:text-neutral-400! [&_.icon-button:hover]:bg-neutral-200/60! dark:[&_.icon-button:hover]:bg-neutral-800! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
@@ -1236,7 +1236,7 @@ export default function App() {
               <Tooltip.Root>
                 <Tooltip.Trigger
                   aria-label="Runner settings"
-                  className="icon-button shrink-0 hover:bg-blue-50! dark:hover:bg-blue-500/10! hover:text-blue-700! dark:hover:text-blue-300!"
+                  className="icon-button shrink-0 hover:bg-blue-50! dark:hover:bg-neutral-800! hover:text-blue-700! dark:hover:text-neutral-100!"
                   onClick={() => setSettings(true)}
                 >
                   <Settings2 size={16} />
@@ -1425,7 +1425,7 @@ export default function App() {
                   {error.startsWith('To execute,') && (
                     <button
                       type="button"
-                      className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-1 text-[12px]! font-medium! text-blue-600! dark:text-blue-400! shadow-sm hover:bg-blue-50 dark:hover:bg-blue-500/10"
+                      className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-1 text-[12px]! font-medium! text-blue-600! dark:text-neutral-100! shadow-sm hover:bg-blue-50 dark:hover:bg-neutral-800"
                       onClick={() => {
                         setError('');
                         setSettings(true);
@@ -1566,7 +1566,7 @@ export default function App() {
                   aria-valuenow={Math.round(editorShare)}
                   aria-valuetext={`Code editor ${Math.round(editorShare)} percent`}
                   title="Drag to resize. Arrow keys adjust width; double-click resets."
-                  className="relative m-0! h-auto! w-full! self-stretch border-0! hidden touch-none cursor-col-resize select-none bg-transparent min-[1000px]:block before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-neutral-200/50 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:before:bg-blue-500 focus-visible:bg-blue-50 dark:focus-visible:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  className="relative m-0! h-auto! w-full! self-stretch border-0! hidden touch-none cursor-col-resize select-none bg-transparent min-[1000px]:block before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-neutral-200/50 hover:bg-blue-50 dark:hover:bg-neutral-800 hover:before:bg-blue-500 focus-visible:bg-blue-50 dark:focus-visible:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-blue-500"
                   onDoubleClick={() => setEditorShare(58)}
                   onPointerDown={(event) => {
                     if (event.button !== 0) return;
@@ -3048,7 +3048,7 @@ export default function App() {
                   Connect your computer to capture a Go run, or enter an invitation from your lab
                   host.
                 </Dialog.Description>
-                <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 dark:bg-neutral-800 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white dark:[&>button]:aria-pressed:bg-neutral-900 [&>button]:aria-pressed:text-neutral-950 dark:[&>button]:aria-pressed:text-neutral-50 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500 dark:[&>button]:not-aria-pressed:text-neutral-400">
+                <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 dark:bg-neutral-800 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white dark:[&>button]:aria-pressed:bg-neutral-900 [&>button]:aria-pressed:text-neutral-950 dark:[&>button]:aria-pressed:text-neutral-50 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500 dark:[&>button]:not-aria-pressed:text-neutral-400 [&>button]:not-aria-pressed:hover:text-neutral-900 dark:[&>button]:not-aria-pressed:hover:text-neutral-100">
                   <button
                     type="button"
                     className={runnerKind === 'local' ? 'current' : ''}
@@ -3305,7 +3305,7 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onImport}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-5 py-3 text-[15px] font-medium text-neutral-700 dark:text-neutral-300 shadow-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-5 py-3 text-[15px] font-medium text-neutral-700 dark:text-neutral-300 shadow-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
           >
             <Upload size={16} />
             Import a capture
@@ -3321,7 +3321,7 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onConnect}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white dark:bg-neutral-900 px-4 py-2 font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-500/10"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white dark:bg-neutral-900 px-4 py-2 font-medium text-blue-700 dark:text-neutral-100 hover:bg-blue-50 dark:hover:bg-neutral-700"
           >
             <Settings2 size={15} />
             {local ? 'Runner settings' : 'Connect runner'}
@@ -3381,7 +3381,7 @@ function WorkspaceHome({
                   key={item.id}
                   type="button"
                   onClick={() => onChoose(item)}
-                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400"
+                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-neutral-50"
                 >
                   <GitBranch size={16} className="text-blue-600 dark:text-blue-400" />
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.title}</span>
@@ -3408,7 +3408,7 @@ function WorkspaceHome({
             <button
               type="button"
               onClick={onRepository}
-              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400"
+              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-neutral-50"
             >
               <FileCode2 size={16} className="text-blue-600 dark:text-blue-400" />
               Open a repository
@@ -3416,7 +3416,7 @@ function WorkspaceHome({
             <button
               type="button"
               onClick={onImport}
-              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400"
+              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-neutral-50"
             >
               <Upload size={16} className="text-blue-600 dark:text-blue-400" />
               Inspect a trace or profile
