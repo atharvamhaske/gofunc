@@ -37,10 +37,9 @@ function cachedStars(): { count: number; at: number } | undefined {
 
 // Shared by every header button so heights, radii and type stay in step.
 const navButton =
-  'inline-flex h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 motion-safe:transition-[background-color,border-color,color,scale] motion-safe:duration-200 motion-safe:ease-out motion-safe:active:scale-[0.97] max-[540px]:h-[32px] max-[540px]:gap-1 max-[540px]:px-3 max-[540px]:text-[12px]';
-// The Rare UI navbar pill: hairline border in light, inset bevel in dark.
+  'inline-flex h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.97] max-[540px]:h-[32px] max-[540px]:gap-1 max-[540px]:rounded-lg max-[540px]:px-2.5 max-[540px]:text-[12px]';
 const navSecondary =
-  'border-black/[0.06] bg-white text-neutral-600 shadow-sm hover:bg-neutral-100 hover:text-neutral-900 dark:border-transparent dark:bg-neutral-900 dark:text-white/80 dark:shadow-[inset_0_0_0_1px_#ffffff12,inset_0_1px_0_#5050504d,inset_0_-1px_0_#0000004d] dark:hover:bg-neutral-800 dark:hover:text-white';
+  'border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_2px_#0000000d] hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800';
 const navPrimary =
   'border-blue-700 bg-blue-600 text-white! shadow-[inset_0_1px_0_#ffffff33,0_1px_2px_#17213a30] hover:bg-blue-700 dark:border-blue-400/40 dark:bg-blue-500 dark:hover:bg-blue-600';
 
@@ -176,7 +175,7 @@ function GitHubStarLink() {
       </span>
       <span className="sr-only">Star gofunc on GitHub</span>
       {stars !== undefined && (
-        <span className="pr-4 text-sm font-medium tabular-nums max-[540px]:hidden">
+        <span className="pr-3 tabular-nums max-[540px]:hidden">
           {stars.toLocaleString()}
           <span className="sr-only"> stars</span>
         </span>
