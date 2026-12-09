@@ -85,9 +85,12 @@ export function GopherDither() {
       .getPropertyValue('--landing-accent-rgb')
       .split(',')
       .map(Number);
-    // Dark mode swaps the dither: light ink on the dark surface.
+    // Dark mode dithers the light pixels instead of the dark ones, so the gopher stays a
+    // positive image (white eyes, dark pupils) rather than a photographic negative. The cube
+    // thins the mid-tone body so it reads as light as the light-mode version.
     const tone = dark ? 235 : 35;
     const paper = dark ? 17 : 250;
+    const backdrop = dark ? 0 : 255;
     const context = target.getContext('2d');
     if (!context) {
       setFailed(true);
@@ -165,8 +168,10 @@ export function GopherDither() {
                   output.data[offset + 1] * 0.7152 +
                   output.data[offset + 2] * 0.0722) *
                   alpha +
-                255 * (1 - alpha);
-              const ink = luminance / 255 < (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+                backdrop * (1 - alpha);
+              const ink =
+                (dark ? 1 - (luminance / 255) ** 3 : luminance / 255) <
+                (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
               const blue = highlighted.current && luminance > 65;
               output.data[offset] = ink ? (blue ? accent[0] : tone) : paper;
               output.data[offset + 1] = ink ? (blue ? accent[1] : tone) : paper;
