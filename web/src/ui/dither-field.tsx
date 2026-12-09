@@ -1,3 +1,4 @@
+import { useTheme } from 'next-themes';
 import { useEffect, useRef } from 'react';
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -5,6 +6,7 @@ const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // A Bayer-dithered sky in the landing accent, redrawn when its container resizes.
 export function DitherField() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const dark = useTheme().resolvedTheme === 'dark';
   useEffect(() => {
     const element = canvas.current;
     const context = element?.getContext('2d');
@@ -15,7 +17,7 @@ export function DitherField() {
       element.width = columns;
       element.height = rows;
       const accent = getComputedStyle(element).getPropertyValue('--landing-accent-rgb');
-      context.fillStyle = '#e0efff';
+      context.fillStyle = dark ? '#0b1730' : '#e0efff';
       context.fillRect(0, 0, columns, rows);
       context.fillStyle = `rgb(${accent})`;
       for (let y = 0; y < rows; y++)
@@ -28,9 +30,9 @@ export function DitherField() {
     const observer = new ResizeObserver(draw);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [dark]);
   return (
-    <div aria-hidden="true" className="absolute inset-0 opacity-60">
+    <div aria-hidden="true" className="absolute inset-0 opacity-60 dark:opacity-25">
       <canvas ref={canvas} className="size-full [image-rendering:pixelated]" />
     </div>
   );

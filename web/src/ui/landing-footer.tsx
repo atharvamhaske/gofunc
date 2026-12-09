@@ -204,7 +204,10 @@ export function LandingFooter() {
           </span>
           <span className="footer-note">© {new Date().getFullYear()} All Rights Reserved</span>
         </div>
-        <a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a>
+        <span className="flex flex-wrap gap-x-3">
+          <a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a>
+          <a href="https://rareui.com">Theme toggle by Rare UI</a>
+        </span>
       </div>
     </footer>
   );

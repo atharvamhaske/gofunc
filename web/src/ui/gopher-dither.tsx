@@ -2,6 +2,7 @@ import { PauseIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { decompressFrames, parseGIF } from 'gifuct-js';
 import { Play } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { IconVolumeUpOutline18 as Volume2 } from 'nucleo-ui-essential-outline-18';
 import { useEffect, useRef, useState } from 'react';
 
@@ -58,6 +59,7 @@ export function GopherDither() {
     repaint.current();
   }
   const canvas = useRef<HTMLCanvasElement>(null);
+  const dark = useTheme().resolvedTheme === 'dark';
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -83,6 +85,9 @@ export function GopherDither() {
       .getPropertyValue('--landing-accent-rgb')
       .split(',')
       .map(Number);
+    // Dark mode swaps the dither: light ink on the dark surface.
+    const tone = dark ? 235 : 35;
+    const paper = dark ? 17 : 250;
     const context = target.getContext('2d');
     if (!context) {
       setFailed(true);
@@ -163,9 +168,9 @@ export function GopherDither() {
                 255 * (1 - alpha);
               const ink = luminance / 255 < (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
               const blue = highlighted.current && luminance > 65;
-              output.data[offset] = ink ? (blue ? accent[0] : 35) : 250;
-              output.data[offset + 1] = ink ? (blue ? accent[1] : 35) : 250;
-              output.data[offset + 2] = ink ? (blue ? accent[2] : 35) : 250;
+              output.data[offset] = ink ? (blue ? accent[0] : tone) : paper;
+              output.data[offset + 1] = ink ? (blue ? accent[1] : tone) : paper;
+              output.data[offset + 2] = ink ? (blue ? accent[2] : tone) : paper;
               output.data[offset + 3] = 255;
             }
           context!.putImageData(output, 0, 0);
@@ -192,7 +197,7 @@ export function GopherDither() {
       observer.disconnect();
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, []);
+  }, [dark]);
   return (
     <>
       <button
