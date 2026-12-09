@@ -15,6 +15,12 @@ brew install atharvamhaske/tap/gofunc
 gofunc tui
 ```
 
+Without Homebrew, install the latest release into `~/.local` with one command. No sudo is needed.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/atharvamhaske/gofunc/main/install.sh | sh
+```
+
 Press Enter to run Worker Pool. Use ↑/↓ to select a goroutine, ←/→ to inspect its intervals, and `q` to quit. To save a capture and reopen it later, run
 
 ```sh
@@ -117,6 +123,12 @@ Use `.trace` or `.out` for execution traces and `.pprof` or `.prof` for profiles
 ## CLI releases and Homebrew
 
 [Download the latest release](https://github.com/atharvamhaske/gofunc/releases/latest) for macOS, Linux or Windows on ARM64 or AMD64. Each archive contains the CLI, license, and compiled lab. Keep the extracted `lab-ui` directory beside the executable for manual installs. To verify a manual download, compare its SHA-256 hash with the matching entry in the release’s `SHA256SUMS` file. Install Go to execute workloads with the downloaded binary.
+
+The install script does those steps for you on Linux or macOS, ARM64 or AMD64. It downloads the archive for your machine, checks it against `SHA256SUMS`, and installs the CLI to `~/.local/bin` and the lab to `~/.local/share/gofunc/lab-ui`. If the checksum does not match, nothing is installed. Run it again to upgrade; an existing install is only replaced once the new files are in place. It prints the line to add if `~/.local/bin` is not on your `PATH`, and warns when Go is missing. To pin a release or choose another location, set `GOFUNC_VERSION` or `GOFUNC_PREFIX`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/atharvamhaske/gofunc/main/install.sh | GOFUNC_VERSION=v0.2.1 GOFUNC_PREFIX="$HOME/.gofunc" sh
+```
 
 The [Homebrew tap](https://github.com/atharvamhaske/homebrew-tap) selects the archive for your platform and verifies its checksum. To upgrade an existing installation, run `brew update` followed by `brew upgrade atharvamhaske/tap/gofunc`. To smoke-test an installation, run `brew test atharvamhaske/tap/gofunc`. It runs the Worker Pool lab and checks the resulting trace for events and goroutines.
 
