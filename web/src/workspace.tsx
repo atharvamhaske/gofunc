@@ -1287,7 +1287,9 @@ export default function App() {
             })}
           </div>
           <div className="sidebar-bottom mt-auto min-[851px]:gap-2">
-            <span className={`status-dot sidebar-detail ${local ? 'online' : ''}`} />
+            <span
+              className={`status-dot sidebar-detail shrink-0 border-[1.5px] motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out ${local ? 'border-[#0055ff] bg-[#0055ff] shadow-[0_0_0_3px_#0055ff26] dark:border-blue-500 dark:bg-blue-500 dark:shadow-[0_0_0_3px_#3b82f633]' : 'border-neutral-400 bg-transparent dark:border-neutral-500'}`}
+            />
             <div className="sidebar-label min-w-0 flex-1 text-[12px] font-medium leading-5 text-neutral-800 dark:text-neutral-200 [&>small]:mt-1! [&>small]:text-[11px]! [&>small]:font-normal [&>small]:leading-4 [&>small]:text-neutral-500! dark:[&>small]:text-neutral-400!">
               {local ? 'Local runtime connected' : 'Browser workspace'}
               <small>

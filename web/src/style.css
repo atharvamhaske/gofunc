@@ -431,13 +431,9 @@
   margin-left: auto;
 }
 .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--color-faint);
-}
-.status-dot.online {
-  background: var(--color-muted-foreground);
 }
 .main-shell {
   margin-left: 225px;
