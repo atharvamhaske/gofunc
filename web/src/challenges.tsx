@@ -58,17 +58,17 @@ export function Challenges({
   return (
     <div className="challenges min-w-0 [&_.button]:min-h-[36px]! [&_.button]:rounded-md! [&_.button]:px-3! [&_.button]:text-[13px]! [&_.button]:shadow-none!">
       <header className="mb-6 max-w-[640px]">
-        <h2 className="m-0! text-[22px]! font-medium! tracking-[-0.02em] text-neutral-900">
+        <h2 className="m-0! text-[22px]! font-medium! tracking-[-0.02em] text-neutral-900 dark:text-neutral-100">
           Practice with Go challenges
         </h2>
-        <p className="mb-0 mt-2 text-[14px] leading-relaxed text-neutral-600">
+        <p className="mb-0 mt-2 text-[14px] leading-relaxed text-neutral-600 dark:text-neutral-400">
           Choose an exercise, work on it locally, then inspect its runtime behavior in gofunc.
           Fly.io covers distributed systems. Go Katas focuses on Go language exercises.
         </p>
       </header>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
         <ToggleGroup
-          className="m-0 flex min-w-0 gap-1 rounded-lg border-0 bg-neutral-100 p-1"
+          className="m-0 flex min-w-0 gap-1 rounded-lg border-0 bg-neutral-100 dark:bg-neutral-800 p-1"
           aria-label="Challenge track"
           value={[track]}
           onValueChange={(values) => {
@@ -80,10 +80,10 @@ export function Challenges({
               type="button"
               key={t}
               value={t}
-              className={`inline-flex min-h-[36px] items-center gap-2 rounded-md border-0 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${track === t ? 'bg-white text-neutral-900 shadow-sm' : 'bg-transparent text-neutral-600 hover:bg-white/60 hover:text-neutral-900'}`}
+              className={`inline-flex min-h-[36px] items-center gap-2 rounded-md border-0 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${track === t ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-sm' : 'bg-transparent text-neutral-600 dark:text-neutral-400 hover:bg-white/60 dark:hover:bg-neutral-900/60 hover:text-neutral-900 dark:hover:text-neutral-100'}`}
             >
               {t}{' '}
-              <span className="text-[11px] tabular-nums text-neutral-500">
+              <span className="text-[11px] tabular-nums text-neutral-500 dark:text-neutral-400">
                 {challenges.filter((c) => c.track === t).length}
               </span>
             </Toggle>
@@ -92,11 +92,11 @@ export function Challenges({
         <Dialog.Root open={searchOpen} onOpenChange={setSearchOpen}>
           <Dialog.Trigger
             ref={searchTrigger}
-            className="flex min-h-[38px] w-full items-center gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50/60 px-3 text-[13px] text-neutral-500 transition-colors hover:border-neutral-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-blue-600 sm:w-[260px]"
+            className="flex min-h-[38px] w-full items-center gap-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 px-3 text-[13px] text-neutral-500 dark:text-neutral-400 transition-colors hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-white dark:hover:bg-neutral-900 focus-visible:outline-2 focus-visible:outline-blue-600 sm:w-[260px]"
           >
             <Search size={16} aria-hidden="true" />
             <span>Find an exercise</span>
-            <kbd className="ml-auto rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-sans text-[11px] text-neutral-400">
+            <kbd className="ml-auto rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-1.5 py-0.5 font-sans text-[11px] text-neutral-400 dark:text-neutral-500">
               {shortcut}
             </kbd>
           </Dialog.Trigger>
@@ -105,7 +105,7 @@ export function Challenges({
             <Dialog.Popup
               initialFocus={searchInput}
               finalFocus={searchTrigger}
-              className="fixed top-[min(18vh,120px)] left-1/2 z-[101] w-[calc(100%-32px)] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-xl outline-none"
+              className="fixed top-[min(18vh,120px)] left-1/2 z-[101] w-[calc(100%-32px)] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xl outline-none"
             >
               <Dialog.Title className="sr-only">Find an exercise</Dialog.Title>
               <Dialog.Description className="sr-only">
@@ -120,7 +120,7 @@ export function Challenges({
                   `${item.title} ${item.category} ${item.track} ${item.id}`
                 }
               >
-                <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3">
+                <div className="flex items-center gap-3 border-b border-neutral-100 dark:border-neutral-800 px-4 py-3">
                   <Search size={18} aria-hidden="true" />
                   <Autocomplete.Input
                     ref={searchInput}
@@ -129,16 +129,16 @@ export function Challenges({
                     className="m-0! min-w-0 flex-1 border-0! bg-transparent! p-0! text-[15px]! shadow-none! outline-none!"
                   />
                   <Dialog.Close
-                    className="rounded border border-neutral-200 bg-white px-1.5 py-1 text-[10px] text-neutral-500 hover:bg-neutral-50"
+                    className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-1.5 py-1 text-[10px] text-neutral-500 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800"
                     aria-label="Close exercise search"
                   >
                     Esc
                   </Dialog.Close>
                 </div>
-                <Autocomplete.Empty className="px-4 py-8 text-center text-[13px] text-neutral-500 empty:hidden">
+                <Autocomplete.Empty className="px-4 py-8 text-center text-[13px] text-neutral-500 dark:text-neutral-400 empty:hidden">
                   No exercises found. Try a title, track, or category.
                 </Autocomplete.Empty>
-                <Autocomplete.List className="max-h-[min(360px,50dvh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent]">
+                <Autocomplete.List className="max-h-[min(360px,50dvh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] dark:[scrollbar-color:#404040_transparent]">
                   {(item: (typeof challenges)[number]) => (
                     <Autocomplete.Item
                       key={item.id}
@@ -148,20 +148,22 @@ export function Challenges({
                         setSelected(item.id);
                         setSearchOpen(false);
                       }}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-highlighted:bg-blue-50 data-highlighted:text-blue-700"
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-highlighted:bg-blue-50 dark:data-highlighted:bg-blue-500/10 data-highlighted:text-blue-700 dark:data-highlighted:text-blue-300"
                     >
                       <span className="min-w-0">
                         <span className="block font-medium">{item.title}</span>
-                        <span className="block text-[11px] text-neutral-500">{item.category}</span>
+                        <span className="block text-[11px] text-neutral-500 dark:text-neutral-400">
+                          {item.category}
+                        </span>
                       </span>
-                      <span className="shrink-0 text-[11px] text-neutral-500">
+                      <span className="shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
                         {item.track} · {item.id.split('-').slice(1).join('-')}
                       </span>
                     </Autocomplete.Item>
                   )}
                 </Autocomplete.List>
               </Autocomplete.Root>
-              <div className="flex gap-4 border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-[11px] text-neutral-500">
+              <div className="flex gap-4 border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-4 py-2 text-[11px] text-neutral-500 dark:text-neutral-400">
                 <span>↑ ↓ Navigate</span>
                 <span>Enter Open exercise</span>
               </div>
@@ -169,7 +171,7 @@ export function Challenges({
           </Dialog.Portal>
         </Dialog.Root>
       </div>
-      <p className="my-4 text-[12px] leading-relaxed text-neutral-500 [&_a]:underline [&_a]:underline-offset-2">
+      <p className="my-4 text-[12px] leading-relaxed text-neutral-500 dark:text-neutral-400 [&_a]:underline [&_a]:underline-offset-2">
         {track === 'Fly.io' ? (
           <>Gossip Glomers by Fly.io and Kyle Kingsbury. Validate Go nodes with Maelstrom.</>
         ) : (
@@ -185,33 +187,36 @@ export function Challenges({
       <div className="grid min-w-0 grid-cols-1 items-start gap-6 min-[1101px]:grid-cols-[minmax(180px,260px)_minmax(0,1fr)]">
         <nav
           aria-label="Exercises"
-          className="flex max-h-[260px] min-w-0 flex-col gap-1 overflow-y-auto rounded-lg border border-neutral-200 p-1.5 min-[1101px]:max-h-[620px]"
+          className="flex max-h-[260px] min-w-0 flex-col gap-1 overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-800 p-1.5 min-[1101px]:max-h-[620px]"
         >
           {visible.map((c) => (
             <Link
               key={c.id}
               to={`/challenges/${challengeSlug(c)}`}
-              className={`flex w-full flex-col gap-1 rounded-md border-0 px-3 py-2.5 text-left no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 ${current?.id === c.id ? 'bg-blue-50 text-blue-700' : 'bg-transparent text-neutral-700 hover:bg-neutral-50'}`}
+              className={`flex w-full flex-col gap-1 rounded-md border-0 px-3 py-2.5 text-left no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 ${current?.id === c.id ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300' : 'bg-transparent text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800'}`}
               aria-current={current?.id === c.id ? 'page' : undefined}
             >
-              <small className="text-[11px] leading-relaxed text-neutral-500">
+              <small className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                 {c.id.replace('fly-', '').replace('kata-', '')} · {c.category}
               </small>
               <span className="text-[13px] font-medium leading-normal">{c.title}</span>
             </Link>
           ))}
           {!visible.length && (
-            <p role="status" className="m-0 px-3 py-6 text-[13px] leading-relaxed text-neutral-500">
+            <p
+              role="status"
+              className="m-0 px-3 py-6 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400"
+            >
               No matching exercises. Try a different title or category.
             </p>
           )}
         </nav>
         {current && (
           <article
-            className="challenge-detail min-w-0 rounded-lg border border-neutral-200 p-4 sm:p-6 [&_h2]:my-2! [&_h2]:text-[22px]! [&_h2]:font-medium! [&_h3]:text-[14px]! [&_h3]:font-medium! [&_p]:text-[13px]! [&_li]:text-[13px]! [&_p]:text-neutral-600 [&_li]:text-neutral-600 [&_.callout]:rounded-md [&_.callout]:border-0! [&_.callout]:bg-neutral-50!"
+            className="challenge-detail min-w-0 rounded-lg border border-neutral-200 dark:border-neutral-800 p-4 sm:p-6 [&_h2]:my-2! [&_h2]:text-[22px]! [&_h2]:font-medium! [&_h3]:text-[14px]! [&_h3]:font-medium! [&_p]:text-[13px]! [&_li]:text-[13px]! [&_p]:text-neutral-600 dark:[&_p]:text-neutral-400 [&_li]:text-neutral-600 dark:[&_li]:text-neutral-400 [&_.callout]:rounded-md [&_.callout]:border-0! [&_.callout]:bg-neutral-50! dark:[&_.callout]:bg-neutral-900!"
             key={current.id}
           >
-            <span className="text-[11px] font-medium tracking-wide text-neutral-500">
+            <span className="text-[11px] font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
               {current.track} / {current.id.split('-')[1]}
             </span>
             <h2>{current.title}</h2>
@@ -286,7 +291,7 @@ export function Challenges({
                   className="my-4 min-w-0 max-w-full [&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre>div>span]:min-w-0 [&_pre>div>span]:[overflow-wrap:anywhere]"
                 />
                 <a
-                  className="mb-4 inline-block text-[11px] text-neutral-500 underline underline-offset-2 hover:text-neutral-800"
+                  className="mb-4 inline-block text-[11px] text-neutral-500 dark:text-neutral-400 underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200"
                   href="https://www.rareui.com/components/codeblock"
                   target="_blank"
                   rel="noreferrer"
