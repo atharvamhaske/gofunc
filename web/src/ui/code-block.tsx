@@ -208,7 +208,15 @@ function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark', shell = fal
 
 /* ------------------------------- copy button ------------------------------- */
 
-function CopyButton({ code, floating }: { code: string; floating?: boolean }) {
+export function CopyButton({
+  code,
+  floating,
+  className,
+}: {
+  code: string;
+  floating?: boolean;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -271,11 +279,14 @@ function CopyButton({ code, floating }: { code: string; floating?: boolean }) {
       whileTap={reduceMotion ? undefined : { scale: 0.9 }}
       transition={TAP_SPRING}
       className={cn(
-        'relative grid size-7 place-items-center rounded-lg text-(--cb-gutter) outline-none transition-[background-color,color] duration-150 ease-out hover:bg-(--cb-hover-wash) hover:text-(--cb-plain) focus-visible:ring-2 focus-visible:ring-(--cb-accent)/60',
-        copied &&
-          'bg-(--cb-accent)/12 text-(--cb-accent) hover:bg-(--cb-accent)/12 hover:text-(--cb-accent)',
+        'relative grid size-7 place-items-center rounded-lg outline-none transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-(--cb-accent)/60',
+        // Idle and copied both set colour, so only one may apply or CSS order picks the winner.
+        copied
+          ? 'bg-(--cb-accent)/12 text-(--cb-accent)'
+          : 'text-(--cb-gutter) hover:bg-(--cb-hover-wash) hover:text-(--cb-plain)',
         floating &&
           'absolute top-2.5 right-2.5 z-10 border border-(--cb-border) bg-(--cb-float-bg) backdrop-blur-md',
+        className,
       )}
     >
       <AnimatePresence initial={false}>
