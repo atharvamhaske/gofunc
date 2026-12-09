@@ -187,6 +187,9 @@ func serve(ctx context.Context, args []string) error {
 		defer cancel()
 		_ = srv.Shutdown(shutdown)
 	}()
+	if !cfg.Hosted && interactiveTerminal() {
+		return serveInteractive(ctx, srv, cfg)
+	}
 	if !cfg.Hosted && cfg.Token != "" {
 		fmt.Fprintln(os.Stderr, "Paired website:", cfg.AllowedOrigin)
 		fmt.Fprintln(os.Stderr, "Session token (paste into Runner settings):", cfg.Token)
