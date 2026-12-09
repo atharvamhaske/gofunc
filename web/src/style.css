@@ -434,10 +434,6 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--color-faint);
-}
-.status-dot.online {
-  background: var(--color-muted-foreground);
 }
 .main-shell {
   margin-left: 225px;

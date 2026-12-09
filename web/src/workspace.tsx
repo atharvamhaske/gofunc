@@ -1287,7 +1287,9 @@ export default function App() {
             })}
           </div>
           <div className="sidebar-bottom mt-auto min-[851px]:gap-2">
-            <span className={`status-dot sidebar-detail ${local ? 'online' : ''}`} />
+            <span
+              className={`status-dot sidebar-detail shrink-0 ring-[3px] ${local ? 'bg-emerald-500 ring-emerald-500/20' : 'bg-red-500 ring-red-500/20'}`}
+            />
             <div className="sidebar-label min-w-0 flex-1 text-[12px] font-medium leading-5 text-neutral-800 dark:text-neutral-200 [&>small]:mt-1! [&>small]:text-[11px]! [&>small]:font-normal [&>small]:leading-4 [&>small]:text-neutral-500! dark:[&>small]:text-neutral-400!">
               {local ? 'Local runtime connected' : 'Browser workspace'}
               <small>
