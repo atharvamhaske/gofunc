@@ -95,28 +95,28 @@ function LandingPrompt() {
 
   if (!visible || dismissed) return null;
   const socialAction =
-    'flex min-h-11 items-center justify-center gap-2 rounded-lg bg-neutral-100 font-medium text-neutral-800 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97]';
+    'flex min-h-11 items-center justify-center gap-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 hover:text-neutral-950 dark:hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97]';
   return (
     <motion.aside
       aria-labelledby="landing-prompt-title"
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="fixed right-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 w-72 max-w-[calc(100%-24px)] rounded-2xl bg-white p-4 text-neutral-900 shadow-lg ring-1 ring-black/10 sm:right-6 sm:bottom-6"
+      className="fixed right-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 w-72 max-w-[calc(100%-24px)] rounded-2xl bg-white dark:bg-neutral-900 p-4 text-neutral-900 dark:text-neutral-100 shadow-lg ring-1 ring-black/10 dark:ring-white/15 sm:right-6 sm:bottom-6"
     >
       <img src="/landing/stovepipe-hat.svg" width="26" height="26" alt="" />
       <button
         type="button"
         onClick={dismiss}
         aria-label="Dismiss lab prompt"
-        className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2"
+        className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 focus-visible:outline-2"
       >
         <X size={15} />
       </button>
       <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">
         Try a Go experiment
       </h2>
-      <p className="mt-1 text-sm leading-snug text-neutral-600">
+      <p className="mt-1 text-sm leading-snug text-neutral-600 dark:text-neutral-400">
         Follow a goroutine through its first run.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -151,7 +151,7 @@ function LaboratoryPreview() {
         onLoad={(event) => {
           event.currentTarget.contentDocument?.documentElement.classList.add('embedded-laboratory');
         }}
-        className="block h-[min(86svh,900px)] min-h-96 w-full rounded-lg border-0 bg-white"
+        className="block h-[min(86svh,900px)] min-h-96 w-full rounded-lg border-0 bg-white dark:bg-neutral-900"
       />
     </div>
   );
@@ -160,7 +160,7 @@ function LaboratoryPreview() {
 const examples = [
   {
     icon: Activity,
-    color: 'text-blue-700',
+    color: 'text-blue-700 dark:text-blue-300',
     title: 'Find the wait',
     copy: 'Select a blocked interval to see how long a goroutine waited and where it stopped.',
     detail: 'G24 · channel receive',
@@ -174,20 +174,22 @@ const examples = [
   },
   {
     icon: Layers,
-    color: 'text-violet-700',
+    color: 'text-violet-700 dark:text-violet-300',
     title: 'Follow the allocations',
     copy: 'Open a memory profile and follow the widest stack to the function allocating memory.',
     detail: 'Allocation profile',
     visual: (
       <div className="space-y-1 font-mono text-xs">
-        <div className="w-3/4 rounded bg-violet-200 px-2">runtime.mallocgc</div>
-        <div className="rounded bg-indigo-100 px-2">All samples</div>
+        <div className="w-3/4 rounded bg-violet-200 dark:bg-violet-500/25 px-2">
+          runtime.mallocgc
+        </div>
+        <div className="rounded bg-indigo-100 dark:bg-indigo-500/20 px-2">All samples</div>
       </div>
     ),
   },
   {
     icon: SlidersHorizontal,
-    color: 'text-amber-700',
+    color: 'text-amber-700 dark:text-amber-300',
     title: 'Test your prediction',
     copy: 'Give the same batch more workers. Compare when the last job finishes.',
     detail: 'Example batch · completion time',
@@ -279,13 +281,15 @@ export function Landing() {
                 {examples.map(({ icon: Icon, color, title, copy, detail, visual }) => (
                   <article
                     key={title}
-                    className="flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-sky-50 p-5 even:border-violet-100 even:bg-violet-50 last:border-amber-100 last:bg-amber-50"
+                    className="flex min-w-0 flex-col rounded-2xl border border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10 p-5 even:border-violet-100 dark:even:border-violet-400/20 even:bg-violet-50 dark:even:bg-violet-500/10 last:border-amber-100 dark:last:border-amber-400/20 last:bg-amber-50 dark:last:bg-amber-500/10"
                   >
                     <Icon size={22} className={color} aria-hidden="true" />
                     <h3 className="mt-4 text-xl font-semibold tracking-tight">{title}</h3>
-                    <p className="mt-2 mb-5 text-sm leading-relaxed text-slate-600">{copy}</p>
-                    <figure className="mt-auto rounded-xl bg-white p-3 ring-1 ring-black/5">
-                      <figcaption className="mb-3 text-xs font-medium text-slate-600">
+                    <p className="mt-2 mb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {copy}
+                    </p>
+                    <figure className="mt-auto rounded-xl bg-white dark:bg-neutral-900 p-3 ring-1 ring-black/5 dark:ring-white/10">
+                      <figcaption className="mb-3 text-xs font-medium text-slate-600 dark:text-slate-400">
                         {detail}
                       </figcaption>
                       {visual}
@@ -323,7 +327,6 @@ export function Landing() {
                 code={commands}
                 language="bash"
                 filename="Shell"
-                mode="light"
                 accent="#2457c6"
                 showLineNumbers={false}
               />
@@ -360,26 +363,29 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
           <Link to="/lab">Open laboratory</Link>
         </header>
         <main className="mx-auto w-full max-w-[760px] px-5 py-10 sm:px-8 sm:py-16">
-          <nav aria-label="Policies" className="mb-8 flex gap-5 text-[13px] text-neutral-500">
+          <nav
+            aria-label="Policies"
+            className="mb-8 flex gap-5 text-[13px] text-neutral-500 dark:text-neutral-400"
+          >
             <Link
               to="/terms"
               aria-current={kind === 'terms' ? 'page' : undefined}
-              className="aria-[current=page]:text-blue-600"
+              className="aria-[current=page]:text-blue-600 dark:aria-[current=page]:text-blue-400"
             >
               Terms of use
             </Link>
             <Link
               to="/data-policy"
               aria-current={kind === 'data-policy' ? 'page' : undefined}
-              className="aria-[current=page]:text-blue-600"
+              className="aria-[current=page]:text-blue-600 dark:aria-[current=page]:text-blue-400"
             >
               Data policy
             </Link>
           </nav>
-          <h1 className="mb-6 text-[clamp(28px,4vw,38px)] font-medium tracking-tight text-neutral-900">
+          <h1 className="mb-6 text-[clamp(28px,4vw,38px)] font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
             {title}
           </h1>
-          <article className="text-[15px] leading-[1.8] text-neutral-600 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-[18px] [&_h2]:font-medium [&_h2]:text-neutral-900 [&_p]:mb-4">
+          <article className="text-[15px] leading-[1.8] text-neutral-600 dark:text-neutral-400 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-[18px] [&_h2]:font-medium [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_p]:mb-4">
             {kind === 'terms' ? (
               <>
                 <p className="mt-3">
@@ -409,7 +415,7 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                 <p>
                   For questions, contact the maintainer through{' '}
                   <a
-                    className="text-blue-600 underline underline-offset-4"
+                    className="text-blue-600 dark:text-blue-400 underline underline-offset-4"
                     href="https://github.com/atharvamhaske"
                   >
                     Atharva's GitHub profile
@@ -449,7 +455,7 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                   Databuddy also measures page views when configured. Vercel describes the collected
                   URL, referrer, device, browser, and approximate location data in its{' '}
                   <a
-                    className="text-blue-600 underline underline-offset-4"
+                    className="text-blue-600 dark:text-blue-400 underline underline-offset-4"
                     href="https://vercel.com/docs/analytics/privacy-policy"
                   >
                     analytics privacy documentation
@@ -461,7 +467,7 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                 <p>
                   Contact the maintainer through{' '}
                   <a
-                    className="text-blue-600 underline underline-offset-4"
+                    className="text-blue-600 dark:text-blue-400 underline underline-offset-4"
                     href="https://github.com/atharvamhaske"
                   >
                     Atharva's GitHub profile

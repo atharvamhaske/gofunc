@@ -7,9 +7,9 @@ import { LandingHeader } from './landing';
 import { LandingFooter } from './ui/landing-footer';
 
 const tints = [
-  'border-blue-100 bg-sky-50 [--dot:#bcd3f5]',
-  'border-violet-100 bg-violet-50 [--dot:#d6cbf5]',
-  'border-amber-100 bg-amber-50 [--dot:#f1dca4]',
+  'border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10 [--dot:#bcd3f5] dark:[--dot:#1e3a8a]',
+  'border-violet-100 dark:border-violet-400/20 bg-violet-50 dark:bg-violet-500/10 [--dot:#d6cbf5] dark:[--dot:#3b2a6b]',
+  'border-amber-100 dark:border-amber-400/20 bg-amber-50 dark:bg-amber-500/10 [--dot:#f1dca4] dark:[--dot:#5c4514]',
 ];
 
 const groupIcons = [Rocket, Activity, Layers];
@@ -29,7 +29,13 @@ function Mark({ value, ours, delay = 0 }: { value: boolean; ours?: boolean; dela
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={value ? (ours ? 'text-blue-600' : 'text-neutral-800') : 'text-neutral-300'}
+      className={
+        value
+          ? ours
+            ? 'text-blue-600 dark:text-blue-400'
+            : 'text-neutral-800 dark:text-neutral-200'
+          : 'text-neutral-300'
+      }
     >
       {value ? (
         <path
@@ -91,7 +97,7 @@ export function ComparePage() {
                   key={item.id}
                   to={`/vs/${item.id}`}
                   aria-current={item.id === comparison.id ? 'page' : undefined}
-                  className="rounded-full border border-neutral-200 px-3 py-1.5 text-[13px] text-neutral-600 no-underline motion-safe:transition-colors hover:border-neutral-300 hover:text-neutral-900 aria-[current=page]:border-blue-200 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700"
+                  className="rounded-full border border-neutral-200 dark:border-neutral-800 px-3 py-1.5 text-[13px] text-neutral-600 dark:text-neutral-400 no-underline motion-safe:transition-colors hover:border-neutral-300 dark:hover:border-neutral-700 hover:text-neutral-900 dark:hover:text-neutral-100 aria-[current=page]:border-blue-200 dark:aria-[current=page]:border-blue-400/30 aria-[current=page]:bg-blue-50 dark:aria-[current=page]:bg-blue-500/10 aria-[current=page]:text-blue-700 dark:aria-[current=page]:text-blue-300"
                 >
                   vs {item.rival}
                 </Link>
@@ -99,9 +105,9 @@ export function ComparePage() {
             </nav>
             <p className="landing-kicker mb-3!">Compare Go trace viewers</p>
             <h1 className="m-0 max-w-4xl font-[Geist_Pixel,var(--font-mono)] text-[clamp(36px,6vw,60px)] leading-[1.1] font-normal tracking-[-0.04em] text-balance">
-              gofunc <span className="text-blue-600">vs</span> {comparison.rival}
+              gofunc <span className="text-blue-600 dark:text-blue-400">vs</span> {comparison.rival}
             </h1>
-            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-600">
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-600 dark:text-neutral-400">
               {comparison.lede}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -122,10 +128,12 @@ export function ComparePage() {
                   key={title}
                   className={`rounded-2xl border bg-[radial-gradient(var(--dot)_0.8px,transparent_1px)] bg-size-[10px_10px] p-5 ${tints[index % tints.length]}`}
                 >
-                  <h3 className="m-0 text-lg font-semibold tracking-tight text-slate-900">
+                  <h3 className="m-0 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                     {title}
                   </h3>
-                  <p className="mt-2! mb-0! text-sm! leading-relaxed! text-slate-600!">{copy}</p>
+                  <p className="mt-2! mb-0! text-sm! leading-relaxed! text-slate-600! dark:text-slate-400!">
+                    {copy}
+                  </p>
                 </article>
               ))}
             </div>
@@ -136,7 +144,10 @@ export function ComparePage() {
               <h2 id="table-title" className="mb-0!">
                 Feature by feature
               </h2>
-              <p aria-hidden="true" className="m-0! flex gap-4 text-xs! text-neutral-500!">
+              <p
+                aria-hidden="true"
+                className="m-0! flex gap-4 text-xs! text-neutral-500! dark:text-neutral-400!"
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <Mark value ours />
                   Included
@@ -147,7 +158,7 @@ export function ComparePage() {
                 </span>
               </p>
             </div>
-            <table className="w-full table-fixed border-separate! wrap-break-word border-spacing-0 text-left text-[13px]! text-neutral-700! sm:text-sm! [&_td]:border-b-0! [&_th]:border-b-0! [&_th]:tracking-normal!">
+            <table className="w-full table-fixed border-separate! wrap-break-word border-spacing-0 text-left text-[13px]! text-neutral-700! dark:text-neutral-300! sm:text-sm! [&_td]:border-b-0! [&_th]:border-b-0! [&_th]:tracking-normal!">
               <colgroup>
                 <col className="w-[30%] sm:w-[40%]" />
                 <col />
@@ -155,16 +166,16 @@ export function ComparePage() {
               </colgroup>
               <thead>
                 <tr>
-                  <td className="sticky top-0 z-10 bg-white after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white" />
+                  <td className="sticky top-0 z-10 bg-white dark:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white dark:after:from-background" />
                   <th
                     scope="col"
-                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 bg-sky-50 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-sky-50 px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-[#0f1622] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-sky-50 dark:after:from-[#0f1622] px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
-                    <span className="flex items-center gap-1.5 text-[15px] font-semibold text-neutral-900 sm:text-base">
+                    <span className="flex items-center gap-1.5 text-[15px] font-semibold text-neutral-900 dark:text-neutral-100 sm:text-base">
                       <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
                       gofunc
                     </span>
-                    <span className="mt-0.5 block text-xs font-normal text-blue-700">
+                    <span className="mt-0.5 block text-xs font-normal text-blue-700 dark:text-blue-300">
                       Browser lab and CLI
                     </span>
                     <Link
@@ -176,17 +187,17 @@ export function ComparePage() {
                   </th>
                   <th
                     scope="col"
-                    className="sticky top-0 z-10 bg-white after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                    className="sticky top-0 z-10 bg-white dark:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white dark:after:from-background px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
-                    <span className="block text-[15px] font-semibold text-neutral-900 sm:text-base">
+                    <span className="block text-[15px] font-semibold text-neutral-900 dark:text-neutral-100 sm:text-base">
                       {comparison.rival}
                     </span>
-                    <span className="mt-0.5 block text-xs font-normal text-neutral-500">
+                    <span className="mt-0.5 block text-xs font-normal text-neutral-500 dark:text-neutral-400">
                       {comparison.tagline}
                     </span>
                     <a
                       href={comparison.url}
-                      className={`${headerLink} border border-neutral-200 bg-white text-neutral-700! hover:border-neutral-300`}
+                      className={`${headerLink} border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700! dark:text-neutral-300! hover:border-neutral-300 dark:hover:border-neutral-700`}
                     >
                       Docs <ArrowUpRight size={12} aria-hidden="true" />
                     </a>
@@ -200,14 +211,14 @@ export function ComparePage() {
                     <tr>
                       <th
                         scope="rowgroup"
-                        className="pt-6! pr-0! pb-2! pl-2! text-[11px]! font-medium! tracking-[0.06em]! text-neutral-400! uppercase sm:pl-3!"
+                        className="pt-6! pr-0! pb-2! pl-2! text-[11px]! font-medium! tracking-[0.06em]! text-neutral-400! dark:text-neutral-500! uppercase sm:pl-3!"
                       >
                         <span className="inline-flex items-center gap-1.5">
                           <Icon size={12} aria-hidden="true" />
                           {group}
                         </span>
                       </th>
-                      <td className="border-x border-blue-100 bg-sky-50 p-0!" />
+                      <td className="border-x border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10 p-0!" />
                       <td className="p-0!" />
                     </tr>
                     {rows.map(([feature, ours, theirs], rowIndex) => {
@@ -217,16 +228,16 @@ export function ComparePage() {
                         <tr key={feature} className="group/row">
                           <th
                             scope="row"
-                            className="border-t border-neutral-100 py-3! pr-3! pl-2! align-top text-[13px]! font-normal! text-neutral-600! transition-colors duration-150 group-hover/row:bg-neutral-50 sm:pl-3! sm:text-sm!"
+                            className="border-t border-neutral-100 dark:border-neutral-800 py-3! pr-3! pl-2! align-top text-[13px]! font-normal! text-neutral-600! dark:text-neutral-400! transition-colors duration-150 group-hover/row:bg-neutral-50 sm:pl-3! sm:text-sm!"
                           >
                             {feature}
                           </th>
                           <td
-                            className={`border-x border-t border-x-blue-100 border-t-blue-100/70 bg-sky-50 px-2.5! py-3! align-top font-medium text-neutral-900 transition-colors duration-150 group-hover/row:bg-sky-100/70 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 pb-5!' : ''}`}
+                            className={`border-x border-t border-x-blue-100 dark:border-x-blue-400/20 border-t-blue-100/70 dark:border-t-blue-400/15 bg-sky-50 dark:bg-blue-500/10 px-2.5! py-3! align-top font-medium text-neutral-900 dark:text-neutral-100 transition-colors duration-150 group-hover/row:bg-sky-100/70 sm:px-5! ${last ? 'rounded-b-2xl border-b! border-b-blue-100 dark:border-b-blue-400/20 pb-5!' : ''}`}
                           >
                             <Value value={ours} ours delay={rowIndex * 30} />
                           </td>
-                          <td className="border-t border-neutral-100 px-2.5! py-3! align-top text-neutral-700 transition-colors duration-150 group-hover/row:bg-neutral-50 sm:px-5!">
+                          <td className="border-t border-neutral-100 dark:border-neutral-800 px-2.5! py-3! align-top text-neutral-700 dark:text-neutral-300 transition-colors duration-150 group-hover/row:bg-neutral-50 sm:px-5!">
                             <Value value={theirs} delay={rowIndex * 30 + 15} />
                           </td>
                         </tr>
@@ -248,14 +259,14 @@ export function ComparePage() {
             ].map(({ name, reasons, ours }) => (
               <article
                 key={name}
-                className={`rounded-2xl border p-6 ${ours ? 'border-blue-100 bg-sky-50' : 'border-neutral-200 bg-neutral-50'}`}
+                className={`rounded-2xl border p-6 ${ours ? 'border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10' : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900'}`}
               >
                 <h2 className="text-2xl! tracking-tight!">Choose {name} when</h2>
                 <ul className="m-0 grid list-none gap-3 p-0">
                   {reasons.map((reason) => (
                     <li
                       key={reason}
-                      className="flex gap-3 text-[15px] leading-relaxed text-neutral-700"
+                      className="flex gap-3 text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300"
                     >
                       <span className="mt-1 shrink-0">
                         <Mark value ours={ours} />
@@ -273,7 +284,7 @@ export function ComparePage() {
             <div className="grid max-w-3xl gap-6">
               {comparison.faq.map(([question, answer]) => (
                 <div key={question}>
-                  <h3 className="m-0 text-[17px] font-semibold tracking-tight text-neutral-900">
+                  <h3 className="m-0 text-[17px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
                     {question}
                   </h3>
                   <p className="mt-1! mb-0!">{answer}</p>

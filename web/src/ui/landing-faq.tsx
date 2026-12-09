@@ -63,10 +63,6 @@ function Question({
       onClick={onToggle}
       style={{
         transitionProperty: 'background-color, border-color, color',
-        color: '#262626',
-        backgroundColor: open ? '#eff6ff' : '#f5f5f5',
-        border: '1px solid',
-        borderColor: open ? '#bfdbfe' : 'transparent',
         transitionDuration: '200ms',
         fontSize: '15px',
         lineHeight: 1.4,
@@ -76,7 +72,7 @@ function Question({
       layoutDependency={openId}
       transition={reduced ? INSTANT : SHIFT}
       whileTap={reduced ? undefined : { scale: 0.97 }}
-      className="max-w-[85%] cursor-pointer self-start rounded-[18px] rounded-bl-[6px] px-3.5 py-2.5 text-left text-[15px] leading-[1.4] tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50"
+      className={`max-w-[85%] cursor-pointer self-start rounded-[18px] rounded-bl-[6px] border px-3.5 py-2.5 text-left text-neutral-800 dark:text-neutral-200 ${open ? 'border-blue-200 bg-blue-50 dark:border-blue-400/30 dark:bg-blue-500/10' : 'border-transparent bg-neutral-100 dark:bg-neutral-800'} text-[15px] leading-[1.4] tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50`}
     >
       {item.question}
     </motion.button>

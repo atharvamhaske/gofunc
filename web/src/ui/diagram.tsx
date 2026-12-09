@@ -3,10 +3,10 @@ import { type ReactNode, useRef } from 'react';
 import { Link } from 'react-router';
 
 // Shared vocabulary for the line drawings: one accent ink, a soft line color and a tint.
-export const ink = '#2563eb';
-export const line = '#bcd0f7';
-export const fill = '#eef4ff';
-export const node = { fill: '#fff', stroke: ink, strokeWidth: 1.5 };
+export const ink = 'var(--color-diagram-ink)';
+export const line = 'var(--color-diagram-line)';
+export const fill = 'var(--color-diagram-fill)';
+export const node = { fill: 'var(--color-background)', stroke: ink, strokeWidth: 1.5 };
 export const pin = (x: number, y: number) => (
   <rect
     x={x - 3}
@@ -14,7 +14,7 @@ export const pin = (x: number, y: number) => (
     width="6"
     height="6"
     rx="1.5"
-    fill="#fff"
+    fill="var(--color-background)"
     stroke={ink}
     strokeWidth="1.2"
   />
@@ -35,7 +35,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
     <ul
       ref={ref}
       data-seen={seen}
-      className={`group/grid m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 p-0 ${className}`}
+      className={`group/grid m-0 grid list-none gap-px overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-700 p-0 ${className}`}
     >
       {items.map(({ name, copy, art, to }, index) => {
         const delay = index * 60;
@@ -44,7 +44,7 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
             <svg
               viewBox="0 0 240 118"
               aria-hidden="true"
-              className="block h-auto max-h-32 w-full border-b border-neutral-200 bg-[#fbfcff] bg-[linear-gradient(#eef2f9_1px,transparent_1px),linear-gradient(90deg,#eef2f9_1px,transparent_1px)] bg-size-[14px_14px] sm:max-h-none"
+              className="block h-auto max-h-32 w-full border-b border-neutral-200 dark:border-neutral-800 bg-[#fbfcff] bg-[linear-gradient(#eef2f9_1px,transparent_1px),linear-gradient(90deg,#eef2f9_1px,transparent_1px)] bg-size-[14px_14px] dark:bg-[#0c111b] dark:bg-[linear-gradient(#162033_1px,transparent_1px),linear-gradient(90deg,#162033_1px,transparent_1px)] sm:max-h-none"
             >
               <g className={enter} style={{ transitionDelay: `${delay}ms` }}>
                 <g className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-hover:-translate-y-[3px]">
@@ -53,17 +53,17 @@ export function DiagramGrid({ items, className }: { items: Diagram[]; className:
               </g>
             </svg>
             <span className={`block p-5 ${enter}`} style={{ transitionDelay: `${delay + 80}ms` }}>
-              <span className="block text-[14px] font-medium text-neutral-900 motion-safe:transition-colors motion-safe:duration-150 group-hover:text-blue-700">
+              <span className="block text-[14px] font-medium text-neutral-900 dark:text-neutral-100 motion-safe:transition-colors motion-safe:duration-150 group-hover:text-blue-700 dark:group-hover:text-blue-300">
                 {name}
               </span>
-              <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">
+              <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-400">
                 {copy}
               </span>
             </span>
           </>
         );
         return (
-          <li key={name} className={`bg-white ${span}`}>
+          <li key={name} className={`bg-white dark:bg-neutral-900 ${span}`}>
             {to ? (
               <Link to={to} className="group block h-full no-underline">
                 {body}

@@ -28,6 +28,9 @@
   --color-sidebar: #ececee;
   --color-primary: #0055ff;
   --color-primary-foreground: #ffffff;
+  --color-diagram-ink: #2563eb;
+  --color-diagram-line: #bcd0f7;
+  --color-diagram-fill: #eef4ff;
 }
 .dark {
   color-scheme: dark;
@@ -39,6 +42,9 @@
   --color-sidebar: #111111;
   --color-primary: #3b82f6;
   --color-primary-foreground: #ffffff;
+  --color-diagram-ink: #60a5fa;
+  --color-diagram-line: #1e3a8a;
+  --color-diagram-fill: #0b1730;
 }
 :root {
   font-family: var(--font-sans);
