@@ -154,7 +154,7 @@ export function Flamegraph({
   return (
     <section className="flamegraph profile-flame" aria-label="Sampled flamegraph">
       <style>{`
-        .profile-flame { margin: 16px 0; padding: 0; border: 0; border-radius: 0; background: #fff; min-width: 0; }
+        .profile-flame { margin: 16px 0; padding: 0; border: 0; border-radius: 0; background: var(--color-background); min-width: 0; }
         .profile-flame header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
         .profile-flame h3 { margin: 0; font: 550 14px var(--font-sans); color: #0f172a; }
         .profile-flame header span { color: #475569; font: 12px var(--font-sans); font-variant-numeric: tabular-nums; }
@@ -187,7 +187,7 @@ export function Flamegraph({
         .profile-flame .profile-frame[data-dim=true] { opacity: 0.3; }
         .profile-flame .profile-frame[data-match=true] { box-shadow: inset 0 0 0 2px #b45309; }
         .profile-flame-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
-        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; font: 500 12px var(--font-sans); color: #0f172a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease; }
+        .profile-flame-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: var(--color-background); box-shadow: 0 1px 2px #0f172a0a; font: 500 12px var(--font-sans); color: #0f172a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease; }
         @media (prefers-reduced-motion: no-preference) { .profile-flame-actions button:active { transform: scale(0.97); } }
         @media (hover: hover) and (pointer: fine) { .profile-flame-actions button:hover { background: #f8fafc; } .profile-flame-related button:hover span:first-child { text-decoration: underline; } }
         .profile-flame-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }

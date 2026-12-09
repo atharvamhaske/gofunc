@@ -166,10 +166,10 @@ export function ComparePage() {
               </colgroup>
               <thead>
                 <tr>
-                  <td className="sticky top-0 z-10 bg-white dark:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white dark:after:from-background" />
+                  <td className="sticky top-0 z-10 bg-white dark:bg-neutral-900 dark:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white dark:after:from-neutral-900 dark:after:from-background" />
                   <th
                     scope="col"
-                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-[#0f1622] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-sky-50 dark:after:from-[#0f1622] px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                    className="sticky top-0 z-10 rounded-t-2xl border-x border-t border-blue-100 dark:border-blue-400/20 bg-sky-50 dark:bg-blue-500/10 dark:bg-[#0f1622] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-sky-50 dark:after:from-blue-950 dark:after:from-[#0f1622] px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
                     <span className="flex items-center gap-1.5 text-[15px] font-semibold text-neutral-900 dark:text-neutral-100 sm:text-base">
                       <img src="/landing/stovepipe-hat.svg" width="14" height="20" alt="" />
@@ -187,7 +187,7 @@ export function ComparePage() {
                   </th>
                   <th
                     scope="col"
-                    className="sticky top-0 z-10 bg-white dark:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white dark:after:from-background px-2.5! pt-5! pb-4! align-top sm:px-5!"
+                    className="sticky top-0 z-10 bg-white dark:bg-neutral-900 dark:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:to-transparent after:from-white dark:after:from-neutral-900 dark:after:from-background px-2.5! pt-5! pb-4! align-top sm:px-5!"
                   >
                     <span className="block text-[15px] font-semibold text-neutral-900 dark:text-neutral-100 sm:text-base">
                       {comparison.rival}

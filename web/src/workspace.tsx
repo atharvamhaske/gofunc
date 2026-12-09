@@ -138,10 +138,10 @@ const labFeedbackStyles = `
 @container (max-width: 400px) { .app-shell .trace-transport output { flex-basis: 100%; text-align: right; } }
 .app-shell .trace-transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%; }
 .app-shell .trace-transport button { min-height: 36px; }
-.app-shell .trace-transport .transport-step { display: grid; place-items: center; width: 36px; border: 1px solid #dbe2ea; border-radius: 6px; background: white; color: #475569; }
+.app-shell .trace-transport .transport-step { display: grid; place-items: center; width: 36px; border: 1px solid #dbe2ea; border-radius: 6px; background: var(--color-background); color: #475569; }
 .app-shell .trace-transport button:disabled { opacity: .4; cursor: default; }
 .app-shell .trace-position { display: flex; align-items: center; gap: 6px; margin-left: auto; color: #64748b; font-size: 12px; }
-.app-shell .trace-position input { width: 86px; height: 36px; padding: 6px 8px; border: 1px solid #dbe2ea; border-radius: 6px; background: white; color: #0f172a; font: 12px var(--font-mono); text-align: right; }
+.app-shell .trace-position input { width: 86px; height: 36px; padding: 6px 8px; border: 1px solid #dbe2ea; border-radius: 6px; background: var(--color-background); color: #0f172a; font: 12px var(--font-mono); text-align: right; }
 .app-shell .trace-progress { width: 100%; height: 3px; border: 0; border-radius: 2px; overflow: hidden; background: #e2e8f0; }
 .app-shell .trace-progress::-webkit-progress-bar { background: #e2e8f0; }
 .app-shell .trace-progress::-webkit-progress-value { background: #2563eb; }
@@ -182,11 +182,11 @@ const labFeedbackStyles = `
 .app-shell .trace-toolbar { flex-wrap: wrap; gap: 12px; }
 .app-shell .trace-toolbar > input { flex: 1 1 160px; min-width: 120px; min-height: 36px; font-size: 13px; }
 .app-shell .timeline-guide { margin-bottom: 18px; }
-.app-shell .timeline-guide h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; color: #171717; }
-.app-shell .timeline-guide p, .app-shell .interval-detail p { margin: 0; font-size: 13px; line-height: 1.65; color: #525252; }
+.app-shell .timeline-guide h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; color: var(--color-foreground); }
+.app-shell .timeline-guide p, .app-shell .interval-detail p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--color-secondary-foreground); }
 .app-shell .interval-detail { margin-top: 12px; padding: 12px; border: 1px solid #dbeafe; border-radius: 8px; background: #f8fbff; }
 .app-shell .interval-detail strong { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; }
-.app-shell .timeline-footer { padding: 12px 0; border: 0; border-top: 1px solid #e2e8f0; border-radius: 0; background: #fff; gap: 12px; }
+.app-shell .timeline-footer { padding: 12px 0; border: 0; border-top: 1px solid #e2e8f0; border-radius: 0; background: var(--color-background); gap: 12px; }
 .app-shell .timeline-footer output { font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
 .app-shell .timeline-footer .legend { font-size: 12px; color: #475569; }
 .app-shell .timeline-footer .legend i { width: 7px; height: 7px; border-radius: 50%; }
@@ -212,10 +212,10 @@ const labFeedbackStyles = `
 .app-shell .trace-toolbar .live-label { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; color: #475569; }
 .app-shell .timeline-footer .legend { flex-basis: 100%; gap: 12px; }
 
-.app-shell .waterfall { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); overflow: auto; max-height: 420px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; }
+.app-shell .waterfall { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); overflow: auto; max-height: 420px; border: 1px solid #e5e7eb; border-radius: 10px; background: var(--color-background); box-shadow: 0 1px 2px #0f172a0a; }
 .app-shell .waterfall-line { display: grid; grid-template-columns: var(--lane-label) minmax(0,1fr); min-height: 28px; align-items: center; }
 .app-shell .waterfall-axis { position: sticky; top: 0; z-index: 4; background: #fbfcfd; min-height: 30px; border-bottom: 1px solid #eef1f5; }
-.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; align-items: center; gap: 5px; padding: 0 8px; background: #fff; border-right: 1px solid #eef1f5; overflow: hidden; }
+.app-shell .waterfall-label { position: sticky; left: 0; z-index: 3; height: 100%; display: flex; align-items: center; gap: 5px; padding: 0 8px; background: var(--color-background); border-right: 1px solid #eef1f5; overflow: hidden; }
 .app-shell .waterfall-label strong { flex-shrink: 0; font: 500 11px var(--font-mono); color: #0f172a; }
 .app-shell .waterfall-label small { font-size: 10px; line-height: 1.5; color: #94a3b8; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .app-shell button.waterfall-label { width: 100%; text-align: left; cursor: pointer; border: 0; border-right: 1px solid #eef1f5; }
@@ -232,7 +232,7 @@ const labFeedbackStyles = `
 .app-shell .waterfall-ticks small { position: absolute; top: 8px; font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; }
 .app-shell .waterfall-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .app-shell .waterfall-controls button { min-height: 32px; }
-.app-shell .zoom-group { display: inline-flex; align-items: center; min-width: 0; margin: 0; padding: 2px; border: 1px solid #e5e7eb; border-radius: 9px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; }
+.app-shell .zoom-group { display: inline-flex; align-items: center; min-width: 0; margin: 0; padding: 2px; border: 1px solid #e5e7eb; border-radius: 9px; background: var(--color-background); box-shadow: 0 1px 2px #0f172a0a; }
 .app-shell .zoom-group button { min-height: 28px; min-width: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: #334155; font-size: 12px; transition: transform 140ms var(--ease-out, ease-out), background-color 140ms ease; }
 .app-shell .zoom-group button:disabled { color: #cbd5e1; }
 .app-shell .zoom-group output { min-width: 32px; font-size: 12px; text-align: center; color: #0f172a; font-variant-numeric: tabular-nums; }
@@ -251,7 +251,7 @@ const labFeedbackStyles = `
 .app-shell .counter-track { background: radial-gradient(circle, #d6dde6 0.7px, transparent 0.9px) 0 0 / 10px 10px; }
 .app-shell .counter-track svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .app-shell .interval-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dbeafe; }
-.app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: #fff; display: inline-flex; justify-content: center; align-items: center; }
+.app-shell .interval-navigation button { min-width: 32px; min-height: 32px; border: 1px solid #dbeafe; border-radius: 6px; background: var(--color-background); display: inline-flex; justify-content: center; align-items: center; }
 .app-shell .interval-navigation button:disabled { opacity: 0.35; }
 .app-shell .interval-navigation span { font-size: 11px; color: #475569; font-variant-numeric: tabular-nums; }
 .app-shell .memory-trend { margin: 12px 0; padding: clamp(14px, 2vw, 22px); border: 0; border-radius: 14px; background: #f5f5f7; }
@@ -264,8 +264,8 @@ const labFeedbackStyles = `
 .app-shell .memory-plot { position: relative; height: 160px; margin: 0; background: radial-gradient(circle, #cbd5e1 0.8px, transparent 1px) 0 0 / 14px 14px; }
 .app-shell .memory-plot > svg { width: 100%; height: 100%; overflow: visible; }
 .app-shell .memory-point { position: absolute; width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: transparent; border: 0; }
-.app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border: 1.5px solid white; border-radius: 50%; background: var(--series-color); box-shadow: 0 1px 2px #0f172a33; }
-.app-shell .memory-point[aria-pressed="true"]::after { inset: 1px; box-shadow: 0 0 0 3px #fff,0 0 0 4px var(--series-color); }
+.app-shell .memory-point::after { content: ''; position: absolute; inset: 3px; border: 1.5px solid var(--color-background); border-radius: 50%; background: var(--series-color); box-shadow: 0 1px 2px #0f172a33; }
+.app-shell .memory-point[aria-pressed="true"]::after { inset: 1px; box-shadow: 0 0 0 3px var(--color-background),0 0 0 4px var(--series-color); }
 .app-shell .memory-tip { position: absolute; bottom: calc(100% + 6px); right: 0; width: max-content; pointer-events: none; opacity: 0; transform: scale(0.97); transform-origin: bottom right; visibility: hidden; }
 .app-shell .chart-tip { padding: 8px 10px; border: 1px solid #e2e8f0cc; border-radius: 10px; background: #ffffffc7; backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 8px 24px #0f172a14, 0 1px 2px #0f172a0f; color: #252932; font-size: 12px; }
 .app-shell .chart-tip > span { display: flex; align-items: center; gap: 6px; }
@@ -280,7 +280,7 @@ const labFeedbackStyles = `
 .app-shell .memory-scale { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app-shell .memory-reading { min-height: 38px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #f1f5f9; }
 @media (hover: hover) and (pointer: fine) {
-  .app-shell .memory-point:hover::after { inset: 1px; box-shadow: 0 0 0 2px #fff; }
+  .app-shell .memory-point:hover::after { inset: 1px; box-shadow: 0 0 0 2px var(--color-background); }
   .app-shell .waterfall-track .segment:hover { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
@@ -361,7 +361,7 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 .app-shell .observation-pane[data-has-results="true"] .results-layout .section-intro { margin-bottom: 12px !important; }
 .app-shell .results-layout .gmp-table td:last-child { font-size: 11px; }
 
-.app-shell .results-layout .inspector { min-height: 0; min-width: 0; padding: 0; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; overflow-wrap: anywhere; }
+.app-shell .results-layout .inspector { min-height: 0; min-width: 0; padding: 0; border: 1px solid #e5e7eb; border-radius: 8px; background: var(--color-background); overflow-wrap: anywhere; }
 .app-shell .results-layout .inspector .panel-heading { padding: 10px 12px; margin: 0; font: 500 11px var(--font-sans); letter-spacing: 0; border-bottom: 1px solid #e5e7eb; }
 .app-shell .inspector-toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 4px; background: transparent; color: #64748b; }
 .app-shell .results-layout .inspector .event-title { padding: 12px; margin: 0; gap: 8px; flex-wrap: wrap; font-size: 12px; }
@@ -397,7 +397,7 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 .app-shell .results-layout .gmp-table { min-width: 340px; table-layout: fixed; }
 .app-shell .gmp-table .observed-ids { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-shell .results-layout .gmp-table :is(th,td) { padding: 7px 10px; font-size: 12px; vertical-align: middle; }
-.app-shell .results-layout .gmp-table th { font-size: 11px; color: #64748b; background: #fafafa; }
+.app-shell .results-layout .gmp-table th { font-size: 11px; color: #64748b; background: var(--color-subtle); }
 .app-shell .results-layout .gmp-table td button { min-height: 22px; font: 500 12px var(--font-mono); }
 .app-shell .results-layout .gmp-table tr[data-selected=true] td { background: #eff6ff; }
 .app-shell .results-layout .gmp-table tr[data-selected=true] td:first-child { box-shadow: inset 2px 0 #2563eb; }
@@ -409,14 +409,14 @@ html[data-motion-input="keyboard"] .app-shell :is(.button, .icon-button):active 
 .app-shell .scheduler-toolbar > span { flex-shrink: 0; font-size: 11px; color: #64748b; }
 .app-shell .result-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 0; font-size: 11px; color: #64748b; }
 .app-shell .result-pagination > span { margin-right: auto; }
-.app-shell .result-pagination button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #e5e7eb; border-radius: 5px; background: #fff; }
+.app-shell .result-pagination button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #e5e7eb; border-radius: 5px; background: var(--color-background); }
 .app-shell .result-pagination button:disabled { opacity: .35; }
 .app-shell .result-disclosure { border-top: 1px solid #e5e7eb; padding: 12px 0; font-size: 12px; }
 .app-shell .result-disclosure summary { font-size: 12px; color: #475569; }
 .app-shell .results-layout .event-list { max-height: none; overflow: visible; }
 .app-shell .results-layout .event-list > button { padding: 8px 0; font-size: 11px; gap: 8px; flex-wrap: wrap; }
 .app-shell .results-layout .event-list > button time { font-size: 11px; }
-.app-shell .playback-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 76px; min-height: 32px; padding: 6px 10px; border: 1px solid #dbe2ea; border-radius: 6px; background: #fff; color: #334155; font-size: 12px; }
+.app-shell .playback-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 76px; min-height: 32px; padding: 6px 10px; border: 1px solid #dbe2ea; border-radius: 6px; background: var(--color-background); color: #334155; font-size: 12px; }
 @container (min-width: 700px) {
   .app-shell .results-layout[data-inspecting=true] { grid-template-columns: minmax(0,1fr) 220px; gap: 16px; }
   .app-shell .results-layout[data-inspecting=true] .inspector { position: sticky; top: 0; }
@@ -486,11 +486,15 @@ const viewPaths: Record<View, string> = {
 };
 const viewURL = (view: View) => `/lab${viewPaths[view] ? `/${viewPaths[view]}` : ''}`;
 const editorTheme = EditorView.theme({
-  '&': { fontSize: '14px', backgroundColor: '#fff' },
+  '&': { fontSize: '14px', backgroundColor: 'var(--color-background)' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.7' },
-  '.cm-gutters': { backgroundColor: '#fff', color: '#737373', border: 'none' },
-  '.cm-activeLine': { backgroundColor: '#f5f5f5' },
-  '.cm-activeLineGutter': { backgroundColor: '#f5f5f5' },
+  '.cm-gutters': {
+    backgroundColor: 'var(--color-background)',
+    color: 'var(--color-muted-foreground)',
+    border: 'none',
+  },
+  '.cm-activeLine': { backgroundColor: 'var(--color-muted)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--color-muted)' },
   '.cm-content': { padding: '14px 0' },
 });
 
@@ -1061,13 +1065,13 @@ export default function App() {
   return (
     <div
       ref={feedbackRoot}
-      className="app-shell min-[851px]:bg-[#ececee] [&_.view-content_.section-intro]:grid [&_.view-content_.section-intro]:gap-y-2 [&_.view-content_.section-intro>.tag]:justify-self-center [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[14px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
+      className="app-shell min-[851px]:bg-[#ececee] dark:min-[851px]:bg-sidebar [&_.view-content_.section-intro]:grid [&_.view-content_.section-intro]:gap-y-2 [&_.view-content_.section-intro>.tag]:justify-self-center [&_.view-content_.section-intro]:mx-auto! [&_.view-content_.section-intro]:max-w-[640px] [&_.view-content_.section-intro]:text-center [&_.lab-scroll-content>.flex]:justify-center! [&_.view-content_.section-intro_h2]:m-0! [&_.view-content_.section-intro_h2]:font-medium! [&_.view-content_.section-intro_h2]:text-neutral-800! dark:[&_.view-content_.section-intro_h2]:text-neutral-200! [&_.view-content_.section-intro_h2]:[overflow-wrap:anywhere] [&_.view-content_.section-intro_h2]:leading-[1.3]! [&_.view-content_.section-intro_h2]:tracking-[-0.025em]! [&_.view-content_.section-intro_p]:m-0! [&_.view-content_.section-intro_p]:text-[15px]! [&_.view-content_.section-intro_p]:leading-[1.7]! [&_.view-content_.section-intro_p]:text-neutral-600! dark:[&_.view-content_.section-intro_p]:text-neutral-400! [&_.run-controls>.button.primary]:rounded-lg! [&_.run-controls>.button.primary]:border-[#004be0]! [&_.run-controls>.button.primary]:shadow-[0_1px_2px_#17213a12]! [&_.button]:rounded-lg! [&_.button]:gap-2! [&_.button]:px-3! [&_.button]:text-[14px]! [&_.button]:font-medium! [&_.button]:shadow-[0_1px_2px_#00000008]! [&_.button.primary]:border-blue-700! [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary_.shortcut]:text-white! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff30,0_1px_2px_#00000016]! [&_.icon-button]:rounded-lg! [&_.icon-button]:text-neutral-500! dark:[&_.icon-button]:text-neutral-400! [&_.icon-button:hover]:bg-neutral-200/60! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-600 [&_button>svg]:shrink-0 [&_button>svg]:size-4 [&_.variant-group_button]:inline-flex [&_.variant-group_button]:items-center [&_.variant-group_button]:gap-2"
     >
       <style>{labFeedbackStyles}</style>
       <aside
         aria-label="Workspace navigation"
         data-collapsed={sidebarCollapsed}
-        className={`sidebar border-r-0! bg-[#ececee]! pt-4! ${mobileNavigationOpen ? 'max-[850px]:fixed! max-[850px]:inset-0! max-[850px]:z-50! max-[850px]:h-dvh! max-[850px]:w-full! max-[850px]:overflow-y-auto! max-[850px]:overscroll-contain max-[850px]:bg-white! max-[850px]:[&_.nav-item.active]:bg-neutral-100! max-[850px]:[&_.section-label_span]:bg-neutral-100! ' : ''}[&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! [&_.nav-item.active]:bg-white! [&_.nav-item.active]:text-neutral-950! [&_.nav-item:not(.active):hover]:bg-black/[0.04]! [&_.nav-item>svg]:text-neutral-500 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! ${
+        className={`sidebar border-r-0! bg-[#ececee]! dark:bg-sidebar! pt-4! ${mobileNavigationOpen ? 'max-[850px]:fixed! max-[850px]:inset-0! max-[850px]:z-50! max-[850px]:h-dvh! max-[850px]:w-full! max-[850px]:overflow-y-auto! max-[850px]:overscroll-contain max-[850px]:bg-white! dark:max-[850px]:bg-neutral-900! max-[850px]:[&_.nav-item.active]:bg-neutral-100! dark:max-[850px]:[&_.nav-item.active]:bg-neutral-800! max-[850px]:[&_.section-label_span]:bg-neutral-100! dark:max-[850px]:[&_.section-label_span]:bg-neutral-800! ' : ''}[&_.sidebar-bottom]:border-t-0! [&_.category-toggle]:border-transparent! [&_.category-toggle]:shadow-none! [&_.nav-item]:min-h-9! [&_.nav-item]:rounded-lg! [&_.nav-item]:py-2! [&_.nav-item]:text-[13px]! [&_.nav-item]:font-medium! [&_.nav-item]:text-neutral-600! dark:[&_.nav-item]:text-neutral-400! [&_.nav-item.active]:bg-white! dark:[&_.nav-item.active]:bg-neutral-800! [&_.nav-item.active]:text-neutral-950! dark:[&_.nav-item.active]:text-neutral-50! [&_.nav-item:not(.active):hover]:bg-black/[0.04]! dark:[&_.nav-item:not(.active):hover]:bg-white/[0.06]! [&_.nav-item>svg]:text-neutral-500 dark:[&_.nav-item>svg]:text-neutral-400 [&_.category-toggle]:font-sans! [&_.category-toggle]:text-[13px]! [&_.category-toggle]:min-h-8! [&_.category-toggle]:text-neutral-600! dark:[&_.category-toggle]:text-neutral-400! [&_.sidebar-divider]:my-4! [&_.workspace-label]:font-sans! [&_.workspace-label]:font-medium! [&_.workspace-label]:text-[11px]! [&_.workspace-label]:tracking-normal! [&_.workspace-label]:text-neutral-400! dark:[&_.workspace-label]:text-neutral-500! [&_.section-label]:font-sans! [&_.section-label]:font-medium! [&_.section-label]:text-[11px]! [&_.section-label]:tracking-normal! [&_.section-label]:text-neutral-400! dark:[&_.section-label]:text-neutral-500! ${
           sidebarCollapsed
             ? 'min-[851px]:w-[52px]! min-[851px]:px-2! min-[851px]:[&_.sidebar-bottom]:px-0! min-[851px]:[&_.sidebar-label:not(.nav-item>span)]:hidden! min-[851px]:[&_.sidebar-detail]:hidden! '
             : ''
@@ -1091,7 +1095,7 @@ export default function App() {
           </div>
           <button
             type="button"
-            className="icon-button hidden! min-[851px]:inline-flex! hover:bg-neutral-100"
+            className="icon-button hidden! min-[851px]:inline-flex! hover:bg-neutral-100 dark:hover:bg-neutral-800"
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!sidebarCollapsed}
@@ -1102,7 +1106,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-md border-0 bg-transparent! p-0 text-neutral-600! min-[851px]:hidden! [@media(hover:hover)]:hover:bg-neutral-100! active:bg-neutral-100!"
+            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-md border-0 bg-transparent! p-0 text-neutral-600! dark:text-neutral-400! min-[851px]:hidden! [@media(hover:hover)]:hover:bg-neutral-100! dark:[@media(hover:hover)]:hover:bg-neutral-800! active:bg-neutral-100! dark:active:bg-neutral-800!"
             aria-label={mobileNavigationOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileNavigationOpen}
             aria-controls="workspace-navigation"
@@ -1198,14 +1202,14 @@ export default function App() {
               if (!items.length) return null;
               return (
                 <Collapsible.Root className="pattern-category" key={category}>
-                  <Collapsible.Trigger className="category-toggle group gap-2! hover:bg-neutral-100">
+                  <Collapsible.Trigger className="category-toggle group gap-2! hover:bg-neutral-100 dark:hover:bg-neutral-800">
                     <CategoryIcon size={17} strokeWidth={1.6} aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">{category}</span>
                     <span className="category-count">{items.length}</span>
                     <ChevronRight
                       size={14}
                       aria-hidden="true"
-                      className="text-neutral-400 transition-transform duration-200 group-aria-expanded:rotate-90 motion-reduce:transition-none"
+                      className="text-neutral-400 dark:text-neutral-500 transition-transform duration-200 group-aria-expanded:rotate-90 motion-reduce:transition-none"
                     />
                   </Collapsible.Trigger>
                   <Collapsible.Panel className="pattern-folder">
@@ -1217,7 +1221,7 @@ export default function App() {
           </div>
           <div className="sidebar-bottom mt-auto min-[851px]:gap-2">
             <span className={`status-dot sidebar-detail ${local ? 'online' : ''}`} />
-            <div className="sidebar-label min-w-0 flex-1 text-[12px] font-medium leading-5 text-neutral-800 [&>small]:mt-1! [&>small]:text-[11px]! [&>small]:font-normal [&>small]:leading-4 [&>small]:text-neutral-500!">
+            <div className="sidebar-label min-w-0 flex-1 text-[12px] font-medium leading-5 text-neutral-800 dark:text-neutral-200 [&>small]:mt-1! [&>small]:text-[11px]! [&>small]:font-normal [&>small]:leading-4 [&>small]:text-neutral-500! dark:[&>small]:text-neutral-400!">
               {local ? 'Local runtime connected' : 'Browser workspace'}
               <small>
                 {paired
@@ -1227,19 +1231,19 @@ export default function App() {
                     : 'Captures stored on this device'}
               </small>
             </div>
-            <ThemeToggle className="sidebar-detail size-8 text-neutral-500" />
+            <ThemeToggle className="sidebar-detail size-8 text-neutral-500 dark:text-neutral-400" />
             <Tooltip.Provider>
               <Tooltip.Root>
                 <Tooltip.Trigger
                   aria-label="Runner settings"
-                  className="icon-button shrink-0 hover:bg-blue-50! hover:text-blue-700!"
+                  className="icon-button shrink-0 hover:bg-blue-50! dark:hover:bg-blue-500/10! hover:text-blue-700! dark:hover:text-blue-300!"
                   onClick={() => setSettings(true)}
                 >
                   <Settings2 size={16} />
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
                   <Tooltip.Positioner side="top" sideOffset={8} className="z-50">
-                    <Tooltip.Popup className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-[12px] font-medium text-neutral-800 shadow-sm">
+                    <Tooltip.Popup className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-2 text-[12px] font-medium text-neutral-800 dark:text-neutral-200 shadow-sm">
                       Runner settings
                     </Tooltip.Popup>
                   </Tooltip.Positioner>
@@ -1250,7 +1254,7 @@ export default function App() {
         </div>
       </aside>
       <main
-        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[851px]:mt-1.5 min-[851px]:min-h-[calc(100dvh-6px)] min-[851px]:rounded-tl-[20px] min-[851px]:bg-white ${sidebarCollapsed ? 'min-[851px]:ml-[52px]! min-[851px]:w-[calc(100%-52px)]!' : ''}`}
+        className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[851px]:mt-1.5 min-[851px]:min-h-[calc(100dvh-6px)] min-[851px]:rounded-tl-[20px] min-[851px]:bg-white dark:min-[851px]:bg-neutral-900 ${sidebarCollapsed ? 'min-[851px]:ml-[52px]! min-[851px]:w-[calc(100%-52px)]!' : ''}`}
       >
         <header className={isHome ? 'sr-only' : 'topbar mb-3! min-h-16! border-b-0! py-3!'}>
           <div className="flex min-w-0 items-center gap-3">
@@ -1332,7 +1336,7 @@ export default function App() {
                   ))}
                 </div>
               )}
-              <div className="run-controls min-w-0 flex-1! gap-3! [&>button]:ml-auto! [&>label]:gap-2! [&>label]:font-sans! [&>label]:text-[11px]! [&>label]:tracking-normal! [&>label]:text-neutral-500! [&>label_button]:min-h-[32px] [&>label_button]:rounded-md [&>label_button]:px-2 [&>label_button]:py-1 [&>label_button]:font-sans! [&>label_button]:text-[12px]! [&>label_button]:shadow-none [&>label_button]:gap-2">
+              <div className="run-controls min-w-0 flex-1! gap-3! [&>button]:ml-auto! [&>label]:gap-2! [&>label]:font-sans! [&>label]:text-[11px]! [&>label]:tracking-normal! [&>label]:text-neutral-500! dark:[&>label]:text-neutral-400! [&>label_button]:min-h-[32px] [&>label_button]:rounded-md [&>label_button]:px-2 [&>label_button]:py-1 [&>label_button]:font-sans! [&>label_button]:text-[12px]! [&>label_button]:shadow-none [&>label_button]:gap-2">
                 <label htmlFor="runner-tool">
                   Tool{' '}
                   <WorkspaceSelect
@@ -1400,20 +1404,20 @@ export default function App() {
             {error && (
               <div
                 role="alert"
-                className="fixed right-4 bottom-4 z-40 flex w-[400px] max-w-[calc(100vw-32px)] items-start gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_4px_20px_#17213a12,0_1px_3px_#17213a08]"
+                className="fixed right-4 bottom-4 z-40 flex w-[400px] max-w-[calc(100vw-32px)] items-start gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-[0_4px_20px_#17213a12,0_1px_3px_#17213a08]"
               >
                 <CircleHelp
                   size={18}
-                  className="mt-0.5 shrink-0 text-blue-600"
+                  className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400"
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="m-0! text-[13px]! font-medium! leading-5! text-neutral-900!">
+                  <p className="m-0! text-[13px]! font-medium! leading-5! text-neutral-900! dark:text-neutral-100!">
                     {error.startsWith('To execute,')
                       ? 'Connect a runner to execute Go'
                       : 'Could not complete this action'}
                   </p>
-                  <p className="m-0! mt-1! text-[12px]! leading-5! text-neutral-500! [overflow-wrap:anywhere]">
+                  <p className="m-0! mt-1! text-[12px]! leading-5! text-neutral-500! dark:text-neutral-400! [overflow-wrap:anywhere]">
                     {error.startsWith('To execute,')
                       ? 'Use your local runner or an invited runner. Imported captures stay in this browser.'
                       : error}
@@ -1421,7 +1425,7 @@ export default function App() {
                   {error.startsWith('To execute,') && (
                     <button
                       type="button"
-                      className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 py-1 text-[12px]! font-medium! text-blue-600! shadow-sm hover:bg-blue-50"
+                      className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-1 text-[12px]! font-medium! text-blue-600! dark:text-blue-400! shadow-sm hover:bg-blue-50 dark:hover:bg-blue-500/10"
                       onClick={() => {
                         setError('');
                         setSettings(true);
@@ -1435,7 +1439,7 @@ export default function App() {
                 <button
                   type="button"
                   aria-label="Dismiss notification"
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-neutral-500! hover:bg-neutral-100"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-neutral-500! dark:text-neutral-400! hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   onClick={() => setError('')}
                 >
                   <X size={14} />
@@ -1540,7 +1544,7 @@ export default function App() {
                   </div>
                 )}
                 <details className="prediction">
-                  <summary className="flex cursor-pointer items-center gap-2 text-sm text-neutral-500">
+                  <summary className="flex cursor-pointer items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
                     <CircleHelp size={14} />
                     Predict the outcome
                   </summary>
@@ -1562,7 +1566,7 @@ export default function App() {
                   aria-valuenow={Math.round(editorShare)}
                   aria-valuetext={`Code editor ${Math.round(editorShare)} percent`}
                   title="Drag to resize. Arrow keys adjust width; double-click resets."
-                  className="relative m-0! h-auto! w-full! self-stretch border-0! hidden touch-none cursor-col-resize select-none bg-transparent min-[1000px]:block before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-neutral-200/50 hover:bg-blue-50 hover:before:bg-blue-500 focus-visible:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  className="relative m-0! h-auto! w-full! self-stretch border-0! hidden touch-none cursor-col-resize select-none bg-transparent min-[1000px]:block before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-neutral-200/50 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:before:bg-blue-500 focus-visible:bg-blue-50 dark:focus-visible:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500"
                   onDoubleClick={() => setEditorShare(58)}
                   onPointerDown={(event) => {
                     if (event.button !== 0) return;
@@ -1694,7 +1698,7 @@ export default function App() {
                               </label>
                             </div>
                             <div className="waterfall-controls">
-                              <span className="mr-auto text-[12px] text-neutral-600">
+                              <span className="mr-auto text-[12px] text-neutral-600 dark:text-neutral-400">
                                 {visible.length} of {trace.goroutines.length} goroutines
                               </span>
                               <TimelineZoom zoom={timelineZoom} onZoom={zoomTimeline} />
@@ -1820,7 +1824,7 @@ export default function App() {
                                 ))}
                               </div>
                               {!visible.length && (
-                                <p className="p-4 text-[13px] text-neutral-600">
+                                <p className="p-4 text-[13px] text-neutral-600 dark:text-neutral-400">
                                   No goroutines match these filters.
                                 </p>
                               )}
@@ -2024,7 +2028,7 @@ export default function App() {
                             {processorRows.length > 0 && (
                               <>
                                 <div className="waterfall-controls">
-                                  <span className="mr-auto text-[12px] text-neutral-600">
+                                  <span className="mr-auto text-[12px] text-neutral-600 dark:text-neutral-400">
                                     {processorRows.length} processors
                                   </span>
                                   <TimelineZoom zoom={timelineZoom} onZoom={zoomTimeline} />
@@ -2134,7 +2138,7 @@ export default function App() {
                                   Recorded running and waiting time per goroutine, with observed
                                   processors; hover a processor list for thread IDs
                                 </caption>
-                                <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                                <thead className="sticky top-0 bg-neutral-50 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400">
                                   <tr>
                                     {['Goroutine', 'Run · wait', 'P'].map((label) => (
                                       <th
@@ -2194,8 +2198,8 @@ export default function App() {
                                           data-selected={event?.g === goroutine.id}
                                           className={
                                             event?.g === goroutine.id
-                                              ? 'bg-neutral-100'
-                                              : 'border-t border-neutral-100'
+                                              ? 'bg-neutral-100 dark:bg-neutral-800'
+                                              : 'border-t border-neutral-100 dark:border-neutral-800'
                                           }
                                         >
                                           <td className="px-3 py-3">
@@ -2226,7 +2230,7 @@ export default function App() {
                                               ))}
                                             </span>
                                           </td>
-                                          <td className="px-3 py-3 text-neutral-500">
+                                          <td className="px-3 py-3 text-neutral-500 dark:text-neutral-400">
                                             <span
                                               className="observed-ids"
                                               title={`Threads: ${threads.map((id) => `M${id}`).join(', ') || 'none recorded'}`}
@@ -2408,7 +2412,7 @@ export default function App() {
                               its Go version.
                             </p>
                           </div>
-                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">
                             {modes.map((m) => (
                               <button
                                 type="button"
@@ -2696,7 +2700,7 @@ export default function App() {
                               Run at least two experiments or import a second report.
                             </p>
                           )}
-                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                          <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">
                             {[1, 2, 4, 8].map((n) => (
                               <button
                                 type="button"
@@ -2976,7 +2980,7 @@ export default function App() {
                   <p key={i}>{w}</p>
                 ))}
                 {report.artifacts && (
-                  <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                  <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">
                     {Object.entries(report.artifacts).map(([name, data]) => (
                       <button
                         type="button"
@@ -3020,7 +3024,7 @@ export default function App() {
       >
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-40 bg-white/65 backdrop-blur-[3px]" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[760px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-[20px] text-[14px] text-neutral-700 shadow-[0_12px_32px_#17171712,0_2px_6px_#17171708] outline-none sm:p-8 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0 [&_input]:w-full [&_input]:min-h-[44px] [&_input]:rounded-lg [&_input]:text-[14px] [&_input]:focus:border-[#0055ff]! [&_input]:focus:outline-2 [&_input]:focus:outline-offset-1 [&_input]:focus:outline-[#0055ff]/20 [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary]:border-[#0045cf]! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20] [&_.button.primary]:enabled:hover:bg-[#004be0]!">
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[760px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-[20px] text-[14px] text-neutral-700 dark:text-neutral-300 shadow-[0_12px_32px_#17171712,0_2px_6px_#17171708] outline-none sm:p-8 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0 [&_input]:w-full [&_input]:min-h-[44px] [&_input]:rounded-lg [&_input]:text-[14px] [&_input]:focus:border-[#0055ff]! [&_input]:focus:outline-2 [&_input]:focus:outline-offset-1 [&_input]:focus:outline-[#0055ff]/20 [&_.button.primary]:bg-[#0055ff]! [&_.button.primary]:text-white! [&_.button.primary]:border-[#0045cf]! [&_.button.primary]:shadow-[inset_0_1px_0_#ffffff35,0_1px_2px_#17213a20] [&_.button.primary]:enabled:hover:bg-[#004be0]!">
             <button
               type="button"
               aria-label="Close runner settings"
@@ -3032,19 +3036,19 @@ export default function App() {
             <div className="grid items-center gap-4 sm:grid-cols-[minmax(110px,1fr)_minmax(0,3fr)] sm:gap-8">
               <div
                 aria-hidden="true"
-                className="grid size-14 place-items-center rounded-full bg-blue-50 sm:mx-auto sm:size-28"
+                className="grid size-14 place-items-center rounded-full bg-blue-50 dark:bg-blue-500/10 sm:mx-auto sm:size-28"
               >
                 <img src="/landing/stovepipe-hat.svg" alt="" className="h-12 w-auto sm:h-24" />
               </div>
               <div className="min-w-0">
-                <Dialog.Title className="mb-2 pr-7 text-[clamp(24px,3vw,32px)] font-semibold tracking-tight text-neutral-950">
+                <Dialog.Title className="mb-2 pr-7 text-[clamp(24px,3vw,32px)] font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
                   {local ? 'Runner settings' : 'Connect a runner'}
                 </Dialog.Title>
-                <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500">
+                <Dialog.Description className="mb-5 text-[14px] leading-6 text-neutral-500 dark:text-neutral-400">
                   Connect your computer to capture a Go run, or enter an invitation from your lab
                   host.
                 </Dialog.Description>
-                <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white [&>button]:aria-pressed:text-neutral-950 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500">
+                <div className="mb-6 grid grid-cols-2 gap-1 rounded-[10px] bg-neutral-100 dark:bg-neutral-800 p-1 [&>button]:inline-flex [&>button]:min-h-[42px] [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-2 [&>button]:py-2 [&>button]:text-[13px] [&>button]:font-medium [&>button]:aria-pressed:bg-white dark:[&>button]:aria-pressed:bg-neutral-900 [&>button]:aria-pressed:text-neutral-950 dark:[&>button]:aria-pressed:text-neutral-50 [&>button]:aria-pressed:shadow-sm [&>button]:not-aria-pressed:bg-transparent [&>button]:not-aria-pressed:text-neutral-500 dark:[&>button]:not-aria-pressed:text-neutral-400">
                   <button
                     type="button"
                     className={runnerKind === 'local' ? 'current' : ''}
@@ -3072,24 +3076,24 @@ export default function App() {
                 </div>
                 {runnerKind === 'local' ? (
                   sameOriginLocal ? (
-                    <p className="mb-5 flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-blue-700">
+                    <p className="mb-5 flex items-center gap-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 p-3 text-blue-700 dark:text-blue-300">
                       <Check size={16} />
                       Already connected to this computer.
                     </p>
                   ) : (
                     <div className="mb-5">
-                      <p className="mb-2 font-medium text-neutral-900">
+                      <p className="mb-2 font-medium text-neutral-900 dark:text-neutral-100">
                         1. Start the runner in your terminal
                       </p>
-                      <div className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+                      <div className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900">
                         <div className="flex items-center justify-between gap-3 px-3 pt-2">
-                          <span className="inline-flex items-center gap-2 text-[12px] text-neutral-500">
+                          <span className="inline-flex items-center gap-2 text-[12px] text-neutral-500 dark:text-neutral-400">
                             <Terminal size={14} />
                             Terminal
                           </span>
                           <button
                             type="button"
-                            className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100"
+                            className="inline-flex min-h-[36px] min-w-[52px] shrink-0 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2 py-1 text-[12px] font-medium shadow-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
                             onClick={async () => {
                               try {
                                 await navigator.clipboard.writeText(localRunnerCommand);
@@ -3107,7 +3111,7 @@ export default function App() {
                         </pre>
                       </div>
                       {!canPairLocal && (
-                        <p className="mt-3 text-[13px] leading-6 text-neutral-600">
+                        <p className="mt-3 text-[13px] leading-6 text-neutral-600 dark:text-neutral-400">
                           Stop any paired runner first, then run this command and leave the terminal
                           open. Local development connects through the API proxy without a token.
                           You can also open{' '}
@@ -3117,7 +3121,7 @@ export default function App() {
                       )}
                       <span
                         role="status"
-                        className="text-[12px] text-neutral-500 [overflow-wrap:anywhere]"
+                        className="text-[12px] text-neutral-500 dark:text-neutral-400 [overflow-wrap:anywhere]"
                       >
                         {commandCopy === 'failed'
                           ? 'Could not copy. Select the command and copy it manually.'
@@ -3130,16 +3134,16 @@ export default function App() {
                     </div>
                   )
                 ) : (
-                  <p className="mb-5 text-[14px] leading-6 text-neutral-500">
+                  <p className="mb-5 text-[14px] leading-6 text-neutral-500 dark:text-neutral-400">
                     Use the URL and invitation token from your host. Hosted runners support curated
                     labs.
                   </p>
                 )}
                 {((!sameOriginLocal && canPairLocal) || runnerKind === 'hosted') && (
-                  <div className="form-stack rounded-xl bg-neutral-100 p-4 [&_input]:bg-white">
+                  <div className="form-stack rounded-xl bg-neutral-100 dark:bg-neutral-800 p-4 [&_input]:bg-white dark:[&_input]:bg-neutral-900">
                     <details
                       open={runnerKind === 'hosted'}
-                      className="order-2 text-[13px] text-neutral-500"
+                      className="order-2 text-[13px] text-neutral-500 dark:text-neutral-400"
                     >
                       <summary className="mb-2 cursor-pointer">
                         {runnerKind === 'local' ? 'Runner address (optional)' : 'Runner address'}
@@ -3173,7 +3177,7 @@ export default function App() {
                     </label>
                   </div>
                 )}
-                <p className="my-4 text-[12px] leading-5 text-neutral-500">
+                <p className="my-4 text-[12px] leading-5 text-neutral-500 dark:text-neutral-400">
                   {canPairLocal || runnerKind === 'hosted' ? 'The token stays in this tab. ' : ''}A
                   connected local runner executes code with your user permissions.
                 </p>
@@ -3182,10 +3186,10 @@ export default function App() {
                     {error}
                   </p>
                 )}
-                <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-2 [&>.primary]:order-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">
                   <button
                     type="button"
-                    className="border-0 bg-transparent py-2 text-neutral-600 hover:bg-neutral-100"
+                    className="border-0 bg-transparent py-2 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                     onClick={() => setSettings(false)}
                   >
                     Cancel
@@ -3270,21 +3274,21 @@ function WorkspaceHome({
     .filter((item): item is Lab => Boolean(item));
   const suggestions = featured.length ? featured : catalog.slice(0, 3);
   return (
-    <section className="@container mt-3 sm:mt-4 min-h-[calc(100dvh-100px)] rounded-xl border border-neutral-200/70 bg-white min-[851px]:rounded-none min-[851px]:border-0 px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
+    <section className="@container mt-3 sm:mt-4 min-h-[calc(100dvh-100px)] rounded-xl border border-neutral-200/70 bg-white dark:bg-neutral-900 min-[851px]:rounded-none min-[851px]:border-0 px-[clamp(20px,4vw,72px)] py-[clamp(28px,4vh,48px)]">
       <div className="mx-auto w-full max-w-[1040px]">
         <div className="mb-7 flex items-center gap-2" role="img" aria-label="gofunc.xyz">
           <span
-            className="text-[30px] leading-none font-normal tracking-[-1px] text-neutral-950"
+            className="text-[30px] leading-none font-normal tracking-[-1px] text-neutral-950 dark:text-neutral-50"
             style={{ fontFamily: '"Geist Pixel", var(--font-mono)' }}
             aria-hidden="true"
           >
-            gofunc<span className="text-neutral-500">.xyz</span>
+            gofunc<span className="text-neutral-500 dark:text-neutral-400">.xyz</span>
           </span>
         </div>
-        <h2 className="mb-5 max-w-[900px] text-[clamp(26px,2.3vw,34px)] leading-[1.2] font-medium! tracking-[-0.035em] text-neutral-950 text-balance">
+        <h2 className="mb-5 max-w-[900px] text-[clamp(26px,2.3vw,34px)] leading-[1.2] font-medium! tracking-[-0.035em] text-neutral-950 dark:text-neutral-50 text-balance">
           Understand how your Go code runs.
         </h2>
-        <p className="max-w-[780px] text-[15px] leading-[1.7] text-neutral-600">
+        <p className="max-w-[780px] text-[15px] leading-[1.7] text-neutral-600 dark:text-neutral-400">
           Follow goroutines as they run, wait, and wake. Explore concurrency patterns, inspect
           traces and profiles, or investigate your own code locally.
         </p>
@@ -3301,15 +3305,15 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onImport}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-[15px] font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-5 py-3 text-[15px] font-medium text-neutral-700 dark:text-neutral-300 shadow-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
           >
             <Upload size={16} />
             Import a capture
           </button>
         </div>
-        <div className="mt-7 flex flex-wrap items-center gap-3 rounded-xl bg-neutral-100 p-4 text-[14px]">
+        <div className="mt-7 flex flex-wrap items-center gap-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 p-4 text-[14px]">
           <img src="/landing/stovepipe-hat.svg" width="26" height="38" alt="" />
-          <p className="m-0! flex-1 basis-64 leading-[1.6] text-neutral-600">
+          <p className="m-0! flex-1 basis-64 leading-[1.6] text-neutral-600 dark:text-neutral-400">
             {local
               ? 'Local runner connected. Your code runs on this machine.'
               : 'Connect a local runner to execute Go. You can inspect existing captures without one.'}
@@ -3317,20 +3321,22 @@ function WorkspaceHome({
           <button
             type="button"
             onClick={onConnect}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 py-2 font-medium text-blue-700 hover:bg-blue-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white dark:bg-neutral-900 px-4 py-2 font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-500/10"
           >
             <Settings2 size={15} />
             {local ? 'Runner settings' : 'Connect runner'}
           </button>
         </div>
         {error && (
-          <p role="alert" className="mt-4 text-[15px] text-red-700">
+          <p role="alert" className="mt-4 text-[15px] text-red-700 dark:text-red-400">
             {error}
           </p>
         )}
-        <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-9 @min-[800px]:mt-16 [&>section]:min-w-0 [&_h3]:mb-3! [&_h3]:text-[16px]! [&_h3]:leading-[1.4]! [&_h3]:font-medium! [&_h3]:tracking-[-0.01em] [&_p]:max-w-[45ch] [&_p]:text-[15px]! [&_p]:leading-[1.65]! [&_p]:text-neutral-600! [&_button]:min-h-[44px] [&_button]:rounded-lg [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0">
+        <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-9 @min-[800px]:mt-16 [&>section]:min-w-0 [&_h3]:mb-3! [&_h3]:text-[16px]! [&_h3]:leading-[1.4]! [&_h3]:font-medium! [&_h3]:tracking-[-0.01em] [&_p]:max-w-[45ch] [&_p]:text-[15px]! [&_p]:leading-[1.65]! [&_p]:text-neutral-600! dark:[&_p]:text-neutral-400! [&_button]:min-h-[44px] [&_button]:rounded-lg [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-blue-600 [&_svg]:shrink-0">
           <section>
-            <h3 className="mb-5 text-[15px] font-semibold text-neutral-900">Recent experiments</h3>
+            <h3 className="mb-5 text-[15px] font-semibold text-neutral-900 dark:text-neutral-100">
+              Recent experiments
+            </h3>
             {runs.length ? (
               <div className="space-y-2">
                 {runs
@@ -3341,12 +3347,12 @@ function WorkspaceHome({
                       key={runs.length - index}
                       type="button"
                       onClick={() => onOpenRun(capture)}
-                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-[15px] leading-[1.5] hover:bg-neutral-50"
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left text-[15px] leading-[1.5] hover:bg-neutral-50 dark:hover:bg-neutral-900"
                     >
-                      <Activity size={16} className="text-blue-600" />
+                      <Activity size={16} className="text-blue-600 dark:text-blue-400" />
                       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         {capture.mode}
-                        <small className="block text-[13px] leading-[1.6] text-neutral-600">
+                        <small className="block text-[13px] leading-[1.6] text-neutral-600 dark:text-neutral-400">
                           {capture.error ? 'Failed' : 'Completed'} · {capture.durationMs.toFixed(1)}{' '}
                           ms
                         </small>
@@ -3356,14 +3362,16 @@ function WorkspaceHome({
                   ))}
               </div>
             ) : (
-              <p className="text-[15px] leading-[1.65] text-neutral-500">
+              <p className="text-[15px] leading-[1.65] text-neutral-500 dark:text-neutral-400">
                 Your captures from this session will appear here after your first run.
               </p>
             )}
           </section>
           <section>
-            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">Explore a pattern</h3>
-            <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500">
+            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900 dark:text-neutral-100">
+              Explore a pattern
+            </h3>
+            <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500 dark:text-neutral-400">
               Open a Go example, change its code or parameters, and run it to inspect goroutine
               activity.
             </p>
@@ -3373,44 +3381,49 @@ function WorkspaceHome({
                   key={item.id}
                   type="button"
                   onClick={() => onChoose(item)}
-                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
+                  className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400"
                 >
-                  <GitBranch size={16} className="text-blue-600" />
+                  <GitBranch size={16} className="text-blue-600 dark:text-blue-400" />
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.title}</span>
-                  <ChevronRight size={14} className="ml-auto text-neutral-500" />
+                  <ChevronRight
+                    size={14}
+                    className="ml-auto text-neutral-500 dark:text-neutral-400"
+                  />
                 </button>
               ))}
               {!catalog.length && (
-                <p className="text-[15px] text-neutral-500">
+                <p className="text-[15px] text-neutral-500 dark:text-neutral-400">
                   Patterns will appear when the catalog loads.
                 </p>
               )}
             </div>
           </section>
           <section>
-            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900">Use your own code</h3>
-            <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500">
+            <h3 className="mb-3 text-[15px] font-semibold text-neutral-900 dark:text-neutral-100">
+              Use your own code
+            </h3>
+            <p className="mb-4 text-[15px] leading-[1.65] text-neutral-500 dark:text-neutral-400">
               Work with a private repository or inspect a trace you already have.
             </p>
             <button
               type="button"
               onClick={onRepository}
-              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
+              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400"
             >
-              <FileCode2 size={16} className="text-blue-600" />
+              <FileCode2 size={16} className="text-blue-600 dark:text-blue-400" />
               Open a repository
             </button>
             <button
               type="button"
               onClick={onImport}
-              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 hover:text-blue-600"
+              className="flex items-center gap-3 py-2 text-left text-[15px] leading-[1.5] text-neutral-700 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400"
             >
-              <Upload size={16} className="text-blue-600" />
+              <Upload size={16} className="text-blue-600 dark:text-blue-400" />
               Inspect a trace or profile
             </button>
           </section>
         </div>
-        <p className="mt-12 text-[13px] leading-[1.65] text-neutral-500">
+        <p className="mt-12 text-[13px] leading-[1.65] text-neutral-500 dark:text-neutral-400">
           Imported captures are parsed in your browser. Repository execution uses your local runner.
         </p>
       </div>
@@ -3434,7 +3447,7 @@ function WorkspaceViewMenu({ view, onSelect }: { view: View; onSelect: (view: Vi
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className={`group inline-flex shrink-0 items-center gap-2 outline-offset-4 hover:text-neutral-900! ${selected ? 'active' : ''}`}
+        className={`group inline-flex shrink-0 items-center gap-2 outline-offset-4 hover:text-neutral-900! dark:hover:text-neutral-100! ${selected ? 'active' : ''}`}
         aria-label={selected ? `More workspace views, ${view} selected` : 'More workspace views'}
       >
         {selected ? view : 'More views'}
@@ -3446,7 +3459,7 @@ function WorkspaceViewMenu({ view, onSelect }: { view: View; onSelect: (view: Vi
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Positioner sideOffset={8} align="end" className="z-50">
-          <DropdownMenu.Popup className="max-h-[var(--available-height)] w-56 max-w-[calc(100vw-24px)] origin-[var(--transform-origin)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-sm text-neutral-700 shadow-lg shadow-black/10 outline-none transition-[opacity,transform] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none">
+          <DropdownMenu.Popup className="max-h-[var(--available-height)] w-56 max-w-[calc(100vw-24px)] origin-[var(--transform-origin)] overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-1.5 text-sm text-neutral-700 dark:text-neutral-300 shadow-lg shadow-black/10 outline-none transition-[opacity,transform] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none">
             <DropdownMenu.RadioGroup value={view} onValueChange={(value: View) => onSelect(value)}>
               {secondaryViews.map((item) => {
                 const Icon = icons[item as keyof typeof icons];
@@ -3455,9 +3468,13 @@ function WorkspaceViewMenu({ view, onSelect }: { view: View; onSelect: (view: Vi
                     key={item}
                     value={item}
                     closeOnClick
-                    className="flex min-h-9 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none select-none data-[highlighted]:bg-neutral-100 data-[highlighted]:text-neutral-950 data-[checked]:font-medium"
+                    className="flex min-h-9 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none select-none data-[highlighted]:bg-neutral-100 dark:data-[highlighted]:bg-neutral-800 data-[highlighted]:text-neutral-950 dark:data-[highlighted]:text-neutral-50 data-[checked]:font-medium"
                   >
-                    <Icon size={16} aria-hidden="true" className="shrink-0 text-neutral-500" />
+                    <Icon
+                      size={16}
+                      aria-hidden="true"
+                      className="shrink-0 text-neutral-500 dark:text-neutral-400"
+                    />
                     <span className="flex-1">{item}</span>
                     <DropdownMenu.RadioItemIndicator>
                       <Check size={14} aria-hidden="true" />
@@ -3537,7 +3554,7 @@ function EventList({ events, select }: { events: Event[]; select: (e: Event) => 
           ))}
       </div>
       {pages > 1 && (
-        <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+        <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">
           <button
             type="button"
             className="button small"
@@ -3875,7 +3892,7 @@ function ProfileView({
           Cumulative rows overlap, so adding them together would count some samples more than once.
         </p>
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! [&>button:disabled]:bg-neutral-100! [&>button:disabled]:text-neutral-500! [&>button:disabled]:opacity-100!">
+      <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">
         <WorkspaceSelect
           label="Profile"
           value={chosen || keys[0]}
@@ -3985,7 +4002,7 @@ function WorkspaceSelect({
       <Select.Trigger
         id={id}
         aria-label={label}
-        className={`inline-flex min-h-[36px] min-w-0 items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-[13px]! font-normal! tracking-normal! text-neutral-800! shadow-sm hover:bg-neutral-50 data-popup-open:border-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${className}`}
+        className={`inline-flex min-h-[36px] min-w-0 items-center justify-between gap-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-2 text-[13px]! font-normal! tracking-normal! text-neutral-800! dark:text-neutral-200! shadow-sm hover:bg-neutral-50 dark:hover:bg-neutral-900 data-popup-open:border-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${className}`}
       >
         <Select.Value className="truncate" />
         <Select.Icon>
@@ -3999,14 +4016,14 @@ function WorkspaceSelect({
           alignItemWithTrigger={false}
           className="z-[60] outline-none"
         >
-          <Select.Popup className="max-h-[min(280px,var(--available-height))] overscroll-contain [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-300 min-w-[var(--anchor-width)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_#17171712,0_2px_6px_#17171708] outline-none">
+          <Select.Popup className="max-h-[min(280px,var(--available-height))] overscroll-contain [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-300 min-w-[var(--anchor-width)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-1 shadow-[0_8px_24px_#17171712,0_2px_6px_#17171708] outline-none">
             <Select.List>
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="flex min-h-[30px] cursor-default items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-neutral-700 outline-none select-none data-highlighted:bg-blue-50 data-highlighted:text-blue-800 data-disabled:text-neutral-400 data-disabled:cursor-not-allowed"
+                  className="flex min-h-[30px] cursor-default items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-neutral-700 dark:text-neutral-300 outline-none select-none data-highlighted:bg-blue-50 dark:data-highlighted:bg-blue-500/10 data-highlighted:text-blue-800 dark:data-highlighted:text-blue-200 data-disabled:text-neutral-400 dark:data-disabled:text-neutral-500 data-disabled:cursor-not-allowed"
                 >
                   <span className="flex w-4 shrink-0">
                     <Select.ItemIndicator>

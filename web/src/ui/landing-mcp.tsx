@@ -243,7 +243,7 @@ export function McpExample({ className }: { className?: string }) {
           {['Trace captured', '10 goroutines', '86 events'].map((chip) => (
             <span
               key={chip}
-              className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-1 text-[12px] font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+              className="inline-flex items-center gap-1 rounded-md bg-sky-50 dark:bg-blue-500/10 px-2 py-1 text-[12px] font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
             >
               <Check size={12} strokeWidth={3} aria-hidden="true" />
               {chip}
@@ -303,7 +303,7 @@ export function LandingMCP() {
           <McpSetup />
           <Link
             to="/mcp"
-            className="mt-8 ml-11 inline-flex items-center gap-1 text-[14px] font-medium text-blue-700 no-underline hover:underline dark:text-blue-400"
+            className="mt-8 ml-11 inline-flex items-center gap-1 text-[14px] font-medium text-blue-700 dark:text-blue-300 no-underline hover:underline dark:text-blue-400"
           >
             Tools, prompts and limits <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
