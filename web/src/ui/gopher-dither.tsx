@@ -91,6 +91,9 @@ export function GopherDither() {
     const tone = dark ? 235 : 35;
     const paper = dark ? 17 : 250;
     const backdrop = dark ? 0 : 255;
+    // The dark body is dense, so its hover blue is softened toward the surface and skips the
+    // white eyes and teeth; that keeps it a tint, like the sparse blue dots in light mode.
+    const hover = dark ? accent.map((c) => Math.round(c * 0.6 + paper * 0.4)) : accent;
     const context = target.getContext('2d');
     if (!context) {
       setFailed(true);
@@ -172,10 +175,10 @@ export function GopherDither() {
               const ink =
                 (dark ? 1 - (luminance / 255) ** 3 : luminance / 255) <
                 (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-              const blue = highlighted.current && luminance > 65;
-              output.data[offset] = ink ? (blue ? accent[0] : tone) : paper;
-              output.data[offset + 1] = ink ? (blue ? accent[1] : tone) : paper;
-              output.data[offset + 2] = ink ? (blue ? accent[2] : tone) : paper;
+              const blue = highlighted.current && luminance > 65 && (!dark || luminance < 230);
+              output.data[offset] = ink ? (blue ? hover[0] : tone) : paper;
+              output.data[offset + 1] = ink ? (blue ? hover[1] : tone) : paper;
+              output.data[offset + 2] = ink ? (blue ? hover[2] : tone) : paper;
               output.data[offset + 3] = 255;
             }
           context!.putImageData(output, 0, 0);
