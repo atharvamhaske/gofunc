@@ -103,7 +103,7 @@ export const pageCopy: Record<string, PageCopy> = {
   '/terms': { body: [], faq: [], related: ['/data-policy'] },
   '/data-policy': {
     body: [
-      'Imported captures are processed in your browser. When you run an experiment, the request goes to the runner you selected. Session captures and runner tokens stay in page memory and are cleared on reload.',
+      'Imported captures are processed in your browser. When you run an experiment, the request goes to the runner you selected. A paired local runner token and recent captures stay in session storage for that tab and are cleared when the tab closes.',
     ],
     faq: [],
     related: ['/terms'],

@@ -564,10 +564,11 @@ export function PolicyPage({ kind }: { kind: 'data-policy' | 'terms' }) {
                   logs.
                 </p>
                 <p>
-                  Connection tokens and session captures are held in page memory, rather than saved
-                  by the workspace to browser storage. Reloading clears that session state. Exported
-                  files remain on your device until you remove them. Captures can contain source
-                  paths and other sensitive information, so review them before sharing.
+                  A paired local runner token and your last ten captures are kept in this tab's
+                  session storage, so going back or reloading keeps them. Closing the tab clears
+                  both, Disconnect removes the token, and invitation tokens stay in page memory.
+                  Exported files remain on your device until you remove them. Captures can contain
+                  source paths and other sensitive information, so review them before sharing.
                 </p>
                 <h2>Waitlist and analytics</h2>
                 <p>

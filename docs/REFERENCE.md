@@ -131,9 +131,11 @@ Stop any existing runner on port 7070 before starting the paired runner, or
 choose another port with `-addr 127.0.0.1:7071` and enter that URL in settings.
 
 Pair only an origin you control and trust: its JavaScript receives permission to
-run code with your user permissions. The token stays in page memory; restarting
-the runner generates a new token. Disconnect clears the page connection but does
-not revoke copies of a token; stop the runner to revoke it. Only the exact paired
+run code with your user permissions. The token stays in the tab's session
+storage, so going back or reloading keeps the pairing, and closing the tab
+clears it; restarting the runner generates a new token, and the page drops a
+token the runner rejects. Disconnect clears the page connection but does not
+revoke copies of a token; stop the runner to revoke it. Only the exact paired
 origin is accepted; preview URLs require their own pairing. Do not expose the
 runner through a public tunnel or put its token in Vercel environment variables.
 
