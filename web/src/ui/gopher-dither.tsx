@@ -138,6 +138,8 @@ export function GopherDither() {
     // whites lit and the pupils dark, so the eyes do not turn into a photographic negative.
     const tone = dark ? 235 : 35;
     const paper = dark ? 17 : 250;
+    // On hover the dark eye whites pick up a light tint of the accent instead of staying white.
+    const eyeTint = accent.map((c) => Math.round(c * 0.35 + tone * 0.65));
     const context = target.getContext('2d');
     if (!context) {
       setFailed(true);
@@ -227,10 +229,11 @@ export function GopherDither() {
               // In light mode the eye whites are bare page; dotting them here keeps the same weight.
               const eye = white[i] && threshold > 1 - eyeDensity;
               const ink = pupil ? (eye || (!white[i] && dithered)) && !pupil[i] : dithered;
-              const blue = highlighted.current && lum[i] > 65 && !(dark && white[i]);
-              data[i * 4] = ink ? (blue ? accent[0] : tone) : paper;
-              data[i * 4 + 1] = ink ? (blue ? accent[1] : tone) : paper;
-              data[i * 4 + 2] = ink ? (blue ? accent[2] : tone) : paper;
+              const hover = highlighted.current && lum[i] > 65;
+              const color = !hover ? undefined : dark && white[i] ? eyeTint : accent;
+              data[i * 4] = ink ? (color?.[0] ?? tone) : paper;
+              data[i * 4 + 1] = ink ? (color?.[1] ?? tone) : paper;
+              data[i * 4 + 2] = ink ? (color?.[2] ?? tone) : paper;
               data[i * 4 + 3] = 255;
             }
           context!.putImageData(output, 0, 0);
