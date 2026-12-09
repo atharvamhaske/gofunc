@@ -125,6 +125,9 @@ Use the final production origin, without a trailing slash, to start your runner:
 
 Open that website, choose Runner settings → My computer, use
 `http://127.0.0.1:7070`, and paste the session token printed in your terminal.
+In an interactive terminal the runner shows a card with the token masked: press
+`c` to copy it, `r` to reveal it, `o` to open the lab, and `q` to stop the
+runner. When output is piped, it prints plain lines instead.
 Click Connect local runner. Editor code, repository commands, and reports travel
 directly between the page and localhost. No execution backend runs on Vercel.
 Stop any existing runner on port 7070 before starting the paired runner, or
