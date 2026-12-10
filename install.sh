@@ -52,9 +52,60 @@ case $version in
 esac
 name=gofunc_${version}_${os}_${arch}
 
+binary=$bin_dir/gofunc
+assets=$share_dir/lab-ui
+lock=$share_dir/.install.lock
+lock_held=0
+tmp=
+bin_stage=
+ui_stage=
+replacing=0
+
+restore_binary() {
+	# The staged file is gone only if it was renamed into place.
+	if [ -e "$bin_stage/new" ]; then return 0; fi
+	if [ -e "$bin_stage/previous" ] || [ -L "$bin_stage/previous" ]; then
+		mv -f "$bin_stage/previous" "$binary"
+	else
+		rm -f "$binary"
+	fi
+}
+
+restore_assets() {
+	if [ ! -e "$ui_stage/new" ]; then
+		mv "$assets" "$ui_stage/new" || return 1
+	fi
+	if [ -e "$ui_stage/previous" ] || [ -L "$ui_stage/previous" ]; then
+		mv "$ui_stage/previous" "$assets"
+	fi
+}
+
+cleanup() {
+	status=$?
+	trap - EXIT
+	trap '' HUP INT TERM
+	rollback_failed=0
+	if [ "$replacing" = 1 ]; then
+		restore_binary || rollback_failed=1
+		restore_assets || rollback_failed=1
+	fi
+	if [ -n "$tmp" ]; then rm -rf "$tmp" || status=1; fi
+	if [ "$rollback_failed" = 1 ]; then
+		fail "rollback failed; lock retained at $lock and recovery files at $bin_stage and $ui_stage"
+	fi
+	if [ -n "$bin_stage" ]; then rm -rf "$bin_stage" || status=1; fi
+	if [ -n "$ui_stage" ]; then rm -rf "$ui_stage" || status=1; fi
+	if [ "$lock_held" = 1 ]; then rmdir "$lock" || status=1; fi
+	exit "$status"
+}
+
+trap cleanup EXIT
+# Defer interrupts until cleanup knows which temporary paths and lock we own.
+interrupted=0
+trap 'interrupted=1' HUP INT TERM
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
+[ "$interrupted" = 0 ] || exit 1
 
 printf 'Downloading gofunc v%s for %s/%s\n' "$version" "$os" "$arch"
 curl -fsSL -o "$tmp/$name.tar.gz" "$releases/download/v$version/$name.tar.gz" ||
@@ -74,22 +125,42 @@ tar -xzf "$tmp/$name.tar.gz" -C "$tmp"
 src=$tmp/$name
 [ -f "$src/gofunc" ] && [ -f "$src/lab-ui/index.html" ] || fail "$name.tar.gz is missing gofunc or lab-ui"
 
-previous=
-if [ -x "$bin_dir/gofunc" ]; then previous=$("$bin_dir/gofunc" version 2>/dev/null || true); fi
-
-# Stage beside the targets and rename into place, so a failed copy leaves the old install working.
+# Keep staging and backups on the same filesystems as their targets.
 mkdir -p "$bin_dir" "$share_dir"
-rm -rf "$share_dir/.lab-ui.new" "$share_dir/.lab-ui.old"
-cp "$src/gofunc" "$bin_dir/.gofunc.new"
-chmod 755 "$bin_dir/.gofunc.new"
-cp -R "$src/lab-ui" "$share_dir/.lab-ui.new"
-if [ -d "$share_dir/lab-ui" ]; then mv "$share_dir/lab-ui" "$share_dir/.lab-ui.old"; fi
-mv "$share_dir/.lab-ui.new" "$share_dir/lab-ui"
-mv -f "$bin_dir/.gofunc.new" "$bin_dir/gofunc"
-rm -rf "$share_dir/.lab-ui.old"
+trap 'interrupted=1' HUP INT TERM
+if mkdir "$lock" 2>/dev/null; then
+	lock_held=1
+elif [ -d "$lock" ]; then
+	fail "another install is active or left a lock at $lock"
+else
+	fail "could not create install lock at $lock"
+fi
+bin_stage=$(mktemp -d "$bin_dir/.gofunc.XXXXXXXX")
+ui_stage=$(mktemp -d "$share_dir/.lab-ui.XXXXXXXX")
+trap 'exit 1' HUP INT TERM
+[ "$interrupted" = 0 ] || exit 1
+cp "$src/gofunc" "$bin_stage/new"
+chmod 755 "$bin_stage/new"
+cp -R "$src/lab-ui" "$ui_stage/new"
 
 # Every release has help; the version command only exists from v0.3.0.
-"$bin_dir/gofunc" help >/dev/null 2>&1 || fail "the installed gofunc does not run on this machine"
+"$bin_stage/new" help >/dev/null 2>&1 || fail "the new gofunc does not run on this machine"
+previous=
+if [ -f "$binary" ] && [ -x "$binary" ]; then previous=$("$binary" version 2>/dev/null || true); fi
+[ ! -d "$binary" ] || fail "cannot replace directory $binary"
+if [ -e "$binary" ] || [ -L "$binary" ]; then
+	cp -pP "$binary" "$bin_stage/previous"
+fi
+
+replacing=1
+if [ -e "$assets" ] || [ -L "$assets" ]; then
+	mv "$assets" "$ui_stage/previous"
+fi
+mv "$ui_stage/new" "$assets"
+mv -f "$bin_stage/new" "$binary"
+"$binary" help >/dev/null 2>&1 || fail "the installed gofunc does not run on this machine"
+replacing=0
+
 installed="gofunc v$version"
 if [ -n "$previous" ] && [ "$previous" != "$installed" ]; then
 	printf 'Replaced %s with %s at %s\n' "$previous" "$installed" "$bin_dir/gofunc"
