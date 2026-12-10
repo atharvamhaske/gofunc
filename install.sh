@@ -9,6 +9,10 @@ set -eu
 
 releases=${GOFUNC_RELEASES:-https://github.com/atharvamhaske/gofunc/releases}
 prefix=${GOFUNC_PREFIX:-$HOME/.local}
+case $prefix in
+/*) ;;
+*) prefix=$PWD/$prefix ;;
+esac
 bin_dir=$prefix/bin
 share_dir=$prefix/share/gofunc
 
@@ -146,10 +150,12 @@ cp -R "$src/lab-ui" "$ui_stage/new"
 # Every release has help; the version command only exists from v0.3.0.
 "$bin_stage/new" help >/dev/null 2>&1 || fail "the new gofunc does not run on this machine"
 previous=
-if [ -f "$binary" ] && [ -x "$binary" ]; then previous=$("$binary" version 2>/dev/null || true); fi
 [ ! -d "$binary" ] || fail "cannot replace directory $binary"
-if [ -e "$binary" ] || [ -L "$binary" ]; then
+if [ -f "$binary" ] || [ -L "$binary" ]; then
+	if [ -f "$binary" ] && [ -x "$binary" ]; then previous=$("$binary" version 2>/dev/null || true); fi
 	cp -pP "$binary" "$bin_stage/previous"
+elif [ -e "$binary" ]; then
+	fail "cannot replace $binary: expected a regular file or symlink"
 fi
 
 replacing=1
@@ -176,20 +182,26 @@ case ":$PATH:" in
 	fi
 	;;
 *)
-	printf '\n%s is not in PATH. Add it with:\n' "$bin_dir"
-	case ${SHELL##*/} in
+	printf '\n%s is not in PATH.\n' "$bin_dir"
+	shell=${SHELL:-}
+	case ${shell##*/} in
 	fish) rc= ;;
 	zsh) rc=.zshrc ;;
 	bash) rc=.bashrc ;;
 	*) rc=.profile ;;
 	esac
 	if [ -z "$rc" ]; then
-		printf '  fish_add_path %s\n' "$bin_dir"
+		# Fish accepts escaped backslashes and apostrophes inside single quotes.
+		quoted=$(printf '%s\n' "$bin_dir" | sed "s/[\\\\']/\\\\&/g")
+		printf "Run:\n  fish_add_path '%s'\n" "$quoted"
 	else
+		# Close the single-quoted string to insert a literal apostrophe.
+		quoted=$(printf '%s\n' "$bin_dir" | sed "s/'/'\\\\''/g")
+		printf 'Add this line to ~/%s:\n' "$rc"
 		# shellcheck disable=SC2016 # $PATH stays literal so the shell expands it at startup.
-		printf '  echo '\''export PATH="%s:$PATH"'\'' >> ~/%s\n' "$bin_dir" "$rc"
+		printf '  export PATH='\''%s'\'':"$PATH"\n' "$quoted"
+		printf 'Then open a new terminal.\n'
 	fi
-	printf 'Then open a new terminal.\n'
 	;;
 esac
 if ! command -v go >/dev/null 2>&1; then

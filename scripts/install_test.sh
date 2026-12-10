@@ -28,7 +28,7 @@ release() {
 }
 
 install() {
-	GOFUNC_RELEASES=file://$work GOFUNC_VERSION=$1 GOFUNC_PREFIX=$prefix sh "$root/install.sh"
+	GOFUNC_RELEASES=file://$work GOFUNC_VERSION=$1 GOFUNC_PREFIX=${2:-$prefix} sh "$root/install.sh"
 }
 
 check() {
@@ -125,6 +125,35 @@ check "rejected install keeps the old binary" "$("$prefix/bin/gofunc" version)" 
 
 check "release without a version command installs" "$(install v1.0.0 | grep -c 'Replaced gofunc v9.9.10 with gofunc v1.0.0')" "1"
 check "pinning an older release replaces lab-ui" "$(cat "$prefix/share/gofunc/lab-ui/index.html")" "v1.0.0"
+
+relative_prefix="local tools' install"
+result=$(cd "$work" && unset SHELL && install 9.9.10 "$relative_prefix")
+check "unset SHELL falls back to .profile" "$(printf '%s\n' "$result" | grep -c 'Add this line to ~/.profile:')" "1"
+path_line=$(printf '%s\n' "$result" | grep '^  export PATH=')
+check "printed PATH line works from another directory" \
+	"$(sh -c "$path_line; command -v gofunc")" "$work/$relative_prefix/bin/gofunc"
+
+fish_prefix="$work/fish tools"
+result=$(SHELL=/usr/bin/fish install 9.9.10 "$fish_prefix")
+check "fish PATH line quotes spaces" "$(printf '%s\n' "$result" | grep 'fish_add_path')" "  fish_add_path '$fish_prefix/bin'"
+
+# Prevent a regression from hanging the suite if cp is called with the FIFO.
+fifo_prefix=$work/fifo
+mkdir -p "$fifo_prefix/bin" "$work/fifo-tools"
+mkfifo "$fifo_prefix/bin/gofunc"
+cat >"$work/fifo-tools/cp" <<'EOF'
+#!/bin/sh
+if [ "$1" = -pP ] && [ -p "$2" ]; then exit 1; fi
+exec "$TEST_CP" "$@"
+EOF
+chmod +x "$work/fifo-tools/cp"
+result=$(
+	TEST_CP=$(command -v cp)
+	export TEST_CP PATH="$work/fifo-tools:$PATH"
+	install 9.9.10 "$fifo_prefix" 2>&1 || :
+)
+check "FIFO at the binary path is rejected before backup" \
+	"$(printf '%s\n' "$result" | grep -c 'expected a regular file or symlink')" "1"
 
 check "missing release fails" "$(install v0.0.0 >/dev/null 2>&1 && echo installed || echo failed)" "failed"
 check "invalid version fails" "$(install 'v1;rm' >/dev/null 2>&1 && echo installed || echo failed)" "failed"
