@@ -2,6 +2,7 @@ package analysis
 
 import (
 	"errors"
+	"fmt"
 	"sort"
 
 	"github.com/google/pprof/profile"
@@ -48,28 +49,36 @@ func ParseProfile(data []byte) (*Profile, error) {
 	for _, s := range p.Sample {
 		stack := []string{}
 		seen := map[string]bool{}
+		addFrame := func(name, file string) {
+			key := name + "\x00" + file
+			stack = append(stack, name)
+			f := functions[key]
+			if f == nil {
+				f = &Function{Name: name, File: file, Flat: make([]int64, len(s.Value)), Cumulative: make([]int64, len(s.Value))}
+				functions[key] = f
+			}
+			for i, v := range s.Value {
+				if len(stack) == 1 {
+					f.Flat[i] += v
+				}
+				if !seen[key] {
+					f.Cumulative[i] += v
+				}
+			}
+			seen[key] = true
+		}
 		for _, loc := range s.Location {
+			if len(loc.Line) == 0 {
+				var file string
+				if loc.Mapping != nil {
+					file = loc.Mapping.File
+				}
+				addFrame(fmt.Sprintf("%#x", loc.Address), file)
+			}
 			for _, line := range loc.Line {
-				if line.Function == nil {
-					continue
+				if line.Function != nil {
+					addFrame(line.Function.Name, line.Function.Filename)
 				}
-				name := line.Function.Name
-				key := name + "\x00" + line.Function.Filename
-				stack = append(stack, name)
-				f := functions[key]
-				if f == nil {
-					f = &Function{Name: name, File: line.Function.Filename, Flat: make([]int64, len(s.Value)), Cumulative: make([]int64, len(s.Value))}
-					functions[key] = f
-				}
-				for i, v := range s.Value {
-					if len(stack) == 1 {
-						f.Flat[i] += v
-					}
-					if !seen[key] {
-						f.Cumulative[i] += v
-					}
-				}
-				seen[key] = true
 			}
 		}
 		for i, v := range s.Value {
