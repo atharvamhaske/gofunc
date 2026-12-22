@@ -1017,6 +1017,36 @@
     ]
   },
   {
+    "id": "panic-recovery",
+    "title": "Panic Recovery",
+    "category": "Failure Modes",
+    "description": "A panic in any goroutine crashes the whole program, and recover only works in the goroutine that panicked.",
+    "question": "Can a recover in main catch a panic from another goroutine?",
+    "answer": "No. recover stops a panic only when it is called from a deferred function in the panicking goroutine. Every goroutine you start must guard itself.",
+    "diagram": "job panic → deferred recover in worker → error result",
+    "prerequisites": [
+      "goroutines",
+      "worker-pool"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\trun()\n\tfmt.Println(\"main continues\")\n}\n\nfunc run() {\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\t// recover only works in a deferred call in the goroutine that panics.\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tfmt.Println(\"worker recovered:\", r)\n\t\t\t}\n\t\t}()\n\t\tprocess(jobs / 2)\n\t}()\n\twg.Wait()\n}\n\nfunc process(n int) {\n\tvar cache map[int]int\n\tcache[n] = n * n // writing to a nil map panics\n}\n",
+      "production": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\t\"os/signal\"\n\t\"sync\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\ntype result struct {\n\tjob   int\n\tvalue int\n\terr   error\n}\n\nfunc main() {\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tdefer stop()\n\tctx, cancel := context.WithTimeout(ctx, 2*time.Second)\n\tdefer cancel()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\tqueue := make(chan int, buffer)\n\tresults := make(chan result)\n\tvar wg sync.WaitGroup\n\tfor w := 0; w < workers; w++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor {\n\t\t\t\tselect {\n\t\t\t\tcase <-ctx.Done():\n\t\t\t\t\treturn\n\t\t\t\tcase n, ok := <-queue:\n\t\t\t\t\tif !ok {\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\t\t\t\t\tvalue, err := safeProcess(n)\n\t\t\t\t\tselect {\n\t\t\t\t\tcase results <- result{job: n, value: value, err: err}:\n\t\t\t\t\tcase <-ctx.Done():\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}()\n\t}\n\tgo func() {\n\t\tdefer close(queue)\n\t\tfor n := 0; n < jobs; n++ {\n\t\t\tselect {\n\t\t\tcase queue <- n:\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}()\n\tgo func() { wg.Wait(); close(results) }()\n\tcompleted, failed := 0, 0\n\tfor r := range results {\n\t\tif r.err != nil {\n\t\t\tfailed++\n\t\t\tfmt.Println(\"error:\", r.err)\n\t\t\tcontinue\n\t\t}\n\t\tcompleted++\n\t\tfmt.Println(\"job\", r.job, \"=\", r.value)\n\t}\n\tfmt.Println(\"completed\", completed, \"failed\", failed)\n}\n\n// safeProcess turns a panic in one job into an error, so the worker\n// that ran it keeps taking jobs and the rest of the pool is unaffected.\nfunc safeProcess(n int) (value int, err error) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\terr = fmt.Errorf(\"job %d panicked: %v\", n, r)\n\t\t}\n\t}()\n\treturn process(n), nil\n}\n\nfunc process(n int) int {\n\ttime.Sleep(time.Duration(delayMS) * time.Millisecond)\n\tif n == jobs/2 {\n\t\tvar cache map[int]int\n\t\tcache[n] = n * n // writing to a nil map panics\n\t}\n\treturn n * n\n}\n",
+      "broken": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\t// This recover never runs: it guards main's goroutine only,\n\t// and the panic happens in a worker goroutine.\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"main recovered:\", r)\n\t\t}\n\t}()\n\trun()\n\tfmt.Println(\"all jobs finished\")\n}\n\nfunc run() {\n\tqueue := make(chan int, buffer)\n\tvar wg sync.WaitGroup\n\tfor w := 0; w < workers; w++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor n := range queue {\n\t\t\t\tfmt.Println(\"job\", n, \"=\", process(n))\n\t\t\t}\n\t\t}()\n\t}\n\tfor n := 0; n < jobs; n++ {\n\t\tqueue <- n\n\t}\n\tclose(queue)\n\twg.Wait()\n}\n\nfunc process(n int) int {\n\ttime.Sleep(time.Duration(delayMS) * time.Millisecond)\n\tif n == jobs/2 {\n\t\tvar cache map[int]int\n\t\tcache[n] = n * n // writing to a nil map panics\n\t}\n\treturn n * n\n}\n"
+    },
+    "productionNote": "Each worker turns a panicking job into an error with a deferred recover, so one bad job cannot stop the pool. Adds the interrupt-aware, two-second context scope. In a real service, also log debug.Stack() inside the recover: a recovered panic is still a bug.",
+    "experiments": [
+      "Change jobs and workers: job jobs/2 always panics, and every other job still completes.",
+      "Delete the deferred recover in safeProcess and run production again: one bad job now crashes the whole pool.",
+      "Run the broken variant and read the crash: the stack trace names the worker goroutine, and the recover in main never runs."
+    ],
+    "exercise": "Explain the behavior using a specific source line and collected evidence. Can a recover in main catch a panic from another goroutine?",
+    "references": [
+      "https://go.dev/ref/spec#Handling_panics",
+      "https://go.dev/blog/defer-panic-and-recover",
+      "https://pkg.go.dev/runtime/debug#Stack"
+    ]
+  },
+  {
     "id": "or-done",
     "title": "Or-Done",
     "category": "Advanced Channels",
