@@ -60,6 +60,9 @@ func TestNewPatternBehavior(t *testing.T) {
 		{"select-timeout", "minimal", "slow timed out"},
 		{"select-timeout", "production", "slow timed out: context deadline exceeded"},
 		{"select-timeout", "broken", "goroutines still alive: 2"},
+		{"timer-reuse", "minimal", "idle timeout"},
+		{"timer-reuse", "production", "closing idle connection\nclient read: EOF"},
+		{"timer-reuse", "broken", "heap allocations per message: 3"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {
