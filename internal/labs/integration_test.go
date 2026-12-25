@@ -60,6 +60,9 @@ func TestNewPatternBehavior(t *testing.T) {
 		{"select-timeout", "minimal", "slow timed out"},
 		{"select-timeout", "production", "slow timed out: context deadline exceeded"},
 		{"select-timeout", "broken", "goroutines still alive: 2"},
+		{"batching", "minimal", "flush closed [6 7]\nflushed 8 of 8 items in 3 batches"},
+		{"batching", "production", "flush interval [6]\nflush closed [7]\nflushed 8 of 8 items in 4 batches"},
+		{"batching", "broken", "flushed 6 of 8 items in 2 batches"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {
