@@ -60,6 +60,8 @@ func TestNewPatternBehavior(t *testing.T) {
 		{"select-timeout", "minimal", "slow timed out"},
 		{"select-timeout", "production", "slow timed out: context deadline exceeded"},
 		{"select-timeout", "broken", "goroutines still alive: 2"},
+		{"sync-map", "minimal", "entries 4"},
+		{"sync-map", "production", "entries 4 loads 4"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {
@@ -82,6 +84,35 @@ func TestNewPatternBehavior(t *testing.T) {
 				if got := strings.Count(report.Output, "downstream called"); got != want {
 					t.Fatalf("downstream calls=%d want %d", got, want)
 				}
+			}
+		})
+	}
+}
+
+func TestRaceDetector(t *testing.T) {
+	cases := []struct {
+		id, variant string
+		race        bool
+	}{
+		{"sync-map", "minimal", false},
+		{"sync-map", "production", false},
+		{"sync-map", "broken", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {
+			source, err := Source(tc.id, tc.variant, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			report, err := experiment.Run(t.Context(), experiment.Request{Source: source, Mode: "race", TimeoutMS: 60000})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(report.Output, "WARNING: DATA RACE"); got != tc.race {
+				t.Fatalf("race reported=%v want %v\nerror=%s output=%s", got, tc.race, report.Error, report.Output)
+			}
+			if !tc.race && report.Error != "" {
+				t.Fatalf("error=%s output=%s", report.Error, report.Output)
 			}
 		})
 	}
