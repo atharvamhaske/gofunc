@@ -60,6 +60,8 @@ func TestNewPatternBehavior(t *testing.T) {
 		{"select-timeout", "minimal", "slow timed out"},
 		{"select-timeout", "production", "slow timed out: context deadline exceeded"},
 		{"select-timeout", "broken", "goroutines still alive: 2"},
+		{"panic-recovery", "minimal", "main continues"},
+		{"panic-recovery", "production", "completed 7 failed 1"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {
@@ -84,5 +86,22 @@ func TestNewPatternBehavior(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPanicRecoveryBrokenCrashes(t *testing.T) {
+	source, err := Source("panic-recovery", "broken", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := experiment.Run(t.Context(), experiment.Request{Source: source, Mode: "run", TimeoutMS: 60000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Error == "" || report.ExitCode == 0 {
+		t.Fatalf("broken variant exited cleanly: exit=%d output=%s", report.ExitCode, report.Output)
+	}
+	if !strings.Contains(report.Output, "panic: assignment to entry in nil map") || strings.Contains(report.Output, "main recovered") {
+		t.Fatalf("want an unrecovered worker panic, got:\n%s", report.Output)
 	}
 }
