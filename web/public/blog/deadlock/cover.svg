@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="1" />
+    </pattern>
+    <pattern id="cross" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="1" />
+    </pattern>
+    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#111111" />
+      <circle cx="5.5" cy="5" r="0.9" fill="#111111" />
+    </pattern>
+    <pattern id="stippleLight" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="0.9" fill="#111111" />
+    </pattern>
+    <pattern id="accentDots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.7" fill="#2563eb" />
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="50%" r="50%">
+      <stop offset="0.3" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </radialGradient>
+    <linearGradient id="up" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0.05" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" />
+      <stop offset="0.1" stop-color="#fff" />
+      <stop offset="0.9" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+    <mask id="trapMask" maskContentUnits="userSpaceOnUse">
+      <rect x="612" y="452" width="376" height="36" fill="url(#mid)" />
+    </mask>
+    <mask id="groundMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="800" cy="690" rx="560" ry="26" fill="url(#fade)" />
+    </mask>
+    <mask id="poolMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="800" cy="602" rx="150" ry="14" fill="url(#fade)" />
+    </mask>
+  </defs>
+
+  <rect width="1600" height="900" fill="#ffffff" />
+
+  <g id="crop" stroke="#9ca3af" stroke-width="1.5" fill="none">
+    <path d="M48 78 V48 H78 M1522 48 H1552 V78 M1552 822 V852 H1522 M78 852 H48 V822" />
+    <path d="M26 30 H38 M32 24 V36 M1562 30 H1574 M1568 24 V36 M1562 870 H1574 M1568 864 V876 M26 870 H38 M32 864 V876" />
+  </g>
+
+  <g id="ground">
+    <ellipse cx="800" cy="690" rx="560" ry="26" fill="url(#stippleLight)" mask="url(#groundMask)" />
+  </g>
+
+  <g id="supports" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <path d="M330 492 V686 M1270 492 V686" fill="none" stroke-width="10" />
+    <path d="M330 492 V686 M1270 492 V686" fill="none" stroke="#fff" stroke-width="5" />
+    <rect x="302" y="680" width="56" height="12" rx="2" fill="url(#stipple)" />
+    <rect x="1242" y="680" width="56" height="12" rx="2" fill="url(#stipple)" />
+  </g>
+
+  <g id="pipe" fill="none" stroke-linejoin="round">
+    <path d="M230 470 H1370" stroke="#111" stroke-width="38" />
+    <path d="M230 470 H1370" stroke="#fff" stroke-width="32" />
+    <path d="M230 470 H1370" stroke="url(#hatch)" stroke-width="11" transform="translate(7 9)" />
+    <path d="M230 470 H1370" stroke="#111" stroke-width="1.5" transform="translate(0 -8)" opacity="0.5" />
+  </g>
+
+  <g id="trapped">
+    <rect x="612" y="456" width="376" height="28" fill="url(#accentDots)" mask="url(#trapMask)" />
+    <rect x="700" y="462" width="200" height="16" rx="4" fill="#2563eb" />
+    <rect x="652" y="466" width="30" height="8" rx="3" fill="#2563eb" />
+    <rect x="918" y="466" width="30" height="8" rx="3" fill="#2563eb" />
+  </g>
+
+  <g id="ends" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <rect x="212" y="444" width="26" height="52" rx="3" fill="#fff" />
+    <rect x="212" y="444" width="26" height="52" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="1362" y="444" width="26" height="52" rx="3" fill="#fff" />
+    <rect x="1362" y="444" width="26" height="52" rx="3" fill="url(#stipple)" stroke="none" />
+  </g>
+  <g class="valve" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <rect x="502" y="434" width="16" height="72" rx="3" fill="#fff" />
+    <rect x="502" y="434" width="16" height="72" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="602" y="434" width="16" height="72" rx="3" fill="#fff" />
+    <rect x="602" y="434" width="16" height="72" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="518" y="424" width="84" height="92" rx="14" fill="#fff" />
+    <rect x="518" y="424" width="84" height="92" rx="14" fill="url(#cross)" stroke="none" opacity="0.55" />
+    <rect x="536" y="394" width="48" height="32" rx="4" fill="#fff" />
+    <rect x="536" y="394" width="48" height="32" rx="4" fill="url(#stipple)" stroke="none" />
+    <rect x="552" y="330" width="16" height="64" fill="#fff" />
+    <path d="M552 346 H568 M552 362 H568 M552 378 H568" fill="none" stroke-width="1.5" />
+    <ellipse cx="560" cy="324" rx="66" ry="17" fill="#fff" />
+    <ellipse cx="560" cy="324" rx="48" ry="11" fill="none" stroke-width="1.5" />
+    <path d="M494 324 H626 M560 307 V341" fill="none" stroke-width="2" />
+    <circle cx="560" cy="324" r="7" fill="url(#stipple)" stroke-width="2" />
+  </g>
+  <g class="valve" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <rect x="982" y="434" width="16" height="72" rx="3" fill="#fff" />
+    <rect x="982" y="434" width="16" height="72" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="1082" y="434" width="16" height="72" rx="3" fill="#fff" />
+    <rect x="1082" y="434" width="16" height="72" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="998" y="424" width="84" height="92" rx="14" fill="#fff" />
+    <rect x="998" y="424" width="84" height="92" rx="14" fill="url(#cross)" stroke="none" opacity="0.55" />
+    <rect x="1016" y="394" width="48" height="32" rx="4" fill="#fff" />
+    <rect x="1016" y="394" width="48" height="32" rx="4" fill="url(#stipple)" stroke="none" />
+    <rect x="1032" y="330" width="16" height="64" fill="#fff" />
+    <path d="M1032 346 H1048 M1032 362 H1048 M1032 378 H1048" fill="none" stroke-width="1.5" />
+    <ellipse cx="1040" cy="324" rx="66" ry="17" fill="#fff" />
+    <ellipse cx="1040" cy="324" rx="48" ry="11" fill="none" stroke-width="1.5" />
+    <path d="M974 324 H1106 M1040 307 V341" fill="none" stroke-width="2" />
+    <circle cx="1040" cy="324" r="7" fill="url(#stipple)" stroke-width="2" />
+  </g>
+  <g id="chains" fill="none" stroke-linecap="round">
+    <path d="M612 316 Q800 214 988 316" stroke="#111" stroke-width="11" stroke-dasharray="15 9" />
+    <path d="M612 316 Q800 214 988 316" stroke="#fff" stroke-width="5" stroke-dasharray="15 9" />
+    <path d="M612 316 Q800 214 988 316" stroke="#111" stroke-width="3" stroke-dasharray="9 15" stroke-dashoffset="-12" />
+    <path d="M600 334 Q800 470 1000 334" stroke="#111" stroke-width="11" stroke-dasharray="15 9" />
+    <path d="M600 334 Q800 470 1000 334" stroke="#fff" stroke-width="5" stroke-dasharray="15 9" />
+    <path d="M600 334 Q800 470 1000 334" stroke="#111" stroke-width="3" stroke-dasharray="9 15" stroke-dashoffset="-12" />
+  </g>
+
+  <g id="padlock" stroke="#111" stroke-linejoin="round" transform="translate(0 2)">
+    <path d="M784 404 V388 A16 16 0 0 1 816 388 V404" fill="none" stroke-width="9" />
+    <path d="M784 404 V388 A16 16 0 0 1 816 388 V404" fill="none" stroke="#fff" stroke-width="3" />
+    <rect x="770" y="400" width="60" height="46" rx="6" fill="#fff" stroke-width="3" />
+    <rect x="770" y="400" width="60" height="46" rx="6" fill="url(#stipple)" stroke="none" />
+    <circle cx="800" cy="418" r="5" fill="#111" stroke="none" />
+    <path d="M800 420 V432" stroke-width="4" stroke-linecap="round" />
+  </g>
+</svg>
