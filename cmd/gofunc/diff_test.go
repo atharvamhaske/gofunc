@@ -84,9 +84,9 @@ func TestSummarizeRejectsFailedOrIncompleteTrace(t *testing.T) {
 		{
 			name: "incomplete trace",
 			report: func() *experiment.Report {
-				r := reportWithTrace(trace)
-				r.Trace.Incomplete = true
-				return r
+				incomplete := *trace
+				incomplete.Incomplete = true
+				return reportWithTrace(&incomplete)
 			}(),
 		},
 		{
