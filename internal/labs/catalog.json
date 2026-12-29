@@ -756,6 +756,36 @@
     ]
   },
   {
+    "id": "sync-map",
+    "title": "sync.Map vs map with RWMutex",
+    "category": "Synchronization",
+    "description": "Two caches that are safe for concurrent use. sync.Map loads stored keys without taking a lock. A map guarded by sync.RWMutex is typed and loads each key once, but readers wait while a writer holds the lock.",
+    "question": "When does sync.Map fit better than a map with an RWMutex?",
+    "answer": "When each key is written once and then read many times, as in a cache that only grows, or when goroutines read and write disjoint sets of keys. Loading a stored key takes no lock, so readers never wait for a writer. For other workloads a plain map with a mutex is simpler, keeps static types and can guard related state under the same lock. Measure your own workload before switching.",
+    "diagram": "Load (no lock) | RLock → miss → Lock → re-check → store",
+    "prerequisites": [
+      "rwmutex",
+      "race"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\nconst keys = 4\n\nfunc main() {\n\tctx := context.Background()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\tvar cache sync.Map\n\tvar loads atomic.Int64\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < jobs; i++ {\n\t\twg.Add(1)\n\t\tgo func(i int) {\n\t\t\tdefer wg.Done()\n\t\t\tfor j := 0; j < 100; j++ {\n\t\t\t\tget(&cache, &loads, (i+j)%keys)\n\t\t\t}\n\t\t}(i)\n\t}\n\twg.Wait()\n\tentries := 0\n\tcache.Range(func(_, _ any) bool { entries++; return true })\n\tfmt.Println(\"entries\", entries, \"loads\", loads.Load())\n}\n\nfunc get(cache *sync.Map, loads *atomic.Int64, key int) string {\n\tif v, ok := cache.Load(key); ok {\n\t\treturn v.(string)\n\t}\n\tloads.Add(1)\n\ttime.Sleep(time.Duration(delayMS) * time.Millisecond)\n\tv, _ := cache.LoadOrStore(key, fmt.Sprintf(\"value-%d\", key))\n\treturn v.(string)\n}\n",
+      "production": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\t\"os/signal\"\n\t\"sync\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\nconst keys = 4\n\nfunc main() {\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tdefer stop()\n\tctx, cancel := context.WithTimeout(ctx, 2*time.Second)\n\tdefer cancel()\n\trun(ctx)\n}\n\ntype cache struct {\n\tmu    sync.RWMutex\n\titems map[int]string\n\tloads int\n}\n\nfunc (c *cache) get(key int) string {\n\tc.mu.RLock()\n\tv, ok := c.items[key]\n\tc.mu.RUnlock()\n\tif ok {\n\t\treturn v\n\t}\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tif v, ok := c.items[key]; ok {\n\t\treturn v\n\t}\n\tc.loads++\n\ttime.Sleep(time.Duration(delayMS) * time.Millisecond)\n\tv = fmt.Sprintf(\"value-%d\", key)\n\tc.items[key] = v\n\treturn v\n}\n\nfunc run(ctx context.Context) {\n\tc := &cache{items: map[int]string{}}\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < jobs; i++ {\n\t\twg.Add(1)\n\t\tgo func(i int) {\n\t\t\tdefer wg.Done()\n\t\t\tfor j := 0; j < 100 && ctx.Err() == nil; j++ {\n\t\t\t\tc.get((i + j) % keys)\n\t\t\t}\n\t\t}(i)\n\t}\n\twg.Wait()\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\tfmt.Println(\"entries\", len(c.items), \"loads\", c.loads)\n}\n",
+      "broken": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sync\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\nconst keys = 4\n\nfunc main() {\n\tctx := context.Background()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\tcache := map[int]string{}\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < jobs; i++ {\n\t\twg.Add(1)\n\t\tgo func(i int) {\n\t\t\tdefer wg.Done()\n\t\t\tfor j := 0; j < 100; j++ {\n\t\t\t\tkey := (i + j) % keys\n\t\t\t\tif _, ok := cache[key]; !ok {\n\t\t\t\t\tcache[key] = fmt.Sprintf(\"value-%d\", key)\n\t\t\t\t}\n\t\t\t}\n\t\t}(i)\n\t}\n\twg.Wait()\n\tfmt.Println(\"entries\", len(cache))\n}\n"
+    },
+    "productionNote": "Replaces sync.Map with a map guarded by sync.RWMutex. The miss path re-checks under the write lock, so each key is loaded once, but every reader waits while a load holds that lock. In a trace, goroutines block in sync.(*RWMutex).RLock and Lock; in the minimal variant, Load of a stored key never blocks. Adds an interrupt-aware, two-second context scope.",
+    "experiments": [
+      "Change jobs and delay, then compare the loads count: sync.Map can load a key more than once when goroutines miss together, while the RWMutex variant loads each key once.",
+      "Capture a trace of the minimal and realistic variants and compare how often goroutines block on sync.",
+      "Run the broken variant in race mode, read the report, then repair it with either cache."
+    ],
+    "exercise": "Explain the behavior using a specific source line and collected evidence. When does sync.Map fit better than a map with an RWMutex?",
+    "references": [
+      "https://pkg.go.dev/sync#Map",
+      "https://pkg.go.dev/sync#RWMutex",
+      "https://go.dev/doc/articles/race_detector"
+    ]
+  },
+  {
     "id": "structured-concurrency",
     "title": "Structured Concurrency",
     "category": "Advanced",
