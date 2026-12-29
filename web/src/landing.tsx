@@ -396,7 +396,7 @@ export function Landing() {
                 Made <span className="hero-highlight">visible</span>.
               </>
             }
-            description="Which goroutine was waiting when your program slowed down? Run a Go example, pick a wait on the timeline, and inspect the stack behind it. You can also bring a trace from your own service."
+            description="Which goroutine was waiting when your program slowed down? Run a Go example, pick a wait on the timeline, and inspect the stack behind it. You can also open a Go trace file in your browser."
           >
             <HeroDitheringContainer>
               <HeroDitheringVisual>
@@ -407,6 +407,11 @@ export function Landing() {
                 <HeroDitheringHeading />
                 <HeroDitheringDescription />
                 <HeroDitheringActions />
+                <p className="mt-4 mb-0 text-[15px]">
+                  <Link className="landing-text-link" to="/lab">
+                    open a Go trace file in your browser
+                  </Link>
+                </p>
               </HeroDitheringContent>
             </HeroDitheringContainer>
           </HeroDitheringRoot>

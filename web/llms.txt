@@ -8,7 +8,7 @@ The full text of every page, the 46 labs with their answers, comparisons with go
 
 ## Lab
 
-- [Go runtime laboratory](https://gofunc.xyz/lab): run Go concurrency experiments or import a capture
+- [Go trace file viewer online](https://gofunc.xyz/lab): open Go .trace, trace.out and gofunc JSON files in the browser without uploading them; up to 64 MiB per file. Markdown: https://gofunc.xyz/lab.md
 - [Goroutine timeline](https://gofunc.xyz/lab/timeline): goroutine states, blocking, and wait reasons from runtime/trace
 - [Go scheduler G-M-P](https://gofunc.xyz/lab/scheduler): goroutines on processors and OS threads
 - [Go memory and GC](https://gofunc.xyz/lab/memory): heap growth, allocations, and garbage collector cycles

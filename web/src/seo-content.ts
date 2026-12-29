@@ -21,6 +21,7 @@ export const pageCopy: Record<string, PageCopy> = {
       importFacts,
       'To capture new runs, install the gofunc CLI. It records traces and profiles for built-in labs, your own Go project, or a running service through net/http/pprof, and it includes a terminal UI and an MCP server for AI assistants.',
       'To learn Go concurrency, work through 46 predict-first labs, from goroutines and channels to worker pools, deadlocks and goroutine leaks. Each lab asks a question, lets you predict the answer, then shows the real trace.',
+      'If you already have a capture, open a Go trace file in your browser at /lab. The file is parsed on your device.',
     ],
     faq: [
       [
@@ -41,7 +42,7 @@ export const pageCopy: Record<string, PageCopy> = {
       'timeline.png',
       'gofunc goroutine timeline: one row per goroutine with wait reasons such as chan receive, sleep, select and sync written on each bar, under heap and goroutine count rows',
     ],
-    related: ['/lab/timeline', '/lab/scheduler', '/lab/profiles', '/lab/learn', '/local'],
+    related: ['/lab', '/lab/timeline', '/lab/scheduler', '/lab/profiles', '/lab/learn', '/local'],
   },
   '/inside': {
     body: [
@@ -72,7 +73,7 @@ export const pageCopy: Record<string, PageCopy> = {
   '/local': {
     body: [
       'Install the CLI with Homebrew on macOS or Linux using brew install atharvamhaske/tap/gofunc, with Go using go install github.com/atharvamhaske/gofunc/cmd/gofunc@latest, or without either using the install script: curl -fsSL https://raw.githubusercontent.com/atharvamhaske/gofunc/main/install.sh | sh. Go must be installed to compile workloads.',
-      'Run gofunc tui for the terminal lab, gofunc lab worker-pool -mode trace for a capture, gofunc trace -dir /path/to/repo -- go test . for your own project, and gofunc attach localhost:6060 for a service that already serves net/http/pprof. Open any report with gofunc open, compare two with gofunc diff, or import it at gofunc.xyz/lab.',
+      'Run gofunc tui for the terminal lab, gofunc lab worker-pool -mode trace for a capture, gofunc trace -dir /path/to/repo -- go test . for your own project, and gofunc attach localhost:6060 for a service that already serves net/http/pprof. Open any report with gofunc open, compare two with gofunc diff, or open a Go trace file in your browser at gofunc.xyz/lab.',
       'gofunc mcp starts an MCP server on stdio, so Claude Code, Cursor and other assistants can run labs, capture traces and read short summaries of waits, stuck goroutines and profile hotspots.',
     ],
     faq: [
@@ -110,35 +111,30 @@ export const pageCopy: Record<string, PageCopy> = {
   },
   '/lab': {
     body: [
-      'The browser lab is a Go execution trace viewer and pprof viewer that needs no install. Choose Import a capture to open a trace from runtime/trace or go test -trace, a CPU or heap profile, or a gofunc report.',
+      'Open a Go execution trace in your browser to see which goroutines ran, which waited, and why. Your file is parsed on your device and is not uploaded.',
       importFacts,
-      runnerFacts,
     ],
     faq: [
       [
-        'How do I open a Go trace in the browser?',
-        'Record one with runtime/trace or go test -trace=trace.out, then choose Import a capture in the lab and select the file.',
+        'How do I open a Go trace.out file?',
+        'Drop it into the gofunc trace viewer, or run go tool trace trace.out with Go installed. Both read the execution traces produced by Go.',
       ],
       [
-        'Is the browser lab a replacement for go tool trace?',
-        'It covers the common questions, such as which goroutine waited, why, and on which processor it ran. go tool trace remains the complete reference viewer for every event type.',
-      ],
-      [
-        'Which Go profiles does it read?',
-        'Any pprof profile, including CPU, heap, allocs, goroutine, block and mutex profiles, with every sample type the file contains.',
+        'Does this online trace viewer upload my file?',
+        'No. gofunc parses imported traces in your browser with WebAssembly. The file stays on your device.',
       ],
     ],
     image: [
-      'timeline.png',
-      'Go execution trace opened in the gofunc browser lab, showing the goroutine timeline',
+      'trace-viewer-sample.png',
+      'Worker Pool goroutine timeline with a labelled sleep interval and call stack',
     ],
     related: [
-      '/lab/timeline',
-      '/lab/scheduler',
-      '/lab/memory',
       '/lab/profiles',
-      '/lab/learn',
+      '/lab/compare',
+      '/blog/goroutine-leaks',
+      '/vs/go-tool-trace',
       '/guides/gomaxprocs',
+      '/data-policy',
     ],
   },
   '/lab/timeline': {
@@ -411,7 +407,7 @@ export const pageCopy: Record<string, PageCopy> = {
   },
   '/lab/tools': {
     body: [
-      'Tools lists the Go tools available on the runner and runs them with explicit arguments: trace, pprof, vet, objdump, the race detector, checkptr, PGO builds, toolexec audits, fuzzing and the sanitizers. Missing tools fail with an explicit message.',
+      'Tools lists the Go tools available on the runner and runs them with explicit arguments: trace, pprof, vet, objdump, the race detector, checkptr, PGO builds, toolexec audits, fuzzing and the sanitizers. Missing tools fail with an explicit message. After you record a trace, open a Go trace file in your browser at /lab.',
       runnerFacts,
     ],
     faq: [
@@ -428,7 +424,7 @@ export const pageCopy: Record<string, PageCopy> = {
         'gofunc fuzz -function FuzzName runs one existing fuzz target for two seconds.',
       ],
     ],
-    related: ['/lab/repository', '/lab/compiler', '/labs/race'],
+    related: ['/lab', '/lab/repository', '/lab/compiler', '/labs/race'],
   },
 };
 
