@@ -21,6 +21,7 @@ The full text of every page, the 46 labs with their answers, comparisons with go
 
 ## Guides
 
+- [What is GOMAXPROCS in Go?](https://gofunc.xyz/guides/gomaxprocs): definition, defaults, Go 1.25+ container-aware behavior, and traces comparing the same program at different values. Markdown: https://gofunc.xyz/guides/gomaxprocs.md
 - [gofunc vs go tool trace](https://gofunc.xyz/vs/go-tool-trace): a go tool trace alternative compared feature by feature, with when to pick each
 - [gofunc vs Gotraceui](https://gofunc.xyz/vs/gotraceui): browser lab or native desktop trace viewer
 

@@ -25,6 +25,14 @@ const pages: Record<string, [string, string]> = {
     'gofunc Blog: Go Concurrency, Traces and pprof Guides',
     'Guides for learning Go concurrency and debugging real programs with execution traces, pprof flame graphs and the gofunc lab.',
   ],
+  '/guides': [
+    'Go Runtime Guides: GOMAXPROCS and Scheduler',
+    'Read gofunc guides for Go runtime questions, starting with GOMAXPROCS, container defaults, and traces of the same program at different processor counts.',
+  ],
+  '/guides/gomaxprocs': [
+    'GOMAXPROCS in Go: Default Value and Live Demo',
+    'GOMAXPROCS limits how many goroutines run Go code at once. Compare the same program at 1 and 4 processors and see the Go 1.25+ container default.',
+  ],
   '/terms': ['Terms of use', 'Read the terms for using gofunc.'],
   '/data-policy': ['Data policy', 'Learn how gofunc handles code, captures, and local execution.'],
   '/lab': [

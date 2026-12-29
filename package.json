@@ -7,7 +7,7 @@
     "build": "tsc -p web/tsconfig.json && vite build",
     "tui": "bun run tui/index.tsx",
     "check:tui": "tsc -p tui/tsconfig.json",
-    "test:web": "bun test web/src/model.test.ts",
+    "test:web": "bun test web/src/model.test.ts web/src/guides/content.test.ts",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome lint .",

@@ -1,5 +1,12 @@
 import { Menu } from '@base-ui/react/menu';
-import { ChevronDown, FlaskConical, GitCompareArrows, Newspaper, Trophy } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  FlaskConical,
+  GitCompareArrows,
+  Newspaper,
+  Trophy,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { cn } from '../lib/utils';
 
@@ -13,6 +20,7 @@ const icon =
   'size-4 shrink-0 text-neutral-500 transition-[color,translate] duration-150 ease-out-strong group-data-[highlighted]/item:translate-x-0.5 group-data-[highlighted]/item:text-blue-600 dark:text-neutral-400 dark:group-data-[highlighted]/item:text-blue-400';
 const links = [
   { to: '/lab/learn', label: 'Labs', Icon: FlaskConical },
+  { to: '/guides', label: 'Guides', Icon: BookOpen },
   { to: '/blog', label: 'Blog', Icon: Newspaper },
   { to: '/lab/challenges', label: 'Challenges', Icon: Trophy },
   { to: '/vs/go-tool-trace', label: 'Compare', Icon: GitCompareArrows },
