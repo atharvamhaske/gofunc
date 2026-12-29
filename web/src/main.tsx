@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { BlogArticle, BlogIndex } from './blog';
 import { ComparePage } from './compare';
+import { GuideArticle } from './guide-page';
 import { GuidePage, GuidesIndex } from './guides';
 import { Landing, PolicyPage } from './landing';
 import { McpPage } from './mcp-page';
@@ -98,6 +99,7 @@ function AppRoutes() {
           <Route path="/blog/tag/:tag" element={<BlogIndex />} />
           <Route path="/blog/:slug" element={<BlogArticle />} />
           <Route path="/guides" element={<GuidesIndex />} />
+          <Route path="/guides/how-to-read-go-tool-trace" element={<GuideArticle />} />
           <Route path="/guides/:slug" element={<GuidePage />} />
           <Route path="/lab/:view?" element={<Workspace />} />
           <Route path="/labs/:labId" element={<Workspace />} />

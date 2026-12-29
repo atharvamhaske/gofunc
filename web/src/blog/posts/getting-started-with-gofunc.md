@@ -65,6 +65,8 @@ The browser lab shows the same capture with more room. Open [gofunc.xyz/lab](htt
 
 Each row is a goroutine and each colored interval is a state: running, runnable, in a syscall, or waiting. Waits are colored by their reason, such as a channel receive, a sleep or a select. Click one and the inspector tells you which goroutine waited, for how long, and where in your code. That is the question gofunc is built to answer: not just that a goroutine waited, but on what.
 
+If you are new to the official viewer, read [How to read go tool trace](/guides/how-to-read-go-tool-trace). That guide maps View trace by proc, Goroutine analysis, and the blocking profiles onto a sample you can open here.
+
 ## 4. Watch the scheduler place goroutines
 
 Switch to **G-M-P** to see the run from the scheduler's side. Each row is a processor, and the bars show which goroutine ran on it and when.

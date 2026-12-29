@@ -62,7 +62,7 @@ The run summary agrees: the capture ends with 2 goroutines alive, `main` and the
 
 The lab asks one question before it shows you anything: does a waiting goroutine prove a leak? No. A goroutine waiting when a capture ends might be released a millisecond later. A worker parked on an empty job queue is waiting by design.
 
-A leak is a lifetime question, and the trace answers only half of it. The other half is in the code. G38 is leaked because nothing that runs later can release it:
+A leak is a lifetime question, and the trace answers only half of it. The other half is in the code. For the official views behind that reading, see [How to read go tool trace](/guides/how-to-read-go-tool-trace). G38 is leaked because nothing that runs later can release it:
 
 - nobody else receives from `ch`
 - nobody closes it, and closing would make the next send panic anyway

@@ -1,5 +1,6 @@
 import captures from './captures.json' with { type: 'json' };
 import { formatMs } from './extract';
+import { readTraceGuide } from './read-trace-content';
 import type { CaptureBundle, Guide } from './types';
 
 export const captureBundle = captures as CaptureBundle;
@@ -318,11 +319,16 @@ export const gomaxprocsGuide: Guide = {
 
 export const guides: Guide[] = [gomaxprocsGuide];
 
+export const guideLinks = [
+  ...guides.map((guide) => ({ path: guide.path, h1: guide.h1, summary: guide.answer })),
+  { path: readTraceGuide.path, h1: readTraceGuide.h1, summary: readTraceGuide.description },
+];
+
 export const guidesIndex = {
   path: '/guides',
-  title: 'Go Runtime Guides: GOMAXPROCS and Scheduler | gofunc',
+  title: 'Go Runtime Guides: Traces, GOMAXPROCS and Scheduler | gofunc',
   description:
-    'Read gofunc guides for Go runtime questions, starting with GOMAXPROCS, container defaults, and traces of the same program at different processor counts.',
+    'Read gofunc guides for Go runtime questions: how to read go tool trace, GOMAXPROCS and container defaults, with sample traces you can open in the browser.',
   h1: 'Go runtime guides',
 };
 

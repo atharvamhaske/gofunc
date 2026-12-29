@@ -26,12 +26,16 @@ const pages: Record<string, [string, string]> = {
     'Guides for learning Go concurrency and debugging real programs with execution traces, pprof flame graphs and the gofunc lab.',
   ],
   '/guides': [
-    'Go Runtime Guides: GOMAXPROCS and Scheduler',
-    'Read gofunc guides for Go runtime questions, starting with GOMAXPROCS, container defaults, and traces of the same program at different processor counts.',
+    'Go Runtime Guides: Traces, GOMAXPROCS and Scheduler',
+    'Read gofunc guides for Go runtime questions: how to read go tool trace, GOMAXPROCS and container defaults, with sample traces you can open in the browser.',
   ],
   '/guides/gomaxprocs': [
     'GOMAXPROCS in Go: Default Value and Live Demo',
     'GOMAXPROCS limits how many goroutines run Go code at once. Compare the same program at 1 and 4 processors and see the Go 1.25+ container default.',
+  ],
+  '/guides/how-to-read-go-tool-trace': [
+    'How to read go tool trace',
+    'Learn what each go tool trace view shows: processors, goroutine analysis, sync blocking and GC. Explore a sample trace in your browser.',
   ],
   '/terms': ['Terms of use', 'Read the terms for using gofunc.'],
   '/data-policy': ['Data policy', 'Learn how gofunc handles code, captures, and local execution.'],
@@ -94,9 +98,15 @@ const pages: Record<string, [string, string]> = {
 
 export const pagePaths = Object.keys(pages);
 
+const titles: Record<string, string> = {
+  '/guides': 'Go runtime guides | gofunc',
+  '/guides/how-to-read-go-tool-trace':
+    'How to Read go tool trace: Interactive Walkthrough | gofunc',
+};
+
 const meta = (name: string, description: string, path: string) => ({
   name,
-  title: `${name} | gofunc.xyz`,
+  title: titles[path] ?? `${name} | gofunc.xyz`,
   description,
   url: `https://gofunc.xyz${path}`,
 });
