@@ -10,6 +10,7 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import CodeMirror from '@uiw/react-codemirror';
+import { track } from '@vercel/analytics';
 import {
   Activity,
   ArrowLeft,
@@ -65,6 +66,15 @@ import {
 } from './model';
 import { applyMeta, labMeta } from './route-meta';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
+import {
+  displayFileName,
+  ImportError,
+  importArtifact,
+  parseFailedMessage,
+  sniffArtifact,
+} from './trace-import';
+import { TraceSummaryStrip, TraceViewerPage } from './trace-viewer';
+import { sampleTraceName, sampleTracePath } from './trace-viewer-content';
 import { CopyButton } from './ui/code-block';
 import { animateFeedback, MotionPresence } from './ui/feedback-motion';
 import { PatternList } from './ui/pattern-list';
@@ -595,7 +605,13 @@ export default function App() {
   const slug = challengeId ? 'challenges' : labId ? 'learn' : viewParam;
   const navigate = useNavigate();
   const isHome = slug === '';
-  const view = views.find((item) => viewPaths[item] === slug) ?? 'Timeline';
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [homeView, setHomeView] = useState<View>('Timeline');
+  const [captureName, setCaptureName] = useState('');
+  const [profileOffer, setProfileOffer] = useState<File>();
+  const view =
+    views.find((item) => viewPaths[item] === slug) ??
+    (isHome && viewerOpen ? homeView : 'Timeline');
   const setView = (next: View) => {
     setMobileNavigationOpen(false);
     navigate(viewURL(next));
@@ -613,6 +629,7 @@ export default function App() {
     [event, setEvent] = useState<Event>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
+  const importedCapture = Boolean(isHome && viewerOpen && report && !report.source);
   const [demo, setDemo] = useState<ReturnType<typeof readWorkerPoolPair>>();
   useEffect(() => {
     if (
@@ -807,7 +824,10 @@ export default function App() {
   }, [playing]);
   const accept = (r: Report) => {
     setDemo(undefined);
-    if (isHome) setView(r.trace ? 'Timeline' : r.profiles ? 'Profiles' : 'Tools');
+    if (isHome) {
+      setViewerOpen(true);
+      setHomeView(r.trace ? 'Timeline' : r.profiles ? 'Profiles' : 'Tools');
+    }
     setPrevious(report);
     setReport(r);
     setRuns((old) => [...old.slice(-9), r]);
@@ -821,6 +841,9 @@ export default function App() {
     setReport(undefined);
     setEvent(undefined);
     setPlaying(false);
+    setViewerOpen(false);
+    setCaptureName('');
+    setProfileOffer(undefined);
   }
   function startExperiment() {
     clearCapture();
@@ -953,59 +976,50 @@ export default function App() {
       });
     }
   }
-  async function loadFile(f: File) {
+  async function loadFile(f: File, source: 'file' | 'sample' | 'profile' = 'file') {
     setBusy(true);
     setError('');
+    if (source !== 'profile') setProfileOffer(undefined);
     try {
-      if (f.size > 64 * 1024 * 1024)
-        throw new Error('Artifact exceeds 64 MiB. Capture a shorter interval.');
-      let r: Report;
-      if (f.name.endsWith('.json')) r = importJSON(JSON.parse(await f.text()));
-      else {
-        const kind = f.name.endsWith('.pprof') || f.name.endsWith('.prof') ? 'profile' : 'trace';
-        const worker = new Worker(new URL('./parser.worker.ts', import.meta.url), {
-          type: 'module',
-        });
-        const data = await f.arrayBuffer();
-        const parsed = await new Promise<unknown>((resolve, reject) => {
-          const timer = setTimeout(() => {
-            worker.terminate();
-            reject(new Error('Parser exceeded 30 seconds; use a smaller artifact'));
-          }, 30000);
-          worker.onmessage = (e) => {
-            clearTimeout(timer);
-            worker.terminate();
-            e.data.error ? reject(new Error(e.data.error)) : resolve(e.data.result);
-          };
-          worker.onerror = (e) => {
-            clearTimeout(timer);
-            worker.terminate();
-            reject(new Error(e.message));
-          };
-          worker.postMessage({ kind, data }, [data]);
-        });
-        r =
-          kind === 'trace'
-            ? importJSON(parsed)
-            : {
-                schema: 1,
-                mode: 'profile',
-                command: [],
-                output: 'Profile parsed in this browser.',
-                exitCode: 0,
-                durationMs: 0,
-                warnings: [],
-                profiles: { [f.name]: parsed as Profile },
-              };
+      if (isHome && source === 'file') {
+        const header = new Uint8Array(await f.slice(0, 32).arrayBuffer());
+        if (sniffArtifact(header) === 'profile') {
+          setProfileOffer(f);
+          return;
+        }
       }
+      const r = await importArtifact(f);
+      if (r.trace && (r.trace.events.length === 0 || r.trace.goroutines.length === 0))
+        throw new ImportError(
+          r.trace.incomplete ? 'truncated' : 'empty',
+          r.trace.incomplete
+            ? 'This trace looks truncated. Stop tracing or let the program exit normally so the runtime can flush the file.'
+            : 'This file is empty. Stop tracing or let the program exit so the runtime can write the trace.',
+        );
+      setCaptureName(displayFileName(f.name));
       if (importTarget.current === 'distributed')
-        setDistributed((old) => [...old, { name: f.name, report: r }]);
+        setDistributed((old) => [...old, { name: displayFileName(f.name), report: r }]);
       else accept(r);
+      if (source === 'sample') track('trace_sample_opened');
+      else track('trace_file_opened');
     } catch (e) {
-      setError(String(e));
+      setError(e instanceof ImportError ? e.message : parseFailedMessage());
     } finally {
       setBusy(false);
       if (file.current) file.current.value = '';
+    }
+  }
+  async function openSampleTrace() {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(sampleTracePath);
+      if (!response.ok) throw new Error('The sample trace is missing from this build.');
+      const blob = await response.blob();
+      await loadFile(new File([blob], sampleTraceName), 'sample');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
     }
   }
   function changeParam(key: keyof typeof params, value: number) {
@@ -1153,6 +1167,21 @@ export default function App() {
   );
 
   if (!isHome && !Object.values(viewPaths).includes(slug)) return <Navigate to="/lab" replace />;
+  if (isHome && !viewerOpen)
+    return (
+      <TraceViewerPage
+        busy={busy}
+        error={error}
+        profileOffer={profileOffer ? displayFileName(profileOffer.name) : ''}
+        onFile={(next) => void loadFile(next)}
+        onSample={() => void openSampleTrace()}
+        onOpenProfile={() => {
+          if (profileOffer) void loadFile(profileOffer, 'profile');
+        }}
+        onDismissProfile={() => setProfileOffer(undefined)}
+        onStart={startExperiment}
+      />
+    );
   return (
     <div
       ref={feedbackRoot}
@@ -1349,7 +1378,9 @@ export default function App() {
       <main
         className={`main-shell max-w-none! min-w-0 px-4! min-[1101px]:px-6! min-[851px]:mt-1.5 min-[851px]:min-h-[calc(100dvh-6px)] min-[851px]:rounded-tl-[20px] min-[851px]:bg-white dark:min-[851px]:bg-neutral-900 ${sidebarCollapsed ? 'min-[851px]:ml-[52px]! min-[851px]:w-[calc(100%-52px)]!' : ''}`}
       >
-        <header className={isHome ? 'sr-only' : 'topbar mb-3! min-h-16! border-b-0! py-3!'}>
+        <header
+          className={isHome && !viewerOpen ? 'sr-only' : 'topbar mb-3! min-h-16! border-b-0! py-3!'}
+        >
           <div className="flex min-w-0 items-center gap-3">
             <h1
               ref={heading}
@@ -1357,7 +1388,7 @@ export default function App() {
               className="m-0 truncate text-base font-medium tracking-normal focus:outline-none"
             >
               {isHome
-                ? 'Home'
+                ? captureName || 'Go Trace File Viewer Online'
                 : view === 'Challenges'
                   ? 'Challenges'
                   : demo?.some((run) => run.report === report)
@@ -1379,6 +1410,9 @@ export default function App() {
             )}
           </div>
         </header>
+        {isHome && viewerOpen && report && (
+          <TraceSummaryStrip name={captureName} report={report} onReset={clearCapture} />
+        )}
         {view === 'Compare' && demo && (
           <WorkerPoolComparison
             runs={demo}
@@ -1391,7 +1425,7 @@ export default function App() {
             }}
           />
         )}
-        {isHome ? (
+        {isHome && !viewerOpen ? (
           <WorkspaceHome
             catalog={catalog}
             runs={runs}
@@ -1415,7 +1449,7 @@ export default function App() {
         ) : (
           <>
             <div
-              className={`control-bar justify-start! border-0! px-0! pt-0! pb-3! ${view === 'Challenges' ? 'hidden!' : ''}`}
+              className={`control-bar justify-start! border-0! px-0! pt-0! pb-3! ${view === 'Challenges' || importedCapture ? 'hidden!' : ''}`}
             >
               {lab && (
                 <div className="variant-group">
@@ -1545,7 +1579,7 @@ export default function App() {
                 </button>
               </div>
             )}
-            {report && !report.source && (
+            {report && !report.source && !importedCapture && (
               <div className="notice">
                 This capture has no attached source. The editor is a separate scratch program.
               </div>
@@ -1567,9 +1601,11 @@ export default function App() {
                   '--editor-columns': `minmax(0, ${editorShare}fr) 6px minmax(0, ${100 - editorShare}fr)`,
                 } as React.CSSProperties
               }
-              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${view === 'Challenges' ? 'challenge-workbench' : 'grid-cols-1! min-[1000px]:grid-cols-[var(--editor-columns)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
+              className={`workbench min-w-0 min-h-0! rounded-lg! border-t! border-t-neutral-200! ${view === 'Challenges' ? 'challenge-workbench' : importedCapture ? 'grid-cols-1!' : 'grid-cols-1! min-[1000px]:grid-cols-[var(--editor-columns)]!'} [&>.source-pane]:min-w-0 [&>.observation-pane]:min-w-0 [&_.cm-theme]:w-full [&_.cm-scroller]:max-w-full`}
             >
-              <div className="source-pane border-r-0! [&>.cm-theme]:h-[clamp(300px,calc(100dvh-290px),760px)]!">
+              <div
+                className={`source-pane border-r-0! [&>.cm-theme]:h-[clamp(300px,calc(100dvh-290px),760px)]! ${importedCapture ? 'hidden!' : ''}`}
+              >
                 <div className="panel-heading min-h-[40px]! flex-wrap! gap-2 border-b-0! px-3! py-1! font-normal! tracking-normal! [&>span:first-child]:font-medium!">
                   <span>
                     <svg
@@ -1645,7 +1681,7 @@ export default function App() {
                   />
                 </details>
               </div>
-              {view !== 'Challenges' && (
+              {view !== 'Challenges' && !importedCapture && (
                 <hr
                   tabIndex={0}
                   aria-label="Resize code editor"
@@ -2492,7 +2528,8 @@ export default function App() {
                               Choose a Go tool, read its command description, then run it against
                               the editor or a local repository. Inspect the output and any generated
                               artifacts below. Available tools depend on the connected runner and
-                              its Go version.
+                              its Go version. After you record a trace,{' '}
+                              <Link to="/lab">open a Go trace file in your browser</Link>.
                             </p>
                           </div>
                           <div className="mt-6 flex flex-wrap items-center justify-start gap-2 [&>button]:min-h-[44px] [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-lg! [&>button]:px-4! [&>button]:text-[14px]! [&>button:disabled]:border-neutral-200! dark:[&>button:disabled]:border-neutral-800! [&>button:disabled]:bg-neutral-100! dark:[&>button:disabled]:bg-neutral-800! [&>button:disabled]:text-neutral-500! dark:[&>button:disabled]:text-neutral-400! [&>button:disabled]:opacity-100!">

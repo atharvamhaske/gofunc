@@ -59,7 +59,7 @@ Use ↑ and ↓ to move between goroutines and ← and → to step through each 
 
 ## 3. Read the goroutine timeline
 
-The browser lab shows the same capture with more room. Open [gofunc.xyz/lab](https://gofunc.xyz/lab), choose **Import a capture** and select the JSON file. It is parsed in your browser by a WebAssembly build of the Go trace parser, so the file never leaves your machine.
+The browser lab shows the same capture with more room. Open [gofunc.xyz/lab](https://gofunc.xyz/lab) to open a Go trace file in your browser, then drop the JSON file or a .trace file onto the viewer. It is parsed in your browser by a WebAssembly build of the Go trace parser, so the file never leaves your machine.
 
 ![The goroutine timeline with channel receive, sleep and select waits, and one wait selected](/blog/getting-started/timeline.webp)
 

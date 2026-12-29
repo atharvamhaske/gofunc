@@ -36,8 +36,8 @@ const pages: Record<string, [string, string]> = {
   '/terms': ['Terms of use', 'Read the terms for using gofunc.'],
   '/data-policy': ['Data policy', 'Learn how gofunc handles code, captures, and local execution.'],
   '/lab': [
-    'Go Execution Trace Viewer and go tool trace Alternative',
-    'Open a Go execution trace or pprof profile in the browser without uploading it, visualize every goroutine and wait reason, or run a Go concurrency experiment.',
+    'Go Trace File Viewer Online: Open .trace Free',
+    'Drop in a Go .trace or trace.out file and see why each goroutine waited. Free, no signup, and the file stays in your browser. Try a sample trace.',
   ],
   '/lab/timeline': [
     'Visualize Goroutines: Go Execution Trace Timeline',
@@ -107,6 +107,13 @@ export function pageMeta(pathname: string) {
     'Page not found',
     'Explore the Go runtime laboratory.',
   ];
+  if (path === '/lab')
+    return {
+      name: 'Go Trace File Viewer Online',
+      title: 'Go Trace File Viewer Online: Open .trace Free | gofunc',
+      description,
+      url: 'https://gofunc.xyz/lab',
+    };
   return meta(name, description, path);
 }
 

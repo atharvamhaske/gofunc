@@ -34,6 +34,30 @@ import {
   pagePaths,
 } from './web/src/route-meta.ts';
 import { comparison, pageCopy } from './web/src/seo-content.ts';
+import {
+  comparisonCopy,
+  extraCopy,
+  formatsTable,
+  limits,
+  noJsNote,
+  openSteps,
+  recordFromCLI,
+  recordFromProgram,
+  recordFromTest,
+  recordFromTestAlt,
+  relatedLinks,
+  sampleSummary,
+  sampleTracePath,
+  traceViewerDescription,
+  traceViewerFaq,
+  traceViewerGoVersion,
+  traceViewerH1,
+  traceViewerLede,
+  traceViewerMarkdown,
+  traceViewerTitle,
+  traceViewerUpdated,
+  troubleshooting,
+} from './web/src/trace-viewer-content.ts';
 
 const challenges: Challenge[] = challengesData;
 
@@ -203,6 +227,128 @@ function labMarkdown(lab: (typeof labs)[number]) {
 const about =
   '<p>gofunc.xyz is a free, open source Go runtime lab under the MIT license, built by Atharva Mhaske. Source code: <a href="https://github.com/atharvamhaske/gofunc">github.com/atharvamhaske/gofunc</a>.</p>';
 const siteNav = `<nav aria-label="Site">${list(['/', '/lab', '/lab/learn', '/guides', '/lab/challenges', '/local'].map((path) => link(path, nameOf(path))))}</nav>`;
+
+function traceViewerPage(): Page {
+  const meta = pageMeta('/lab');
+  const code = (text: string) => `<pre><code>${escapeHTML(text)}</code></pre>`;
+  const parts = [
+    `<nav aria-label="Breadcrumb"><a href="/">Home</a> / Go trace file viewer</nav>`,
+    `<h1>${escapeHTML(traceViewerH1)}</h1>`,
+    `<p>${escapeHTML(traceViewerLede)}</p>`,
+    `<p>Atharva Mhaske. Updated ${escapeHTML(traceViewerUpdated)}. Checked with ${escapeHTML(traceViewerGoVersion)}.</p>`,
+    '<h2>Drop a Go trace file</h2>',
+    '<p>Choose a .trace, .out, gofunc JSON or pprof file, or drop it onto the viewer. Parsing stays in this browser. The file is not uploaded. Files can be up to 64 MiB. The viewer is free and needs no signup.</p>',
+    `<p><a href="${sampleTracePath}" download>Download the sample Worker Pool trace</a></p>`,
+    `<p>${escapeHTML(noJsNote)}</p>`,
+    '<h2>Sample: Worker Pool trace</h2>',
+    `<p>Recorded from the Worker Pool lab with 8 jobs, 3 workers, buffer size 2 and delay 8 ms.</p>`,
+    `<img src="/screens/trace-viewer-sample.png" alt="Worker Pool goroutine timeline with a labelled sleep interval and call stack" width="1200" height="750">`,
+    `<p>File ${escapeHTML(sampleSummary.file)}. Capture duration ${escapeHTML(sampleSummary.duration)}. ${sampleSummary.goroutines} goroutines. ${sampleSummary.events} events.</p>`,
+    '<p>Largest cumulative wait reasons. These sums can overlap and exceed elapsed time.</p>',
+    list(sampleSummary.waits.map(([reason, time]) => `${escapeHTML(reason)}: ${escapeHTML(time)}`)),
+    `<p>${escapeHTML(sampleSummary.observation)}</p>`,
+    '<h2>How to open a Go trace file</h2>',
+    `<ol>${openSteps.map((step) => `<li>${escapeHTML(step)}</li>`).join('')}</ol>`,
+    `<p>Accepted formats are .trace, .out and gofunc JSON. pprof files can also be opened. For profiles, use the <a href="/lab/profiles">pprof viewer</a>.</p>`,
+    '<h2>How to record a Go execution trace</h2>',
+    '<h3>From a test</h3>',
+    `<p>Run <code>${escapeHTML(recordFromTest)}</code> and replace <code>./pkg</code> with your package path. Official docs also show <code>${escapeHTML(recordFromTestAlt)}</code>.</p>`,
+    '<h3>From a program</h3>',
+    '<p>Write the trace to a local file, then stop tracing so the runtime flushes it.</p>',
+    code(recordFromProgram),
+    '<h3>From a running service</h3>',
+    '<p>If the process imports net/http/pprof, it can expose /debug/pprof/trace. gofunc can attach to a running service. See <a href="/local">local setup</a>. Do not expose pprof endpoints publicly.</p>',
+    '<h3>With the gofunc CLI</h3>',
+    `<p><code>${escapeHTML(recordFromCLI)}</code></p>`,
+    ...extraCopy.map((paragraph) => `<p>${escapeHTML(paragraph)}</p>`),
+    '<h2>What the viewer shows</h2>',
+    '<h3>Goroutine timeline</h3>',
+    '<p>One row per goroutine. Each interval is running, runnable, in a syscall, or waiting. Select an interval to read its duration, wait reason and stack, then step between intervals or zoom.</p>',
+    '<h3>Wait reasons</h3>',
+    '<p>Waiting intervals are labelled with reasons such as chan receive, select, sleep and sync.</p>',
+    '<h3>Processors, memory and GC</h3>',
+    '<p>After a trace opens, switch to the scheduler view for processor rows, or the memory view for heap and GC samples from the same capture. Runtime goroutines can be hidden or included.</p>',
+    '<h2>Supported files and limits</h2>',
+    `<table><thead><tr><th>Input</th><th>Where it comes from</th><th>Result</th></tr></thead><tbody>${formatsTable
+      .map(
+        ([input, from, result]) =>
+          `<tr><td>${escapeHTML(input)}</td><td>${escapeHTML(from)}</td><td>${escapeHTML(result)}</td></tr>`,
+      )
+      .join('')}</tbody></table>`,
+    list(limits.map(escapeHTML)),
+    '<h2>If your trace does not open</h2>',
+    ...troubleshooting.flatMap(([title, copy]) => [
+      `<h3>${escapeHTML(title)}</h3>`,
+      `<p>${escapeHTML(copy)}</p>`,
+    ]),
+    '<h2>gofunc, go tool trace or Gotraceui?</h2>',
+    `<p>${escapeHTML(comparisonCopy)}</p>`,
+    '<p>Read <a href="/vs/go-tool-trace">gofunc vs go tool trace</a> and <a href="/vs/gotraceui">gofunc vs Gotraceui</a>.</p>',
+    '<h2>Frequently asked questions</h2>',
+    ...traceViewerFaq.flatMap(([question, answer]) => [
+      `<h3>${escapeHTML(question)}</h3>`,
+      `<p>${escapeHTML(answer)}</p>`,
+    ]),
+    '<h2>Related tools and guides</h2>',
+    list(relatedLinks.map(([path, label]) => link(path, label))),
+  ];
+  const schema = [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: 'Go trace file viewer', item: `${site}/lab` },
+      ],
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'Go Trace File Viewer',
+      url: `${site}/lab`,
+      description: traceViewerDescription,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any modern web browser',
+      browserRequirements: 'Requires a modern browser with JavaScript and WebAssembly.',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      license: 'https://opensource.org/licenses/MIT',
+      author: { '@id': `${site}/#author` },
+      isPartOf: { '@id': `${site}/#website` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: traceViewerFaq.map(([question, answer]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to open a Go trace file',
+      step: openSteps.map((text, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        text,
+      })),
+    },
+  ];
+  return {
+    path: '/lab',
+    meta: { ...meta, title: traceViewerTitle, description: traceViewerDescription },
+    body: parts.join(''),
+    schema,
+    lastmod: lastModified(
+      'web/src/trace-viewer-content.ts',
+      'web/src/trace-viewer.tsx',
+      'web/src/route-meta.ts',
+    ),
+    text: traceViewerMarkdown(),
+    image: {
+      url: `${site}/screens/trace-viewer-og.png`,
+      alt: 'Worker Pool goroutine timeline with labelled chan receive and sleep waits, and a selected sleep interval',
+    },
+  };
+}
 
 function toolPage(path: string): Page {
   const meta = pageMeta(path);
@@ -614,6 +760,7 @@ function allPages() {
       .filter((path) => path !== '/blog' && !path.startsWith('/guides'))
       .map((path) => {
         const comparison = comparisons.find((item) => path === `/vs/${item.id}`);
+        if (path === '/lab') return traceViewerPage();
         return comparison ? comparePage(comparison) : toolPage(path);
       }),
     ...labs.map(labPage),
@@ -626,7 +773,9 @@ const hasMarkdown = (page: Page) => Boolean(page.text) && !noindexPaths.has(page
 const pageMarkdown = (page: Page) =>
   page.path.startsWith('/guides')
     ? `${page.text.trim()}\n`
-    : `# ${page.meta.name}\n\nSource: ${page.meta.url}\n\n${page.text.trim().replaceAll('](/', `](${site}/`)}\n`;
+    : page.path === '/lab'
+      ? `${traceViewerMarkdown().trim()}\n`
+      : `# ${page.meta.name}\n\nSource: ${page.meta.url}\n\n${page.text.trim().replaceAll('](/', `](${site}/`)}\n`;
 
 function llmsIndex() {
   const blog = posts.map(
