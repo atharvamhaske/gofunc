@@ -114,6 +114,14 @@ export function ComparePage() {
               <Link className="landing-button primary no-underline" to="/lab">
                 Open the trace viewer <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
+              {comparison.id === 'go-tool-trace' && (
+                <Link
+                  className="landing-button no-underline"
+                  to="/guides/how-to-read-go-tool-trace"
+                >
+                  How to read a Go execution trace
+                </Link>
+              )}
               <Link className="landing-button no-underline" to="/local">
                 Install the CLI
               </Link>

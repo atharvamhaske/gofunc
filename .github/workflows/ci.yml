@@ -55,7 +55,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check:web
       - run: bun run check:tui
-      - run: bun test tui/app.test.tsx web/src/model.test.ts web/src/guides/content.test.ts web/src/trace-import.test.ts
+      - run: bun test tui/app.test.tsx web/src/model.test.ts web/src/guides/content.test.ts web/src/trace-import.test.ts web/src/guides/walkthrough.test.ts
       - run: make web
 
   release:

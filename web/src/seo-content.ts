@@ -140,7 +140,7 @@ export const pageCopy: Record<string, PageCopy> = {
   '/lab/timeline': {
     body: [
       'The goroutine timeline draws one row per goroutine on a shared time axis. Bar colour shows the state: running, runnable, in a syscall, or waiting, and waiting bars are coloured and labelled by reason, such as chan receive, select, sleep or sync. Heap in use, the GC target and the live goroutine count run along the top on the same scale.',
-      'Goroutines are named after the function they started in. Select a bar to see its duration, wait reason and recorded stack, step between intervals, zoom up to 8x, or replay the capture.',
+      'Goroutines are named after the function they started in. Select a bar to see its duration, wait reason and recorded stack, step between intervals, zoom up to 8x, or replay the capture. For the official go tool trace views, see the guide on how to read go tool trace.',
     ],
     faq: [
       [
@@ -166,6 +166,7 @@ export const pageCopy: Record<string, PageCopy> = {
       '/labs/goroutine-leak',
       '/labs/deadlock',
       '/labs/worker-pool',
+      '/guides/how-to-read-go-tool-trace',
     ],
   },
   '/lab/scheduler': {

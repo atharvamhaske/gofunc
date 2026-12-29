@@ -1,4 +1,4 @@
-import { captureBundle, gomaxprocsGuide, guides, guidesIndex } from './content';
+import { captureBundle, gomaxprocsGuide, guideLinks, guidesIndex } from './content';
 import { formatMs } from './extract';
 import { renderInline } from './markup';
 import type { Guide, GuideBlock } from './types';
@@ -81,9 +81,9 @@ export function guidesIndexHTML() {
     `<h1>${escapeHTML(guidesIndex.h1)}</h1>`,
     `<p>${escapeHTML(guidesIndex.description)}</p>`,
     '<ul>',
-    ...guides.map(
+    ...guideLinks.map(
       (guide) =>
-        `<li><a href="${escapeHTML(guide.path)}">${escapeHTML(guide.h1)}</a>: ${escapeHTML(guide.answer)}</li>`,
+        `<li><a href="${escapeHTML(guide.path)}">${escapeHTML(guide.h1)}</a>: ${escapeHTML(guide.summary)}</li>`,
     ),
     '</ul>',
   ].join('');
@@ -166,7 +166,9 @@ export function guidesIndexMarkdown() {
     '',
     guidesIndex.description,
     '',
-    ...guides.map((guide) => `- [${guide.h1}](https://gofunc.xyz${guide.path}): ${guide.answer}`),
+    ...guideLinks.map(
+      (guide) => `- [${guide.h1}](https://gofunc.xyz${guide.path}): ${guide.summary}`,
+    ),
     '',
   ].join('\n');
 }

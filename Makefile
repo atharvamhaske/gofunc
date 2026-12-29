@@ -26,7 +26,7 @@ integration:
 check: test integration
 	go vet ./...
 	bun run check:tui
-	bun test tui/app.test.tsx web/src/model.test.ts web/src/guides/content.test.ts web/src/trace-import.test.ts
+	bun test tui/app.test.tsx web/src/model.test.ts web/src/guides/content.test.ts web/src/trace-import.test.ts web/src/guides/walkthrough.test.ts
 	bun run build
 
 vercel: web

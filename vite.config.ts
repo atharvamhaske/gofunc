@@ -22,6 +22,8 @@ import {
   guidesIndexHTML,
   guidesIndexMarkdown,
 } from './web/src/guides/html.ts';
+import { readTraceMarkdown } from './web/src/guides/read-trace.md.ts';
+import { readTraceGuide } from './web/src/guides/read-trace-content.ts';
 import {
   blogMeta,
   blogTagMeta,
@@ -560,6 +562,9 @@ function comparePage(comparison: Comparison): Page {
     ...comparison.faq.map(([q, a]) => `<h3>${escapeHTML(q)}</h3><p>${escapeHTML(a)}</p>`),
     `<h2>More comparisons</h2>${list(others.map((item) => link(`/vs/${item.id}`, item.name)))}`,
     `<p>${link('/lab', 'Open the Go trace viewer')}</p>`,
+    comparison.id === 'go-tool-trace'
+      ? `<p>${link('/guides/how-to-read-go-tool-trace', 'How to read a Go execution trace')}</p>`
+      : '',
   ];
   const text = [
     comparison.lede,
@@ -703,6 +708,114 @@ function guidesIndexPage(): Page {
   };
 }
 
+function tableHTML(headers: string[], rows: string[][]) {
+  return `<table><thead><tr>${headers.map((header) => `<th>${escapeHTML(header)}</th>`).join('')}</tr></thead><tbody>${rows
+    .map((row) => `<tr>${row.map((cell) => `<td>${escapeHTML(cell)}</td>`).join('')}</tr>`)
+    .join('')}</tbody></table>`;
+}
+
+function readTracePage(): Page {
+  const g = readTraceGuide;
+  const meta = {
+    ...pageMeta(g.path),
+    title: g.title,
+    description: g.description,
+  };
+  const body = [
+    `<nav aria-label="Breadcrumb">${link('/', 'Home')} &gt; ${link('/guides', 'Guides')} &gt; How to read go tool trace</nav>`,
+    `<h1>${escapeHTML(g.h1)}</h1>`,
+    `<p>${escapeHTML(g.directAnswer)}</p>`,
+    `<p>By ${escapeHTML(g.author)}. Updated ${escapeHTML(g.dateModified)}. Checked against ${escapeHTML(g.goVersion)}.</p>`,
+    `<h2>A sample trace to follow along with</h2>`,
+    `<p>Follow one recorded worker-pool run: 8 jobs, 3 workers, a buffer of 2, and an 8 ms sleep in each job. The capture lasts ${escapeHTML(g.captures.workers3.duration)} with GOMAXPROCS ${g.captures.workers3.gomaxprocs}. A second capture of the same program with 1 worker lasts ${escapeHTML(g.captures.workers1.duration)}. Both files were recorded with ${escapeHTML(g.goVersion)}.</p>`,
+    `<p>Recorded capture. Worker pool, 8 jobs, 3 workers, buffer 2, 8 ms sleep. Trace duration ${escapeHTML(g.captures.workers3.duration)}. The long bars are sleep and channel receive. This capture has no GC cycle.</p>`,
+    `<img src="${g.image}" alt="${escapeHTML(g.imageAlt)}" width="1200" height="430">`,
+    `<p><a href="${g.path}">Explore this trace</a>. <a href="/lab">Open your own trace</a>.</p>`,
+    `<p>Guided intervals: ${escapeHTML(g.captures.workers3.sleepGoroutine)} sleeps for ${escapeHTML(g.captures.workers3.sleep)}. After a worker finishes sleep, ${escapeHTML(g.captures.workers3.sendGoroutine)} waits in select for ${escapeHTML(g.captures.workers3.sendWait)} at line 38, where the worker sends on the unbuffered results channel.</p>`,
+    `<details><summary>Source code for the sample</summary><pre><code>${escapeHTML(g.sourceCode)}</code></pre></details>`,
+    `<p>${link('/labs/worker-pool', 'run the worker pool lab')}. <a href="/guides/worker-pool-3-workers.trace">Download the 3-worker trace</a>. <a href="/guides/worker-pool-1-worker.trace">Download the 1-worker trace</a>.</p>`,
+    `<h2>Record and open a short trace</h2>`,
+    `<p>Record a short slice of a test, then open the file with the tool that ships with Go.</p>`,
+    `<pre><code>go test -trace=trace.out ./pkg\ngo tool trace trace.out</code></pre>`,
+    `<p>You can also call trace.Start and trace.Stop from runtime/trace, or download a trace from a service that imports net/http/pprof. Other recording methods are on the ${link('/lab', 'lab page, where you can open your Go trace file in the browser')}. The official viewer page is only actively tested on Chrome and Chromium. The blocking profiles still open in other browsers.</p>`,
+    `<h2>Which go tool trace view should you open first?</h2>`,
+    `<p>Open the view that matches the question. The names below are the labels on the ${escapeHTML(g.goVersion)} start page.</p>`,
+    tableHTML(['Question', 'go tool trace view', 'Matching gofunc view'], g.viewTable),
+    `<p>Goroutine analysis first lists start locations. Click a start location to open the per-goroutine table for that group. gofunc does not show user-defined tasks and regions. Use go tool trace when you need those.</p>`,
+    `<h2>How to read the processor timeline</h2>`,
+    `<p>View trace by proc draws one row per logical processor. Read it when you want to know when work actually ran.</p>`,
+    `<h3>Rows and bars</h3>`,
+    `<p>Each row is a logical processor (P). The horizontal axis is elapsed time. A colored bar is one goroutine running on that processor. GOMAXPROCS sets how many of those rows you get. In the 3-worker sample, four processor rows appear because the capture ran with GOMAXPROCS 4.</p>`,
+    `<h3>Gaps</h3>`,
+    `<p>An idle processor can mean goroutines are blocked, or that there is no work left. In this sample the processors are often idle while workers sleep. That idle time is the sleep, not a stuck scheduler.</p>`,
+    `<h3>Viewer controls</h3>`,
+    `<p>In the official trace view, W and S zoom and A and D pan. Click a span to see its duration and the stack at the moment the goroutine yielded the processor.</p>`,
+    `<h2>How to read Goroutine analysis</h2>`,
+    `<p>Goroutine analysis tells you whether time went to running, waiting for a processor, or blocking.</p>`,
+    `<p>Running means the goroutine held a processor and executed. Runnable means it was ready and waiting for a processor. That wait is Sched wait time. Blocked means it could not continue until something else happened, such as a channel operation, a lock, a timer, or I/O.</p>`,
+    tableHTML(
+      ['Kind of wait', 'Column labels in Goroutine analysis', 'What it means'],
+      g.analysisTable,
+    ),
+    `<p>Block reasons come from the runtime. In this sample you will see sleep, chan receive, select, and sync. A send inside select is recorded as select, even though the code is waiting to send.</p>`,
+    `<h3>Why cumulative wait can exceed elapsed time</h3>`,
+    `<p>Several goroutines can wait during the same interval. Adding those waits together counts overlapping time more than once. In the 3-worker capture, application sleep totals about 65 ms while the trace lasts 24.64 ms, because three workers slept at the same time.</p>`,
+    `<h2>Walk through the worker-pool trace</h2>`,
+    `<p>Use the sample above. Answer the prediction, then use the four step buttons. Each step selects an interval that exists in the recorded capture.</p>`,
+    `<ol>${g.walkthrough.map((step) => `<li><strong>${escapeHTML(step.title)}.</strong> ${escapeHTML(step.body)}</li>`).join('')}</ol>`,
+    `<h2>How to recognize scheduler waits and GC in a trace</h2>`,
+    `<p>Scheduler wait shows up as runnable time. GC shows up as collector work on the processor view, and as Minimum mutator utilization.</p>`,
+    `<p>The worker-pool jobs spend most of their time asleep, so runnable intervals there are short. The CPU-bound sample from ${link('/labs/work-stealing', 'Scheduler Distribution')} at GOMAXPROCS 1 is a clearer picture. That capture lasts ${escapeHTML(g.captures.cpu1.duration)}. ${escapeHTML(g.captures.cpu1.runnableGoroutine)} stays runnable for ${escapeHTML(g.captures.cpu1.runnable)} while another goroutine holds the only processor.</p>`,
+    `<p>These worker-pool captures recorded 0 GC cycles. They are too short and allocate too little to force a collection. To inspect garbage collection, ${link('/lab/memory', 'inspect Go garbage collection')} on a capture that has a cycle. On the official processor view, the GC row shows when the collector ran.</p>`,
+    `<h2>When to use pprof instead</h2>`,
+    `<p>Use a trace when the question is about latency: when goroutines ran, waited, or sat runnable. Use pprof when the question is about sampled CPU time or allocations. A sleeping worker barely shows up in a CPU profile, because sleep is not CPU work. You can ${link('/lab/profiles', 'read a pprof flame graph')} in the lab.</p>`,
+    `<h2>Common misreadings</h2>`,
+    `<ul><li>Treating a flame graph's horizontal axis as time. Width is sample weight. A trace interval is elapsed time.</li><li>Assuming every blocked goroutine is leaked. Workers in this sample block on purpose. To ${link('/blog/goroutine-leaks', 'tell a blocked goroutine from a leak')}, ask whether anything later can release it.</li><li>Assuming movement between processors proves work stealing. The trace shows where a goroutine ran. It does not record every steal.</li><li>Expecting ordinary traces to show channel values. The sample logs job numbers with trace.Logf, but the channel payload itself is not in the trace.</li></ul>`,
+    `<h2>Frequently asked questions</h2>`,
+    ...g.faq.map(
+      ([question, answer]) => `<h3>${escapeHTML(question)}</h3><p>${escapeHTML(answer)}</p>`,
+    ),
+    `<h2>Sources and related pages</h2>`,
+    `<ul>${g.sources.map(([name, url]) => `<li><a href="${escapeHTML(url)}">${escapeHTML(name)}</a></li>`).join('')}${g.related.map(([path, label]) => `<li>${link(path, label)}</li>`).join('')}</ul>`,
+  ].join('');
+  const schema = [
+    breadcrumbs(g.path, meta),
+    {
+      '@type': 'TechArticle',
+      headline: g.h1,
+      description: g.description,
+      url: meta.url,
+      mainEntityOfPage: meta.url,
+      image: [`${site}${g.image}`, `${site}${g.ogImage}`],
+      datePublished: g.datePublished,
+      dateModified: g.dateModified,
+      inLanguage: 'en',
+      author: { '@id': `${site}/#author` },
+      citation: g.sources.map(([, url]) => url),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: g.faq.map(([question, answer]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    },
+  ];
+  return {
+    path: g.path,
+    meta,
+    body,
+    schema,
+    lastmod: g.dateModified,
+    text: readTraceMarkdown(),
+    image: {
+      url: `${site}${g.ogImage}`,
+      alt: g.imageAlt,
+    },
+  };
+}
+
 function gomaxprocsPage(): Page {
   const guide = gomaxprocsGuide;
   const meta = {
@@ -756,6 +869,7 @@ function allPages() {
     blogIndexPage(),
     ...allTags(posts).map((tag) => blogIndexPage(tag)),
     ...posts.map(blogPostPage),
+    readTracePage(),
     ...pagePaths
       .filter((path) => path !== '/blog' && !path.startsWith('/guides'))
       .map((path) => {
@@ -824,13 +938,13 @@ function llmsFull(pages: Page[]) {
       !page.path.startsWith('/guides') &&
       page.text,
   );
+  const guidePages = pages.filter((page) => page.path.startsWith('/guides'));
   const comparePages = pages.filter((page) => page.path.startsWith('/vs/'));
   const labPages = pages.filter((page) => page.path.startsWith('/labs/'));
   const challengePages = pages.filter((page) => page.path.startsWith('/challenges/'));
   const blogPages = pages.filter((page) =>
     posts.some((post) => page.path === `/blog/${post.slug}`),
   );
-  const guidePages = pages.filter((page) => page.path.startsWith('/guides'));
   return `# gofunc.xyz
 
 > gofunc.xyz is a free, open source (MIT) Go runtime lab: a browser trace viewer, goroutine timeline, G-M-P scheduler view, heap and GC charts, pprof flame graphs, 46 predict-first Go concurrency labs, and a CLI with a terminal UI, an MCP server and attach for running services.

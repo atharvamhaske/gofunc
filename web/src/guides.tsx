@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { gomaxprocsGuide, guides, guidesIndex } from './guides/content';
+import { gomaxprocsGuide, guideLinks, guidesIndex } from './guides/content';
 import { GomaxprocsLab } from './guides/lab';
 import type { Guide, GuideBlock } from './guides/types';
 import { LandingHeader, LandingPrompt } from './landing';
@@ -239,8 +239,8 @@ export function GuidesIndex() {
         {guidesIndex.description}
       </p>
       <ul className="mt-8 list-none p-0">
-        {guides.map((guide) => (
-          <li key={guide.slug} className="border-t border-neutral-200 py-5 dark:border-neutral-800">
+        {guideLinks.map((guide) => (
+          <li key={guide.path} className="border-t border-neutral-200 py-5 dark:border-neutral-800">
             <Link
               to={guide.path}
               className="text-[20px] font-medium text-neutral-900 no-underline hover:text-blue-600 dark:text-neutral-100"
@@ -248,7 +248,7 @@ export function GuidesIndex() {
               {guide.h1}
             </Link>
             <p className="mt-2 mb-0 text-[15px] text-neutral-600 dark:text-neutral-400">
-              {guide.answer}
+              {guide.summary}
             </p>
           </li>
         ))}
