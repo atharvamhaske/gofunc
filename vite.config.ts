@@ -112,6 +112,86 @@ function breadcrumbs(path: string, meta: Meta) {
   };
 }
 
+function faqSchema(faq: [string, string][]) {
+  if (!faq.length) return [];
+  return [
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map(([name, text]) => ({
+        '@type': 'Question',
+        name,
+        acceptedAnswer: { '@type': 'Answer', text },
+      })),
+    },
+  ];
+}
+
+function softwareApplication(page: Pick<Page, 'meta' | 'image'>) {
+  return {
+    '@type': 'SoftwareApplication',
+    name: page.meta.name,
+    url: page.meta.url,
+    description: page.meta.description,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'macOS, Linux',
+    isAccessibleForFree: true,
+    license: 'https://opensource.org/licenses/MIT',
+    codeRepository: 'https://github.com/atharvamhaske/gofunc',
+    sameAs: [
+      'https://github.com/atharvamhaske/gofunc',
+      'https://pkg.go.dev/github.com/atharvamhaske/gofunc',
+    ],
+    screenshot: page.image?.url ?? `${site}/screens/timeline.png`,
+    downloadUrl: 'https://github.com/atharvamhaske/gofunc/releases',
+    installUrl: `${site}/local`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@id': `${site}/#author` },
+  };
+}
+
+function labMarkdown(lab: (typeof labs)[number]) {
+  const related = labs.filter((item) => item.category === lab.category && item.id !== lab.id);
+  const sections = [
+    lab.description,
+    '',
+    '## Predict first',
+    lab.question,
+    '',
+    '## The program',
+    '```go',
+    lab.variants.minimal.trimEnd(),
+    '```',
+    '',
+    '## What happens',
+    lab.answer,
+    `Flow: ${lab.diagram}`,
+    '',
+    '## Realistic and broken variants',
+    lab.productionNote,
+    'The broken variant removes a guarantee the minimal one relies on, so you can watch the failure in a trace.',
+    '',
+    '## Experiments',
+    ...lab.experiments.map((item) => `- ${item}`),
+    '',
+    '## Exercise',
+    lab.exercise,
+    '',
+    '## Run it',
+    `Open this page with JavaScript to run the lab in the browser workspace, or run gofunc lab ${lab.id} -mode trace with the gofunc CLI and open the report.`,
+    '',
+    '## References',
+    ...lab.references.map((url) => `- ${url}`),
+  ];
+  if (related.length)
+    sections.push(
+      '',
+      `## More ${lab.category} labs`,
+      ...related.map((item) => `- [${item.title}](${site}/labs/${item.id})`),
+    );
+  sections.push('', `[All Go concurrency labs](${site}/lab/learn)`);
+  return sections.join('\n');
+}
+
 const about =
   '<p>gofunc.xyz is a free, open source Go runtime lab under the MIT license, built by Atharva Mhaske. Source code: <a href="https://github.com/atharvamhaske/gofunc">github.com/atharvamhaske/gofunc</a>.</p>';
 const siteNav = `<nav aria-label="Site">${list(['/', '/lab', '/lab/learn', '/lab/challenges', '/local'].map((path) => link(path, nameOf(path))))}</nav>`;
@@ -164,7 +244,10 @@ function toolPage(path: string): Page {
       '<h2>Related</h2>',
       list(copy.related.map((related) => link(related, nameOf(related)))),
     );
-  const schema: object[] = path.startsWith('/lab') ? [breadcrumbs(path, meta)] : [];
+  const schema: object[] = [
+    ...(path.startsWith('/lab') ? [breadcrumbs(path, meta)] : []),
+    ...faqSchema(copy.faq),
+  ];
   const text = [
     meta.description,
     ...copy.body,
@@ -216,14 +299,13 @@ function labPage(lab: (typeof labs)[number]): Page {
       author: { '@id': `${site}/#author` },
     },
   ];
-  const text = `Question: ${lab.question}\nAnswer: ${lab.answer}\n${lab.description}`;
   return {
     path: `/labs/${lab.id}`,
     meta,
     body: parts.join(''),
     schema,
     lastmod: lastModified('internal/labs/catalog.json'),
-    text,
+    text: labMarkdown(lab),
   };
 }
 
@@ -346,6 +428,7 @@ function comparePage(comparison: Comparison): Page {
       dateModified: lastmod,
       author: { '@id': `${site}/#author` },
     },
+    ...faqSchema(comparison.faq),
   ];
   return { path, meta, body: parts.join(''), schema, lastmod, text };
 }
@@ -470,9 +553,7 @@ function llmsIndex() {
 
 function pageHTML(template: string, page: Page) {
   const { title, description, url } = page.meta;
-  const schema = page.schema.length
-    ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': page.schema }).replaceAll('<', '\\u003c')}</script>`
-    : '';
+  const schema = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [softwareApplication(page), ...page.schema] }).replaceAll('<', '\\u003c')}</script>`;
   // Readers without JavaScript see the page copy; with JavaScript it stays hidden until React replaces it.
   const guard =
     "<script>document.documentElement.classList.add('js')</script><style>.js #root>main{display:none}</style>";

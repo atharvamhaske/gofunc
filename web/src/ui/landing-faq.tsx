@@ -197,19 +197,23 @@ export function Faq({
 export default Faq;
 const questions = [
   {
-    question: 'Does my code run in the browser?',
-    answer:
-      'The runner compiles and executes Go on your machine. You can open an existing trace in the browser without starting the runner.',
+    question: 'Is gofunc.xyz free?',
+    answer: 'Yes. gofunc is free and open source under the MIT license, with no account or signup.',
   },
   {
-    question: 'Can I use this with my own code?',
+    question: 'Does gofunc upload my trace or profile?',
     answer:
-      'Yes. Run the CLI in your repository, or open a Go trace or pprof file you already have.',
+      'No. Imported files are parsed in your browser by Go compiled to WebAssembly. Only code you choose to run is sent, to the runner you select, usually your own machine.',
   },
   {
-    question: 'What can I learn beyond concurrency?',
+    question: 'How is gofunc different from go tool trace?',
     answer:
-      'Inspect CPU and heap profiles, run the race detector, or see which variables the compiler moves to the heap.',
+      'go tool trace ships with Go and exposes every detail of a trace. gofunc focuses on explaining it: wait reasons written on a goroutine timeline, the scheduler drawn as processor rows, and lessons that pair each concurrency pattern with a real trace.',
+  },
+  {
+    question: 'Which files can I open?',
+    answer:
+      'Traces (.trace, .out), pprof profiles (.pprof, .prof) and gofunc JSON reports open in the browser lab. A WebAssembly build of the Go parser reads them on your device, so the file is not uploaded. The limit is 64 MiB per file.',
   },
 ];
 
