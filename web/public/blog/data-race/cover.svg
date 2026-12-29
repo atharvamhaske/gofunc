@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="1" />
+    </pattern>
+    <pattern id="cross" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="1" />
+    </pattern>
+    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#111111" />
+      <circle cx="5.5" cy="5" r="0.9" fill="#111111" />
+    </pattern>
+    <pattern id="stippleLight" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="0.9" fill="#111111" />
+    </pattern>
+    <pattern id="accentDots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.7" fill="#2563eb" />
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="50%" r="50%">
+      <stop offset="0.3" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </radialGradient>
+    <linearGradient id="up" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0.05" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+    <mask id="sprayMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="800" cy="380" rx="130" ry="110" fill="url(#fade)" />
+    </mask>
+    <mask id="puddleMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="800" cy="760" rx="330" ry="26" fill="url(#fade)" />
+    </mask>
+    <mask id="groundMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="800" cy="762" rx="540" ry="24" fill="url(#fade)" />
+    </mask>
+    <linearGradient id="inL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <linearGradient id="inR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#000" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <mask id="flowL" maskContentUnits="userSpaceOnUse"><rect x="420" y="220" width="380" height="200" fill="url(#inL)" /></mask>
+    <mask id="flowR" maskContentUnits="userSpaceOnUse"><rect x="800" y="220" width="380" height="200" fill="url(#inR)" /></mask>
+  </defs>
+
+  <rect width="1600" height="900" fill="#ffffff" />
+
+  <g id="crop" stroke="#9ca3af" stroke-width="1.5" fill="none">
+    <path d="M48 78 V48 H78 M1522 48 H1552 V78 M1552 822 V852 H1522 M78 852 H48 V822" />
+    <path d="M26 30 H38 M32 24 V36 M1562 30 H1574 M1568 24 V36 M1562 870 H1574 M1568 864 V876 M26 870 H38 M32 864 V876" />
+  </g>
+
+  <g id="ground">
+    <ellipse cx="800" cy="762" rx="540" ry="24" fill="url(#stippleLight)" mask="url(#groundMask)" />
+    <ellipse cx="800" cy="760" rx="330" ry="26" fill="url(#accentDots)" mask="url(#puddleMask)" />
+    <ellipse cx="606" cy="760" rx="34" ry="6" fill="#2563eb" />
+    <ellipse cx="994" cy="758" rx="40" ry="7" fill="#2563eb" />
+  </g>
+
+  <g id="pipes" fill="none" stroke-linejoin="round">
+    <path d="M230 250 H560 Q640 250 690 300 L780 390" stroke="#111" stroke-width="38" />
+    <path d="M230 250 H560 Q640 250 690 300 L780 390" stroke="#fff" stroke-width="32" />
+    <path d="M230 250 H560 Q640 250 690 300 L780 390" stroke="url(#hatch)" stroke-width="11" transform="translate(7 9)" />
+    <path d="M230 250 H560 Q640 250 690 300 L780 390" stroke="#111" stroke-width="1.5" transform="translate(0 -8)" opacity="0.5" />
+    <path d="M1370 250 H1040 Q960 250 910 300 L820 390" stroke="#111" stroke-width="38" />
+    <path d="M1370 250 H1040 Q960 250 910 300 L820 390" stroke="#fff" stroke-width="32" />
+    <path d="M1370 250 H1040 Q960 250 910 300 L820 390" stroke="url(#hatch)" stroke-width="11" transform="translate(7 9)" />
+    <path d="M1370 250 H1040 Q960 250 910 300 L820 390" stroke="#111" stroke-width="1.5" transform="translate(0 -8)" opacity="0.5" />
+    <path d="M800 420 V520" stroke="#111" stroke-width="38" />
+    <path d="M800 420 V520" stroke="#fff" stroke-width="32" />
+    <path d="M800 420 V520" stroke="url(#hatch)" stroke-width="11" transform="translate(7 9)" />
+    <path d="M800 420 V520" stroke="#111" stroke-width="1.5" transform="translate(0 -8)" opacity="0.5" />
+  </g>
+
+  <g id="streams" fill="none" stroke-linecap="round">
+    <path d="M230 250 H560 Q640 250 690 300 L780 390" stroke="url(#accentDots)" stroke-width="20" mask="url(#flowL)" />
+    <path d="M1370 250 H1040 Q960 250 910 300 L820 390" stroke="url(#accentDots)" stroke-width="20" mask="url(#flowR)" />
+  </g>
+
+  <g id="tank" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <rect x="640" y="520" width="320" height="230" rx="18" fill="#fff" />
+    <rect x="640" y="520" width="320" height="230" rx="18" fill="url(#cross)" stroke="none" opacity="0.55" />
+    <rect x="624" y="506" width="352" height="24" rx="4" fill="#fff" />
+    <rect x="624" y="506" width="352" height="24" rx="4" fill="url(#stipple)" stroke="none" />
+    <rect x="910" y="560" width="22" height="160" rx="6" fill="#fff" />
+    <path d="M910 600 H932 M910 640 H932 M910 680 H932" fill="none" stroke-width="1.5" />
+    <rect x="913" y="652" width="16" height="64" rx="4" fill="url(#accentDots)" stroke="none" />
+    <path d="M660 750 V766 M940 750 V766" stroke-width="8" />
+  </g>
+
+  <g id="joint" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <rect x="752" y="378" width="96" height="52" rx="10" fill="#fff" />
+    <rect x="752" y="378" width="96" height="52" rx="10" fill="url(#stipple)" stroke="none" />
+    <path d="M796 378 L806 392 L794 404 L808 416 L800 430" fill="none" stroke-width="2.5" />
+    <rect x="212" y="224" width="26" height="52" rx="3" fill="#fff" />
+    <rect x="212" y="224" width="26" height="52" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="1362" y="224" width="26" height="52" rx="3" fill="#fff" />
+    <rect x="1362" y="224" width="26" height="52" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="470" y="224" width="32" height="52" rx="3" fill="#fff" />
+    <rect x="470" y="224" width="32" height="52" rx="3" fill="url(#stippleLight)" stroke="none" />
+    <rect x="1098" y="224" width="32" height="52" rx="3" fill="#fff" />
+    <rect x="1098" y="224" width="32" height="52" rx="3" fill="url(#stippleLight)" stroke="none" />
+  </g>
+
+  <g id="spill">
+    <path d="M800 392 L690 300 Q800 250 910 300 Z" fill="url(#accentDots)" mask="url(#sprayMask)" />
+    <path d="M798 390 L796 336 L804 336 L802 390 Z" fill="#2563eb" />
+    <g fill="#2563eb">
+      <ellipse cx="760" cy="334" rx="4" ry="6.5" transform="rotate(-35 760 334)" />
+      <ellipse cx="730" cy="300" rx="3.5" ry="5.5" transform="rotate(-35 730 300)" />
+      <ellipse cx="842" cy="332" rx="4" ry="6.5" transform="rotate(35 842 332)" />
+      <ellipse cx="872" cy="298" rx="3.5" ry="5.5" transform="rotate(35 872 298)" />
+      <ellipse cx="800" cy="300" rx="3.5" ry="5.5" />
+    </g>
+    <path d="M752 410 C690 408 616 440 606 540" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+    <path d="M848 410 C910 408 984 440 994 540" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+    <g fill="#2563eb">
+      <ellipse cx="606" cy="560" rx="4" ry="7" />
+      <ellipse cx="606" cy="620" rx="4" ry="7" />
+      <ellipse cx="606" cy="690" rx="4" ry="7" />
+      <ellipse cx="994" cy="580" rx="4" ry="7" />
+      <ellipse cx="994" cy="660" rx="4" ry="7" />
+    </g>
+  </g>
+</svg>
