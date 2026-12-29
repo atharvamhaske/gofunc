@@ -348,6 +348,35 @@
     ]
   },
   {
+    "id": "timer-reuse",
+    "title": "time.After vs time.NewTimer",
+    "category": "Channels",
+    "description": "An idle timeout restarts on every message. time.After allocates a new timer for each pass through the loop; one time.NewTimer with Reset is reused.",
+    "question": "What does time.After cost inside a hot loop?",
+    "answer": "A new timer and channel on every pass, even when a message wins. Since Go 1.23 the garbage collector can reclaim them before they fire, so this is allocation churn and extra GC cycles, not a leak. Before Go 1.23 each one stayed in memory until it expired.",
+    "diagram": "message → Reset → same timer → idle timeout",
+    "prerequisites": [
+      "select-timeout"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\tctx := context.Background()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\tconst idleTimeout = 250 * time.Millisecond\n\tmessages := make(chan int)\n\tgo func() {\n\t\tfor i := 0; i < jobs; i++ {\n\t\t\ttime.Sleep(time.Duration(delayMS) * time.Millisecond)\n\t\t\tmessages <- i\n\t\t}\n\t}()\n\tidle := time.NewTimer(idleTimeout)\n\tdefer idle.Stop()\n\tfor {\n\t\tselect {\n\t\tcase m := <-messages:\n\t\t\tfmt.Println(\"message\", m)\n\t\t\tidle.Reset(idleTimeout)\n\t\tcase <-idle.C:\n\t\t\tfmt.Println(\"idle timeout\")\n\t\t\treturn\n\t\t}\n\t}\n}\n",
+      "production": "package main\n\nimport (\n\t\"bufio\"\n\t\"context\"\n\t\"fmt\"\n\t\"net\"\n\t\"os\"\n\t\"os/signal\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tdefer stop()\n\tctx, cancel := context.WithTimeout(ctx, 2*time.Second)\n\tdefer cancel()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\tclient, server := net.Pipe()\n\tdefer client.Close()\n\tdone := make(chan struct{})\n\tgo func() {\n\t\tdefer close(done)\n\t\tserve(ctx, server, 250*time.Millisecond)\n\t}()\n\tfor i := 0; i < jobs; i++ {\n\t\ttime.Sleep(time.Duration(delayMS) * time.Millisecond)\n\t\tif _, err := fmt.Fprintln(client, \"message\", i); err != nil {\n\t\t\tbreak\n\t\t}\n\t}\n\t// The client now goes quiet without closing its end.\n\t_, err := client.Read(make([]byte, 1))\n\tfmt.Println(\"client read:\", err)\n\t<-done\n}\n\nfunc serve(ctx context.Context, conn net.Conn, idleTimeout time.Duration) {\n\tctx, cancel := context.WithCancel(ctx)\n\tlines := make(chan string)\n\tgo func() {\n\t\tdefer close(lines)\n\t\tscanner := bufio.NewScanner(conn)\n\t\tfor scanner.Scan() {\n\t\t\tselect {\n\t\t\tcase lines <- scanner.Text():\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}()\n\tdefer func() {\n\t\tcancel()\n\t\tconn.Close() // unblocks the reader\n\t\tfor range lines {\n\t\t}\n\t}()\n\tidle := time.NewTimer(idleTimeout)\n\tdefer idle.Stop()\n\tfor {\n\t\tselect {\n\t\tcase line, ok := <-lines:\n\t\t\tif !ok {\n\t\t\t\tfmt.Println(\"client disconnected\")\n\t\t\t\treturn\n\t\t\t}\n\t\t\tfmt.Println(\"received\", line)\n\t\t\tidle.Reset(idleTimeout)\n\t\tcase <-idle.C:\n\t\t\tfmt.Println(\"closing idle connection\")\n\t\t\treturn\n\t\tcase <-ctx.Done():\n\t\t\tfmt.Println(\"stopping:\", ctx.Err())\n\t\t\treturn\n\t\t}\n\t}\n}\n",
+      "broken": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"runtime\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\tctx := context.Background()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\tconst total = jobs * 25000\n\tmessages := make(chan int, total)\n\tfor i := 0; i < total; i++ {\n\t\tmessages <- i\n\t}\n\tvar before, after runtime.MemStats\n\truntime.ReadMemStats(&before)\n\treceived := 0\n\tfor received < total {\n\t\tselect {\n\t\tcase <-messages:\n\t\t\treceived++\n\t\tcase <-time.After(time.Minute):\n\t\t\tfmt.Println(\"idle timeout\")\n\t\t\treturn\n\t\t}\n\t}\n\truntime.ReadMemStats(&after)\n\tfmt.Println(\"messages:\", received)\n\tfmt.Println(\"heap allocations per message:\", (after.Mallocs-before.Mallocs)/total)\n\tfmt.Println(\"MiB allocated:\", (after.TotalAlloc-before.TotalAlloc)>>20)\n\tfmt.Println(\"GC cycles:\", after.NumGC-before.NumGC)\n}\n"
+    },
+    "productionNote": "Closes the connection after an idle period and joins the reader before returning. Reset needs no channel drain when go.mod says go 1.23 or later. If the loop only reads from the connection, SetReadDeadline is simpler.",
+    "experiments": [
+      "Change jobs, workers, buffer, and delay where used by this source.",
+      "Compare repeated captures with GOMAXPROCS 1 and 4.",
+      "Trace the broken variant and find the GC cycles, then switch it to one timer with Reset and compare."
+    ],
+    "exercise": "Explain the behavior using a specific source line and collected evidence. What does time.After cost inside a hot loop?",
+    "references": [
+      "https://pkg.go.dev/time#After",
+      "https://pkg.go.dev/time#Timer.Reset",
+      "https://go.dev/doc/go1.23#timer-changes"
+    ]
+  },
+  {
     "id": "worker-pool",
     "title": "Worker Pool",
     "category": "Core Patterns",
