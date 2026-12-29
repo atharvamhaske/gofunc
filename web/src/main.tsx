@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { BlogArticle, BlogIndex } from './blog';
 import { ComparePage } from './compare';
+import { GuidePage, GuidesIndex } from './guides';
 import { Landing, PolicyPage } from './landing';
 import { McpPage } from './mcp-page';
 import { applyMeta, pageMeta } from './route-meta';
@@ -36,7 +37,9 @@ function NavigationScroll() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     // Lab and challenge pages set their own metadata once their data loads.
-    if (!['/labs/', '/challenges/', '/blog/'].some((prefix) => pathname.startsWith(prefix)))
+    if (
+      !['/labs/', '/challenges/', '/blog/', '/guides'].some((prefix) => pathname.startsWith(prefix))
+    )
       applyMeta(pageMeta(pathname));
   }, [pathname]);
   useEffect(() => {
@@ -94,6 +97,8 @@ function AppRoutes() {
           <Route path="/blog" element={<BlogIndex />} />
           <Route path="/blog/tag/:tag" element={<BlogIndex />} />
           <Route path="/blog/:slug" element={<BlogArticle />} />
+          <Route path="/guides" element={<GuidesIndex />} />
+          <Route path="/guides/:slug" element={<GuidePage />} />
           <Route path="/lab/:view?" element={<Workspace />} />
           <Route path="/labs/:labId" element={<Workspace />} />
           <Route path="/challenges/:challengeId" element={<Workspace />} />

@@ -2104,7 +2104,8 @@ export default function App() {
                                 on it and when; hover to see the thread (M). Select a bar or a
                                 goroutine below to inspect its recorded events and stack. These IDs
                                 describe observations during this capture, not permanent
-                                assignments.
+                                assignments. Read{' '}
+                                <a href="/guides/gomaxprocs">what GOMAXPROCS controls</a>.
                               </p>
                             </div>
                             {processorRows.length > 0 && (
@@ -2691,6 +2692,11 @@ export default function App() {
                                   </Link>
                                 ))}
                               </div>
+                              {(lab.id === 'work-stealing' || lab.id === 'worker-pool') && (
+                                <p>
+                                  <Link to="/guides/gomaxprocs">What GOMAXPROCS controls</Link>
+                                </p>
+                              )}
                               <h3>Primary references</h3>
                               {lab.references.map((url) => (
                                 <a

@@ -71,7 +71,7 @@ Switch to **G-M-P** to see the run from the scheduler's side. Each row is a proc
 
 ![The G-M-P view with goroutines on processor rows](/blog/getting-started/scheduler.webp)
 
-With `GOMAXPROCS` set to 2 you can watch three workers share two processors. Change **P** in the toolbar and run again to see how the same program behaves on one processor or four.
+With `GOMAXPROCS` set to 2 you can watch three workers share two processors. Change **P** in the toolbar and run again to see how the same program behaves on one processor or four. For [what GOMAXPROCS controls](/guides/gomaxprocs), including the default value and the Go 1.25 container rules, read the GOMAXPROCS guide.
 
 ## 5. Follow the heap and the garbage collector
 

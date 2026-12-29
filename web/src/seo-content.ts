@@ -132,7 +132,14 @@ export const pageCopy: Record<string, PageCopy> = {
       'timeline.png',
       'Go execution trace opened in the gofunc browser lab, showing the goroutine timeline',
     ],
-    related: ['/lab/timeline', '/lab/scheduler', '/lab/memory', '/lab/profiles', '/lab/learn'],
+    related: [
+      '/lab/timeline',
+      '/lab/scheduler',
+      '/lab/memory',
+      '/lab/profiles',
+      '/lab/learn',
+      '/guides/gomaxprocs',
+    ],
   },
   '/lab/timeline': {
     body: [
@@ -167,7 +174,7 @@ export const pageCopy: Record<string, PageCopy> = {
   },
   '/lab/scheduler': {
     body: [
-      'Go runs goroutines (G) on operating system threads (M), and a thread needs a processor (P) to run Go code. GOMAXPROCS sets the number of processors. This view draws one row per processor, with a coloured bar for each goroutine that ran there, so you can see work spread out, pile up, or move between processors.',
+      'Go runs goroutines (G) on operating system threads (M), and a thread needs a processor (P) to run Go code. GOMAXPROCS sets the number of processors. This view draws one row per processor, with a coloured bar for each goroutine that ran there, so you can see work spread out, pile up, or move between processors. Read what GOMAXPROCS controls at /guides/gomaxprocs.',
       'Hover a bar for the thread ID and run time. The table below lists running and waiting time per goroutine with every processor and thread it was observed on. IDs describe this capture, not permanent assignments.',
     ],
     faq: [
@@ -193,6 +200,7 @@ export const pageCopy: Record<string, PageCopy> = {
       '/lab/timeline',
       '/labs/worker-pool',
       '/labs/bounded-concurrency',
+      '/guides/gomaxprocs',
     ],
   },
   '/lab/memory': {

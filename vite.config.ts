@@ -15,6 +15,13 @@ import {
 } from './web/src/blog/parse.ts';
 import challengesData from './web/src/challenges.json' with { type: 'json' };
 import { type Comparison, comparisons } from './web/src/compare-content.ts';
+import { gomaxprocsGuide, guidesIndex } from './web/src/guides/content.ts';
+import {
+  guideArticleHTML,
+  guideMarkdown,
+  guidesIndexHTML,
+  guidesIndexMarkdown,
+} from './web/src/guides/html.ts';
 import {
   blogMeta,
   blogTagMeta,
@@ -100,6 +107,7 @@ function breadcrumbs(path: string, meta: Meta) {
   if (path.startsWith('/challenges/'))
     trail.push([`${site}/lab/challenges`, pageMeta('/lab/challenges').name]);
   if (path.startsWith('/blog/')) trail.push([`${site}/blog`, 'Blog']);
+  if (path.startsWith('/guides/')) trail.push([`${site}/guides`, 'Guides']);
   trail.push([meta.url, meta.name]);
   return {
     '@type': 'BreadcrumbList',
@@ -114,7 +122,7 @@ function breadcrumbs(path: string, meta: Meta) {
 
 const about =
   '<p>gofunc.xyz is a free, open source Go runtime lab under the MIT license, built by Atharva Mhaske. Source code: <a href="https://github.com/atharvamhaske/gofunc">github.com/atharvamhaske/gofunc</a>.</p>';
-const siteNav = `<nav aria-label="Site">${list(['/', '/lab', '/lab/learn', '/lab/challenges', '/local'].map((path) => link(path, nameOf(path))))}</nav>`;
+const siteNav = `<nav aria-label="Site">${list(['/', '/lab', '/lab/learn', '/guides', '/lab/challenges', '/local'].map((path) => link(path, nameOf(path))))}</nav>`;
 
 function toolPage(path: string): Page {
   const meta = pageMeta(path);
@@ -201,6 +209,10 @@ function labPage(lab: (typeof labs)[number]): Page {
       list(related.map((item) => link(`/labs/${item.id}`, item.title))),
     );
   parts.push(`<p>${link('/lab/learn', 'All Go concurrency labs')}</p>`);
+  if (lab.id === 'work-stealing' || lab.id === 'worker-pool')
+    parts.push(
+      `<p>See ${link('/guides/gomaxprocs', 'what GOMAXPROCS controls')} with recorded traces of this program at GOMAXPROCS 1 and 4.</p>`,
+    );
   const schema = [
     breadcrumbs(`/labs/${lab.id}`, meta),
     {
@@ -437,13 +449,86 @@ function blogPostPage(post: BlogPost): Page {
   };
 }
 
+function guidesIndexPage(): Page {
+  const meta = {
+    name: guidesIndex.h1,
+    title: guidesIndex.title,
+    description: guidesIndex.description,
+    url: `${site}/guides`,
+  };
+  return {
+    path: '/guides',
+    meta,
+    body: guidesIndexHTML(),
+    schema: [
+      breadcrumbs('/guides', meta),
+      {
+        '@type': 'CollectionPage',
+        name: guidesIndex.h1,
+        description: guidesIndex.description,
+        url: meta.url,
+      },
+    ],
+    lastmod: gomaxprocsGuide.dateModified,
+    text: guidesIndexMarkdown(),
+  };
+}
+
+function gomaxprocsPage(): Page {
+  const guide = gomaxprocsGuide;
+  const meta = {
+    name: guide.h1,
+    title: guide.title,
+    description: guide.description,
+    url: `${site}${guide.path}`,
+  };
+  const schema = [
+    {
+      '@type': 'TechArticle',
+      headline: guide.h1,
+      description: guide.description,
+      url: meta.url,
+      mainEntityOfPage: meta.url,
+      about: 'GOMAXPROCS',
+      datePublished: guide.datePublished,
+      dateModified: guide.dateModified,
+      inLanguage: 'en',
+      author: { '@id': `${site}/#author` },
+      citation: guide.sources.map((source) => source.href),
+    },
+    breadcrumbs(guide.path, { ...meta, name: 'GOMAXPROCS' }),
+    {
+      '@type': 'FAQPage',
+      mainEntity: guide.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer.replace(/`/g, '') },
+      })),
+    },
+  ];
+  return {
+    path: guide.path,
+    meta,
+    body: guideArticleHTML(guide),
+    schema,
+    lastmod: guide.dateModified,
+    text: guideMarkdown(guide),
+    image: {
+      url: `${site}/guides/gomaxprocs/og.jpg`,
+      alt: 'Processor rows from recorded GOMAXPROCS 1 and 4 traces of the same Go CPU program',
+    },
+  };
+}
+
 function allPages() {
   return [
+    guidesIndexPage(),
+    gomaxprocsPage(),
     blogIndexPage(),
     ...allTags(posts).map((tag) => blogIndexPage(tag)),
     ...posts.map(blogPostPage),
     ...pagePaths
-      .filter((path) => path !== '/blog')
+      .filter((path) => path !== '/blog' && !path.startsWith('/guides'))
       .map((path) => {
         const comparison = comparisons.find((item) => path === `/vs/${item.id}`);
         return comparison ? comparePage(comparison) : toolPage(path);
@@ -456,7 +541,9 @@ function allPages() {
 const markdownPath = (path: string) => (path === '/' ? '/index.md' : `${path}.md`);
 const hasMarkdown = (page: Page) => Boolean(page.text) && !noindexPaths.has(page.path);
 const pageMarkdown = (page: Page) =>
-  `# ${page.meta.name}\n\nSource: ${page.meta.url}\n\n${page.text.trim().replaceAll('](/', `](${site}/`)}\n`;
+  page.path.startsWith('/guides')
+    ? `${page.text.trim()}\n`
+    : `# ${page.meta.name}\n\nSource: ${page.meta.url}\n\n${page.text.trim().replaceAll('](/', `](${site}/`)}\n`;
 
 function llmsIndex() {
   const blog = posts.map(
@@ -501,7 +588,11 @@ function pageHTML(template: string, page: Page) {
 function llmsFull(pages: Page[]) {
   const section = (page: Page) => `### ${page.meta.name}\nURL: ${page.meta.url}\n\n${page.text}`;
   const tools = pages.filter(
-    (page) => indexedPaths.includes(page.path) && !page.path.startsWith('/vs/') && page.text,
+    (page) =>
+      indexedPaths.includes(page.path) &&
+      !page.path.startsWith('/vs/') &&
+      !page.path.startsWith('/guides') &&
+      page.text,
   );
   const comparePages = pages.filter((page) => page.path.startsWith('/vs/'));
   const labPages = pages.filter((page) => page.path.startsWith('/labs/'));
@@ -509,9 +600,14 @@ function llmsFull(pages: Page[]) {
   const blogPages = pages.filter((page) =>
     posts.some((post) => page.path === `/blog/${post.slug}`),
   );
+  const guidePages = pages.filter((page) => page.path.startsWith('/guides'));
   return `# gofunc.xyz
 
 > gofunc.xyz is a free, open source (MIT) Go runtime lab: a browser trace viewer, goroutine timeline, G-M-P scheduler view, heap and GC charts, pprof flame graphs, 46 predict-first Go concurrency labs, and a CLI with a terminal UI, an MCP server and attach for running services.
+
+## Guides
+
+${guidePages.map(section).join('\n\n')}
 
 ## Pages
 
