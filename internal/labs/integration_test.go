@@ -60,6 +60,11 @@ func TestNewPatternBehavior(t *testing.T) {
 		{"select-timeout", "minimal", "slow timed out"},
 		{"select-timeout", "production", "slow timed out: context deadline exceeded"},
 		{"select-timeout", "broken", "goroutines still alive: 2"},
+		{"pubsub-broadcast", "minimal", "sub-3 got event-08"},
+		{"pubsub-broadcast", "production", "dropped event-04 for sub-3 (queue full)"},
+		{"pubsub-broadcast", "production", "sub-1 got event-09"},
+		{"pubsub-broadcast", "broken", "publisher blocked before event-02"},
+		{"pubsub-broadcast", "broken", "subscribers received 2 of 8 messages"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {
